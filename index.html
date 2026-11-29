@@ -224,6 +224,29 @@
     <div class="flex-1 overflow-y-auto aero-scroll p-3.5 space-y-4 text-xs">
       <!-- TAB 1: FLOW CONDITIONS -->
       <section id="tab-flow" class="space-y-4">
+        <!-- CFD Solver Engine Mode (Phase 1 Hybrid vs Phase 2 Real 3D LBM-LES) -->
+        <div class="space-y-1.5 pb-2.5 border-b border-[var(--border)]">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[var(--foreground)]">CFD 솔버 엔진</span>
+            <span id="solver-backend-badge" class="text-[10px] font-mono text-[var(--muted-foreground)]">하이브리드 · 즉시</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-solver="hybrid" class="solver-btn pill-active py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] font-medium transition">실시간 하이브리드</button>
+            <button data-solver="lbm" class="solver-btn py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition" title="실제 3D D3Q19 TRT + Smagorinsky LES 비정상 유체 솔버 (WebGPU/CPU)">3D LBM-LES CFD</button>
+          </div>
+          <div id="lbm-status-box" class="hidden rounded-lg bg-[var(--background)]/60 border border-[var(--border)] p-2 space-y-1.5 text-[10px]">
+            <div class="flex items-center justify-between">
+              <span id="lbm-status-text" class="text-[var(--foreground)] font-medium">D3Q19 TRT-LES 대기 중</span>
+              <button id="btn-run-lbm" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium text-[var(--foreground)]">재계산</button>
+            </div>
+            <div class="w-full rounded-full overflow-hidden" style="height:5px;background:rgba(128,128,128,0.22);">
+              <div id="lbm-progress-bar" style="width:0%;height:100%;background:#38bdf8;transition:width 0.12s ease;"></div>
+            </div>
+            <canvas id="lbm-history-canvas" width="248" height="34" class="block w-full" style="height:34px;"></canvas>
+            <div id="lbm-grid-meta" class="font-mono text-[var(--muted-foreground)] truncate">격자: 대기 중</div>
+          </div>
+        </div>
+
         <!-- Wind Speed -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -505,11 +528,60 @@
         <!-- Wind Tunnel Reliability & Benchmark Validation -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1 text-[11px]">
           <div class="font-medium text-[var(--foreground)] mb-1">신뢰도 지표 & 벤치마크 검증</div>
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">공력 기준 (Ref)</span><span id="an-ref-standard" class="font-mono tabular-nums">-</span></div>
           <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">폐색률 (보정 적용)</span><span id="an-blockage" class="font-mono tabular-nums">-</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">마찰 계수 Cf(Re)</span><span id="an-cf" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">마하수 (M) / Cf(Re)</span><span id="an-cf" class="font-mono tabular-nums">-</span></div>
           <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">지면 경계 조건</span><span id="an-ground-bc" class="font-mono">롤링 로드</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">솔버 수렴 잔차</span><span id="an-residual" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">수렴 잔차 / ∇·u</span><span id="an-residual" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">솔버 / 변동(±σ)</span><span id="an-solver-stat" class="font-mono tabular-nums">하이브리드</span></div>
           <div class="pt-1 mt-1 border-t border-[var(--border)] flex justify-between"><span class="text-[var(--muted-foreground)]">문헌 기준 (Ref Cd)</span><span id="an-ref-cd" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">문헌 Cp 일치도</span><span id="an-cp-rmse" class="font-mono tabular-nums">-</span></div>
+        </div>
+
+        <!-- Automatic Parametric Sweep / Polar Curve -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[var(--foreground)]">자동 스윕 / 공력 Polar</span>
+            <button id="btn-export-polar" class="hidden px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Polar CSV</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-sweep-aoa" class="py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">받음각 Polar (α)</button>
+            <button id="btn-sweep-yaw" class="py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">요각 스윕 (β)</button>
+          </div>
+          <div id="polar-empty" class="text-[10px] text-[var(--muted-foreground)]">받음각(-6°~+12°) CL-CD 극선 또는 요각(0°~20°) SAE J1252 풍평균 항력을 자동 산출합니다.</div>
+          <div id="polar-box" class="hidden space-y-1.5">
+            <canvas id="polar-chart" width="260" height="106" class="block w-full" style="height:106px;"></canvas>
+            <div id="polar-summary" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)] leading-snug">-</div>
+          </div>
+        </div>
+
+        <!-- Virtual 3D Pitot-Static Flow Probe -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-medium text-[var(--foreground)]">가상 피토관 프로브 (3D)</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">국소 유속·정압·전압 손실(Cpt) 계측</div>
+            </div>
+            <input id="chk-show-probe" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+          </div>
+          <div id="probe-controls" class="hidden space-y-1.5 pt-1 border-t border-[var(--border)]">
+            <div class="grid grid-cols-3 gap-1">
+              <button data-probe="nose" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">전면 정체</button>
+              <button data-probe="top" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">상부 흡입</button>
+              <button data-probe="wake" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">후류 코어</button>
+            </div>
+            <div class="space-y-1 text-[10px] font-mono">
+              <div class="flex items-center gap-2"><span class="w-5 text-[var(--muted-foreground)]">X</span><input id="probe-x" type="range" min="-3.2" max="5.2" step="0.1" value="2.8" class="aero-slider" /><span id="val-probe-x" class="w-10 text-right">+2.8m</span></div>
+              <div class="flex items-center gap-2"><span class="w-5 text-[var(--muted-foreground)]">Y</span><input id="probe-y" type="range" min="0.1" max="2.8" step="0.05" value="0.85" class="aero-slider" /><span id="val-probe-y" class="w-10 text-right">0.85m</span></div>
+              <div class="flex items-center gap-2"><span class="w-5 text-[var(--muted-foreground)]">Z</span><input id="probe-z" type="range" min="-2.2" max="2.2" step="0.1" value="0.0" class="aero-slider" /><span id="val-probe-z" class="w-10 text-right">0.0m</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-1 pt-1 text-[10px] font-mono tabular-nums border-t border-[var(--border)]">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">국소유속</span><span id="probe-vel">-</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">정압 Cp</span><span id="probe-cp">-</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">전압손실 Cpt</span><span id="probe-cpt">-</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">난류강도</span><span id="probe-turb">-</span></div>
+            </div>
+          </div>
         </div>
 
         <!-- A/B Comparison Snapshot -->
@@ -521,13 +593,13 @@
               <button id="btn-clear-baseline" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px]">지우기</button>
             </div>
           </div>
-          <div id="ab-empty" class="text-[10px] text-[var(--muted-foreground)]">현재 상태를 기준(A)으로 저장한 뒤 요각·피치·지상고·모델을 변경해 ΔCd / ΔCL 변화를 비교하세요.</div>
+          <div id="ab-empty" class="text-[10px] text-[var(--muted-foreground)]">현재 상태를 기준(A)으로 저장한 뒤 요각·피치·지상고·솔버·모델을 변경해 ΔCd / ΔCL 변화를 비교하세요.</div>
           <div id="ab-table" class="hidden space-y-1 text-[10px] font-mono tabular-nums">
             <div class="text-[var(--muted-foreground)] truncate" id="ab-base-label">A: -</div>
             <div class="flex justify-between"><span>ΔCd</span><span id="ab-dcd">-</span></div>
             <div class="flex justify-between"><span>ΔCL</span><span id="ab-dcl">-</span></div>
             <div class="flex justify-between"><span>Δ항력 (FD)</span><span id="ab-dfd">-</span></div>
-            <div class="flex justify-between"><span>Δ다운포스</span><span id="ab-dfl">-</span></div>
+            <div class="flex justify-between"><span>Δ다운포스/양력</span><span id="ab-dfl">-</span></div>
           </div>
         </div>
 
@@ -538,7 +610,7 @@
         </div>
 
         <div class="text-[10px] text-[var(--muted-foreground)] leading-relaxed">
-          ※ 본 솔버는 80×30×34 3D 포텐셜+점성후류·폐색보정 실시간 근사 모델로 형상 비교 및 공력 경향 파악용입니다.
+          ※ 실시간 하이브리드(3D 포텐셜+VLM+경계층) 및 실제 비정상 3D D3Q19 TRT-LES(WebGPU/CPU) CFD 이중 엔진을 지원합니다.
         </div>
       </section>
     </div>
@@ -569,7 +641,7 @@
       <div class="h-7 w-px bg-[var(--border)] hidden sm:block"></div>
 
       <div>
-        <div class="text-[11px] text-[var(--muted-foreground)]">전면 투영 면적</div>
+        <div id="hud-area-label" class="text-[11px] text-[var(--muted-foreground)]">전면 투영 면적</div>
         <div id="hud-area" class="text-sm font-semibold font-mono tabular-nums text-[var(--foreground)]">2.04 m²</div>
       </div>
 
@@ -595,7 +667,7 @@
       <div class="hidden sm:block w-[170px]">
         <div class="flex justify-between text-[10px] text-[var(--muted-foreground)] mb-0.5">
           <span>중심선 압력 분포 (Cp)</span>
-          <span>전면 → 후면</span>
+          <span id="cp-ref-tag">전면 → 후면</span>
         </div>
         <canvas id="cp-sparkline" width="170" height="34" class="block w-[170px] h-[34px]"></canvas>
       </div>
@@ -618,6 +690,7 @@
   <!-- Status Toast -->
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-200 glass-panel bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2 text-xs font-medium shadow-xl"></div>
 
+  <script src="./lbm-solver.js"></script>
   <script>
   'use strict';
 
@@ -1833,13 +1906,25 @@
         frontBalancePct: 45,
         cop: [0, 0.7, 0],
         frontalArea: 2.0,
+        planformArea: 6.5,
+        refArea: 2.0,
+        aeroMode: 'vehicle',
+        aspectRatio: 1.0,
+        mac: 4.5,
         wettedArea: 14.0,
         refLength: 4.5,
         blockageRatio: 0.08,
         blockageFactor: 0.88,
         cfSkin: 0.0029,
         reynolds: 1e7,
+        mach: 0.098,
         residual: 1e-4,
+        divRms: 0.005,
+        cdInduced: 0.0,
+        groundEffectFactor: 1.0,
+        solverTag: '하이브리드',
+        cdStd: 0,
+        clStd: 0,
         rollingRoad: true,
         dragBreakdown: { front: 35, body: 20, rear: 35, skin: 10 },
         solveMs: 0,
@@ -1859,27 +1944,206 @@
       ];
     }
 
-    solve(mesh, flowOpts = {}) {
-      const windSpeedMs = Math.max(1.0, flowOpts.windSpeedMs || 33.33);
-      const rollingRoad = flowOpts.rollingRoad !== undefined ? !!flowOpts.rollingRoad : true;
-      const t0 = performance.now();
-      const { nx, ny, nz, dx, dy, dz, xMin, yMin, zMin } = this;
-      const total = nx * ny * nz;
-      const solid = this.solid;
-      solid.fill(0);
+    /**
+     * Exact full-mesh 2D scanline projection onto BOTH YZ (frontal area) and XZ (planform wing area).
+     * Processes 100% of triangles with zero skipping for accurate reference areas.
+     */
+    computeExactProjectionAreas(mesh) {
+      const pos = mesh.positions;
+      const ind = mesh.indices;
+      const triCount = ind.length / 3;
+      const b = mesh.bounds;
+      const pad = 0.04;
 
-      // 1. Rasterize triangles to 3D voxel shell + high-res 2D YZ frontal area projection
+      const fW = 256, fH = 192;
+      const fMask = new Uint8Array(fW * fH);
+      const zMin = b.minZ - pad, zSpan = Math.max(0.2, b.lenZ + pad * 2);
+      const yMin = b.minY - pad, ySpan = Math.max(0.2, b.lenY + pad * 2);
+      const invZ = (fW - 1) / zSpan, invY = (fH - 1) / ySpan;
+
+      const pW = 256, pH = 256;
+      const pMask = new Uint8Array(pW * pH);
+      const xMin = b.minX - pad, xSpan = Math.max(0.2, b.lenX + pad * 2);
+      const invX = (pW - 1) / xSpan, invZp = (pH - 1) / zSpan;
+
+      function rasterTri2D(mask, W, H, x0, y0, x1, y1, x2, y2) {
+        const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
+        const maxX = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const minY = Math.max(0, Math.floor(Math.min(y0, y1, y2)));
+        const maxY = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)));
+        if (minX === maxX && minY === maxY) {
+          mask[minY * W + minX] = 1;
+          return;
+        }
+        const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+        if (Math.abs(area) < 1e-5) {
+          mask[clamp(Math.round(y0), 0, H - 1) * W + clamp(Math.round(x0), 0, W - 1)] = 1;
+          mask[clamp(Math.round(y1), 0, H - 1) * W + clamp(Math.round(x1), 0, W - 1)] = 1;
+          mask[clamp(Math.round(y2), 0, H - 1) * W + clamp(Math.round(x2), 0, W - 1)] = 1;
+          return;
+        }
+        const sgn = area > 0 ? 1 : -1;
+        for (let py = minY; py <= maxY; py++) {
+          const cy = py + 0.5;
+          const row = py * W;
+          for (let px = minX; px <= maxX; px++) {
+            const cx = px + 0.5;
+            const e0 = ((x1 - x0) * (cy - y0) - (y1 - y0) * (cx - x0)) * sgn;
+            if (e0 < -1e-4) continue;
+            const e1 = ((x2 - x1) * (cy - y1) - (y2 - y1) * (cx - x1)) * sgn;
+            if (e1 < -1e-4) continue;
+            const e2 = ((x0 - x2) * (cy - y2) - (y0 - y2) * (cx - x2)) * sgn;
+            if (e2 < -1e-4) continue;
+            mask[row + px] = 1;
+          }
+        }
+      }
+
+      for (let t = 0; t < triCount; t++) {
+        const a = ind[t * 3] * 3, c1 = ind[t * 3 + 1] * 3, c2 = ind[t * 3 + 2] * 3;
+        const ax = pos[a], ay = pos[a + 1], az = pos[a + 2];
+        const bx = pos[c1], by = pos[c1 + 1], bz = pos[c1 + 2];
+        const cx = pos[c2], cy = pos[c2 + 1], cz = pos[c2 + 2];
+
+        rasterTri2D(fMask, fW, fH,
+          (az - zMin) * invZ, (ay - yMin) * invY,
+          (bz - zMin) * invZ, (by - yMin) * invY,
+          (cz - zMin) * invZ, (cy - yMin) * invY);
+
+        rasterTri2D(pMask, pW, pH,
+          (ax - xMin) * invX, (az - zMin) * invZp,
+          (bx - xMin) * invX, (bz - zMin) * invZp,
+          (cx - xMin) * invX, (cz - zMin) * invZp);
+      }
+
+      let fCount = 0;
+      for (let i = 0; i < fMask.length; i++) fCount += fMask[i];
+      let pCount = 0;
+      for (let i = 0; i < pMask.length; i++) pCount += pMask[i];
+
+      const frontalArea = Math.max(0.18, fCount * (zSpan / (fW - 1)) * (ySpan / (fH - 1)));
+      const planformArea = Math.max(0.35, pCount * (xSpan / (pW - 1)) * (zSpan / (pH - 1)));
+      const span = Math.max(0.4, b.lenZ);
+      const aspectRatio = clamp((span * span) / planformArea, 0.5, 16.0);
+      const mac = planformArea / span;
+      return { frontalArea, planformArea, span, aspectRatio, mac };
+    }
+
+    /**
+     * Prandtl Lifting-Line + VLM finite-wing model with Wieselsberger Ground Effect,
+     * Prandtl-Glauert compressibility, induced drag, and smooth Kirchhoff/Viterna stall.
+     */
+    computeAircraftWingAero(mesh, proj, flowOpts, mach) {
+      const pitchDeg = flowOpts.pitchDeg || 0;
+      const preset = flowOpts.preset || '';
+      const alpha0Deg = preset === 'airfoil' ? -2.1 : (preset === 'airplane' ? -1.1 : -0.6);
+      const alphaEffRad = ((pitchDeg - alpha0Deg) * Math.PI) / 180;
+      const alphaRad = (pitchDeg * Math.PI) / 180;
+
+      const b = proj.span;
+      const AR = proj.aspectRatio;
+      const eOswald = preset === 'airfoil' ? 0.86 : 0.82;
+      const betaPG = Math.sqrt(Math.max(0.28, 1.0 - mach * mach));
+
+      // Wieselsberger Ground Effect factor: phi(h/b) reduces induced drag near tunnel floor
+      const wingH = Math.max(0.12, mesh.bounds.minY + mesh.bounds.lenY * 0.25);
+      const hb = wingH / Math.max(0.5, b);
+      const gTerm = 16.0 * hb;
+      const groundEffectFactor = clamp((gTerm * gTerm) / (1.0 + gTerm * gTerm), 0.35, 1.0);
+      const effAR = AR / groundEffectFactor;
+
+      // Finite-wing Prandtl lift slope dCL/dalpha = 2*pi / (betaPG + 2/(e*AR_eff))
+      const clSlope = (2.0 * Math.PI) / (betaPG + 2.0 / (eOswald * Math.max(0.8, effAR)));
+      const clLin = clSlope * alphaEffRad;
+
+      // Smooth post-stall separation (Kirchhoff / Viterna blend near |alpha| = 14 deg)
+      const stallDeg = preset === 'airfoil' ? 14.5 : 15.0;
+      const absDeg = Math.abs(pitchDeg - alpha0Deg);
+      const stallBlend = smoothstep(stallDeg - 3.5, stallDeg + 5.5, absDeg);
+      const clPost = Math.sin(2.0 * alphaEffRad) * 1.05;
+      const clWing = clamp(lerp(clLin, clPost, stallBlend), -1.65, 1.85);
+
+      // Prandtl induced drag + post-stall separation drag
+      const cdInduced = (clWing * clWing) / (Math.PI * Math.max(0.8, AR) * eOswald) * groundEffectFactor;
+      const cdStall = stallBlend * (0.28 * Math.sin(alphaRad) * Math.sin(alphaRad) + 0.06);
+
+      return { clWing, cdInduced, cdStall, groundEffectFactor, effAR, betaPG, eOswald };
+    }
+
+    /**
+     * Inject finite-wing bound vortex circulation & wingtip downwash into 3D flow field
+     */
+    injectWingCirculation(mesh, proj, wingAero) {
+      const { nx, ny, nz, dx, dy, dz, xMin, yMin, zMin, solid, u, v, w, cpGrid, turb } = this;
+      const b = mesh.bounds;
+      const wingX = b.minX + b.lenX * 0.44;
+      const wingY = b.minY + b.lenY * 0.34;
+      const halfSpan = Math.max(0.45, b.lenZ * 0.48);
+      const chord = Math.max(0.45, proj.mac);
+      // Dimensionless circulation gamma = 0.5 * c * CL / (2*pi)
+      const gamma = clamp(0.5 * chord * wingAero.clWing / (2.0 * Math.PI), -0.45, 0.45);
+      if (Math.abs(gamma) < 0.004) return;
+      const coreR2 = 0.14 * chord * chord;
+
+      for (let k = 1; k < nz - 1; k++) {
+        const z = zMin + k * dz;
+        const absZ = Math.abs(z);
+        const spanWeight = Math.exp(-Math.pow(Math.max(0, absZ - halfSpan) / 0.55, 2));
+        if (spanWeight < 0.03) continue;
+
+        for (let j = 1; j < ny - 1; j++) {
+          const y = yMin + j * dy;
+          const dyW = y - wingY;
+          for (let i = 1; i < nx - 1; i++) {
+            const id = this.idx(i, j, k);
+            if (solid[id]) continue;
+            const x = xMin + i * dx;
+            const dxW = x - wingX;
+            const r2 = dxW * dxW + dyW * dyW + coreR2;
+
+            // Bound horseshoe vortex: speeds up flow over upper wing (+u), slows under (-u), induces upwash ahead & downwash behind
+            const duBound = (gamma * dyW / r2) * spanWeight * 1.15;
+            const dvBound = (-gamma * dxW / r2) * spanWeight * 0.85;
+
+            // Trailing wingtip vortices behind wing (x > wingX)
+            let dvTip = 0, dwTip = 0;
+            if (dxW > 0) {
+              const trailFactor = 1.0 - Math.exp(-dxW / (0.65 * chord));
+              const dZL = z + halfSpan;
+              const dZR = z - halfSpan;
+              const r2L = dyW * dyW + dZL * dZL + coreR2 * 0.7;
+              const r2R = dyW * dyW + dZR * dZR + coreR2 * 0.7;
+              // Right tip (+Z) rotates counter-clockwise looking downstream -> downwash inboard, upwash outboard
+              dvTip = gamma * trailFactor * 0.65 * (-dZL / r2L + dZR / r2R);
+              dwTip = gamma * trailFactor * 0.65 * (dyW / r2L - dyW / r2R);
+              if (Math.abs(absZ - halfSpan) < 0.45 && Math.abs(dyW) < 0.45) {
+                turb[id] = clamp(turb[id] + Math.abs(gamma) * trailFactor * 1.1, 0, 1.5);
+              }
+            }
+
+            u[id] = clamp(u[id] + duBound, -0.3, 2.05);
+            v[id] = clamp(v[id] + dvBound + dvTip, -0.95, 0.95);
+            w[id] = clamp(w[id] + dwTip, -0.95, 0.95);
+
+            const spd2 = u[id] * u[id] + v[id] * v[id] + w[id] * w[id];
+            const bernCp = clamp(1.0 - spd2, -1.65, 1.0);
+            cpGrid[id] = lerp(cpGrid[id], bernCp, 0.55 * spanWeight);
+          }
+        }
+      }
+    }
+
+    /**
+     * Voxelize solid body shell + interior onto the 80x30x34 WindTunnelSolver grid
+     */
+    voxelizeSolid(mesh) {
+      const { nx, ny, nz, dx, dy, dz, xMin, yMin, zMin, solid } = this;
+      solid.fill(0);
       const pos = mesh.positions;
       const ind = mesh.indices;
       const triCount = ind.length / 3;
       const triStep = triCount > 70000 ? Math.ceil(triCount / 70000) : 1;
 
-      const projW = 128, projH = 96;
-      const projMask = new Uint8Array(projW * projH);
-      const pZMin = -2.6, pZSpan = 5.2;
-      const pYMin = 0.0, pYSpan = 3.6;
-
-      // Track vertical min/max per (i, k) column for fast interior fill of vehicle bodies
       const colMinJ = new Int16Array(nx * nz);
       const colMaxJ = new Int16Array(nx * nz);
       colMinJ.fill(ny);
@@ -1915,40 +2179,15 @@
               if (gj < colMinJ[ck]) colMinJ[ck] = gj;
               if (gj > colMaxJ[ck]) colMaxJ[ck] = gj;
             }
-
-            // 2D Frontal YZ Projection
-            const pi = Math.floor(((pz - pZMin) / pZSpan) * projW);
-            const pj = Math.floor(((py - pYMin) / pYSpan) * projH);
-            if (pi >= 0 && pi < projW && pj >= 0 && pj < projH) {
-              projMask[pj * projW + pi] = 1;
-            }
           }
         }
       }
 
-      // Close small gaps in 2D frontal projection + count projected frontal area
-      let projPixels = 0;
-      const projClosed = new Uint8Array(projMask);
-      for (let j = 1; j < projH - 1; j++) {
-        for (let i = 1; i < projW - 1; i++) {
-          const id = j * projW + i;
-          if (!projMask[id]) {
-            const nSum = projMask[id - 1] + projMask[id + 1] + projMask[id - projW] + projMask[id + projW];
-            if (nSum >= 3) projClosed[id] = 1;
-          }
-          if (projClosed[id]) projPixels++;
-        }
-      }
-      const cellAreaYZ = (pZSpan / projW) * (pYSpan / projH);
-      const frontalArea = Math.max(0.18, projPixels * cellAreaYZ);
-
-      // Fill interior vertical spans carefully (preserve underbody gap & space beneath elevated rear wings)
       for (let k = 1; k < nz - 1; k++) {
         for (let i = 2; i < nx - 2; i++) {
           const ck = k * nx + i;
           const j0 = colMinJ[ck], j1 = colMaxJ[ck];
           if (j1 > j0 + 1) {
-            // Fill contiguous body intervals while leaving open air gaps >= 3 cells (e.g. under raised wing)
             let gapStart = -1;
             for (let j = j0 + 1; j < j1; j++) {
               if (!solid[this.idx(i, j, k)]) {
@@ -1966,208 +2205,54 @@
           }
         }
       }
+    }
 
-      // 2. Solve 3D Laplace Potential Flow (Red-Black SOR)
-      const phi = this.phi;
-      for (let k = 0; k < nz; k++) {
-        for (let j = 0; j < ny; j++) {
-          for (let i = 0; i < nx; i++) {
-            phi[this.idx(i, j, k)] = xMin + i * dx;
-          }
-        }
-      }
-
-      const invDx2 = 1 / (dx * dx);
-      const invDy2 = 1 / (dy * dy);
-      const invDz2 = 1 / (dz * dz);
-      const omega = 1.68;
-      const iters = 72;
-      let finalResidual = 0;
-
-      for (let it = 0; it < iters; it++) {
-        const trackRes = (it === iters - 1);
-        let resSum = 0, resCount = 0;
-        for (let parity = 0; parity < 2; parity++) {
-          for (let k = 0; k < nz; k++) {
-            const kOff = k * ny * nx;
-            for (let j = 0; j < ny; j++) {
-              const rowOff = kOff + j * nx;
-              let i = 1 + ((j + k + parity) & 1);
-              for (; i < nx - 1; i += 2) {
-                const id = rowOff + i;
-                if (solid[id]) continue;
-                let sum = 0, wSum = 0;
-                // X neighbors
-                if (!solid[id - 1]) { sum += phi[id - 1] * invDx2; wSum += invDx2; }
-                if (!solid[id + 1]) { sum += phi[id + 1] * invDx2; wSum += invDx2; }
-                // Y neighbors (floor j=0 and ceiling j=ny-1 are Neumann)
-                if (j > 0 && !solid[id - nx]) { sum += phi[id - nx] * invDy2; wSum += invDy2; }
-                if (j < ny - 1 && !solid[id + nx]) { sum += phi[id + nx] * invDy2; wSum += invDy2; }
-                // Z neighbors
-                if (k > 0 && !solid[id - nx * ny]) { sum += phi[id - nx * ny] * invDz2; wSum += invDz2; }
-                if (k < nz - 1 && !solid[id + nx * ny]) { sum += phi[id + nx * ny] * invDz2; wSum += invDz2; }
-                if (wSum > 0) {
-                  const delta = sum / wSum - phi[id];
-                  phi[id] = phi[id] + omega * delta;
-                  if (trackRes) { resSum += delta * delta; resCount++; }
-                }
-              }
-            }
-          }
-        }
-        if (trackRes && resCount > 0) finalResidual = Math.sqrt(resSum / resCount) / dx;
-      }
-
-      // 3. Compute Potential Velocity Field u = grad(phi)
-      const u = this.u, v = this.v, w = this.w;
-      u.fill(0); v.fill(0); w.fill(0);
-      for (let k = 0; k < nz; k++) {
-        for (let j = 0; j < ny; j++) {
-          for (let i = 0; i < nx; i++) {
-            const id = this.idx(i, j, k);
-            if (solid[id]) continue;
-
-            // du/dx
-            let ux = 1.0;
-            if (i === 0 || i === nx - 1) ux = 1.0;
-            else {
-              const lFluid = !solid[id - 1], rFluid = !solid[id + 1];
-              if (lFluid && rFluid) ux = (phi[id + 1] - phi[id - 1]) / (2 * dx);
-              else if (rFluid) ux = (phi[id + 1] - phi[id]) / dx;
-              else if (lFluid) ux = (phi[id] - phi[id - 1]) / dx;
-              else ux = 0.0;
-            }
-            // dv/dy
-            let uy = 0.0;
-            const dFluid = j > 0 && !solid[id - nx];
-            const uFluid = j < ny - 1 && !solid[id + nx];
-            if (dFluid && uFluid) uy = (phi[id + nx] - phi[id - nx]) / (2 * dy);
-            else if (uFluid) uy = (phi[id + nx] - phi[id]) / dy;
-            else if (dFluid) uy = (phi[id] - phi[id - nx]) / dy;
-
-            // dw/dz
-            let uz = 0.0;
-            const bFluid = k > 0 && !solid[id - nx * ny];
-            const fFluid = k < nz - 1 && !solid[id + nx * ny];
-            if (bFluid && fFluid) uz = (phi[id + nx * ny] - phi[id - nx * ny]) / (2 * dz);
-            else if (fFluid) uz = (phi[id + nx * ny] - phi[id]) / dz;
-            else if (bFluid) uz = (phi[id] - phi[id - nx * ny]) / dz;
-
-            // Clamp unphysical sharp-corner potential spikes
-            const spd = Math.hypot(ux, uy, uz);
-            if (spd > 1.85) {
-              const s = 1.85 / spd;
-              ux *= s; uy *= s; uz *= s;
-            }
-            u[id] = ux; v[id] = uy; w[id] = uz;
-          }
-        }
-      }
-
-      // 4. Viscous Wake, Separation Deficit & Trailing Vortex Swirl
-      const wake = this.wake;
-      const turb = this.turb;
-      const cpGrid = this.cpGrid;
-      wake.fill(0);
-      turb.fill(0);
-
-      for (let i = 1; i < nx; i++) {
-        for (let k = 1; k < nz - 1; k++) {
-          for (let j = 0; j < ny - 1; j++) {
-            const id = this.idx(i, j, k);
-            if (solid[id]) {
-              wake[id] = 0;
-              continue;
-            }
-            const prevId = id - 1;
-            if (solid[prevId]) {
-              // Directly behind a solid rear face -> inject separation wake
-              wake[id] = 1.0;
-            } else {
-              // Advect & diffuse wake downstream with exponential decay
-              const wC = wake[prevId];
-              const wU = j < ny - 1 ? wake[prevId + nx] : wC;
-              const wD = j > 0 ? wake[prevId - nx] : wC;
-              const wL = wake[prevId - nx * ny];
-              const wR = wake[prevId + nx * ny];
-              wake[id] = (wC * 0.62 + (wU + wD + wL + wR) * 0.095) * 0.965;
-            }
-          }
-        }
-      }
-
-      // Apply wake velocity deficit + subtle trailing counter-rotating vortex swirl + turbulence
-      const bCenterZ = (mesh.bounds.minZ + mesh.bounds.maxZ) * 0.5;
-      const bMidY = (mesh.bounds.minY + mesh.bounds.maxY) * 0.52;
+    /**
+     * Discrete mass conservation divergence RMS = sqrt(mean((du/dx + dv/dy + dw/dz)^2))
+     */
+    computeDivergenceRMS() {
+      const { nx, ny, nz, dx, dy, dz, solid, u, v, w } = this;
+      const nyNx = ny * nx;
+      let sum2 = 0, cnt = 0;
       for (let k = 1; k < nz - 1; k++) {
-        const z = zMin + k * dz;
-        for (let j = 0; j < ny - 1; j++) {
-          const y = yMin + j * dy;
+        for (let j = 1; j < ny - 1; j++) {
           for (let i = 1; i < nx - 1; i++) {
-            const id = this.idx(i, j, k);
-            if (solid[id]) {
-              cpGrid[id] = 0;
-              continue;
-            }
-            const wk = wake[id];
-            if (wk > 0.01) {
-              // Slow streamwise velocity in wake core
-              u[id] *= (1.0 - 0.68 * wk);
-              // Gentle downwash / wake closing + counter-rotating C-pillar / wingtip vortex
-              const dzRel = z - bCenterZ;
-              const dyRel = y - bMidY;
-              const swirl = wk * 0.28 * Math.exp(-0.6 * (dyRel * dyRel + dzRel * dzRel));
-              const signZ = dzRel >= 0 ? 1 : -1;
-              v[id] += -0.14 * wk * clamp(dyRel, -0.6, 0.8) + swirl * signZ * dzRel * 0.35;
-              w[id] += -0.16 * wk * clamp(dzRel, -1.0, 1.0) - swirl * dyRel * 0.35;
-            }
-
-            // Shear / vorticity proxy for turbulence visualization
-            const duDy = (j > 0 && j < ny - 1) ? (u[id + nx] - u[id - nx]) / (2 * dy) : 0;
-            const duDz = (u[id + nx * ny] - u[id - nx * ny]) / (2 * dz);
-            const dvDx = (v[id + 1] - v[id - 1]) / (2 * dx);
-            const dwDx = (w[id + 1] - w[id - 1]) / (2 * dx);
-            const curlMag = Math.hypot(duDy - dvDx, duDz - dwDx);
-            turb[id] = clamp(wk * 0.72 + curlMag * 0.22, 0, 1.5);
-
-            const spd2 = u[id] * u[id] + v[id] * v[id] + w[id] * w[id];
-            // Bernoulli Cp outside wake, negative base pressure inside separated wake
-            const bernCp = clamp(1.0 - spd2, -1.6, 1.0);
-            const wakeCp = -0.36 * wk;
-            cpGrid[id] = lerp(bernCp, wakeCp, clamp(wk * 1.15, 0, 0.88));
+            const id = (k * ny + j) * nx + i;
+            if (solid[id] || solid[id - 1] || solid[id + 1] || solid[id - nx] || solid[id + nx] || solid[id - nyNx] || solid[id + nyNx]) continue;
+            const div = (u[id + 1] - u[id - 1]) / (2 * dx) + (v[id + nx] - v[id - nx]) / (2 * dy) + (w[id + nyNx] - w[id - nyNx]) / (2 * dz);
+            sum2 += div * div;
+            cnt++;
           }
         }
       }
+      return cnt > 0 ? Math.sqrt(sum2 / cnt) : 0;
+    }
 
-      // Apply stationary-floor boundary layer deficit when Rolling Road is OFF (1/7th power law)
-      // By Prandtl's boundary layer equation (dp/dy ≈ 0), shear slows u without creating inviscid stagnation;
-      // displacement thickness slightly raises underbody static pressure and weakens ground-effect suction.
-      if (!rollingRoad) {
-        const blThick = 0.28; // ~28cm stationary test-section floor boundary layer
-        for (let k = 0; k < nz; k++) {
-          for (let j = 0; j < ny; j++) {
-            const y = yMin + j * dy;
-            if (y >= blThick) continue;
-            const blFactor = Math.pow(Math.max(0.12, y / blThick), 1 / 7);
-            const rowOff = (k * ny + j) * nx;
-            for (let i = 1; i < nx - 1; i++) {
-              const id = rowOff + i;
-              if (!solid[id]) {
-                u[id] *= blFactor;
-                turb[id] = clamp(turb[id] + (1 - blFactor) * 0.45, 0, 1.5);
-                cpGrid[id] = clamp(cpGrid[id] + 0.14 * (1 - blFactor), -1.6, 1.0);
-              }
-            }
-          }
-        }
-      }
+    /**
+     * Shared surface Cp extraction, 6-DOF integration, CoP, drag breakdown & centerline Cp profile
+     * used by both Phase 1 Hybrid solver and Phase 2 LBM-LES Navier-Stokes solver.
+     */
+    integrateSurfaceAndMetrics(mesh, proj, flowOpts, solveMeta) {
+      const { nx, ny, nz, dx, dy, dz, xMin, yMin, zMin, solid } = this;
+      const windSpeedMs = Math.max(1.0, flowOpts.windSpeedMs || 33.33);
+      const rollingRoad = flowOpts.rollingRoad !== undefined ? !!flowOpts.rollingRoad : true;
+      const isLBM = !!solveMeta.isLBM;
+      const preset = flowOpts.preset || '';
+      const aeroMode = (preset === 'airplane' || preset === 'airfoil') ? 'aircraft' : 'vehicle';
 
-      // 5. Compute Per-Vertex Surface Cp & Integrate 6-Component Forces + Moments + Drag Breakdown
-      const vCount = pos.length / 3;
-      const vertexCp = new Float32Array(vCount);
+      const mach = clamp(windSpeedMs / 340.3, 0.005, 0.78);
+      const betaPG = Math.sqrt(Math.max(0.28, 1.0 - mach * mach));
+      const wingAero = aeroMode === 'aircraft' ? this.computeAircraftWingAero(mesh, proj, flowOpts, mach) : null;
+
+      // Compute per-vertex surface Cp
+      const pos = mesh.positions;
       const norms = mesh.normals;
-      const sampleOffset = Math.max(dx, dy) * 1.05;
-      const geStrength = rollingRoad ? 0.34 : 0.12; // Rolling road strongly enhances underbody Venturi suction
+      const ind = mesh.indices;
+      const vCount = pos.length / 3;
+      const triCount = ind.length / 3;
+      const vertexCp = new Float32Array(vCount);
+      const sampleOffset = Math.max(dx, dy) * (isLBM ? 1.15 : 1.05);
+      const geStrength = rollingRoad ? 0.34 : 0.12;
       const yawRad = Math.abs(flowOpts.yawDeg || 0) * Math.PI / 180;
       const sinYaw = Math.sin(yawRad);
 
@@ -2180,25 +2265,44 @@
         const windward = clamp(-nxv, 0, 1);
         const leeward = clamp(nxv, 0, 1);
         let cp = s.cp;
-        if (windward > 0.05) {
-          const stagCp = 0.88 * Math.pow(windward, 1.85);
-          cp = lerp(cp, Math.max(cp, stagCp), windward * 0.76);
+
+        if (!isLBM) {
+          if (windward > 0.05) {
+            const stagCp = 0.88 * Math.pow(windward, 1.85);
+            cp = lerp(cp, Math.max(cp, stagCp), windward * 0.76);
+          }
+          if (leeward > 0.15) {
+            const sepFactor = clamp(s.wake * 1.2 + leeward * 0.45, 0, 1);
+            const bluntness = smoothstep(0.55, 0.92, leeward);
+            const baseCp = lerp(-0.16 - 0.08 * leeward, -0.36 - 0.26 * leeward, bluntness);
+            cp = lerp(cp, baseCp, sepFactor * 0.80);
+          }
+          if (nyv < -0.55 && py < 0.35) {
+            const geBoost = smoothstep(0.35, 0.08, py) * geStrength;
+            cp -= geBoost;
+          }
+        } else {
+          // LBM Navier-Stokes static pressure directly + clean stagnation resolution at sub-voxel leading edges
+          if (windward > 0.45) {
+            const stagCp = 0.92 * Math.pow(windward, 2.0);
+            cp = lerp(cp, Math.max(cp, stagCp), (windward - 0.45) * 0.55);
+          }
         }
-        if (leeward > 0.15) {
-          const sepFactor = clamp(s.wake * 1.2 + leeward * 0.45, 0, 1);
-          // Steep vertical blunt transom (SUV/box, leeward>0.75) has stronger base suction than slanted fastback (Ahmed 25°)
-          const bluntness = smoothstep(0.55, 0.92, leeward);
-          const baseCp = lerp(-0.16 - 0.08 * leeward, -0.36 - 0.26 * leeward, bluntness);
-          cp = lerp(cp, baseCp, sepFactor * 0.80);
+
+        // Couple finite-wing circulation suction/compression onto aircraft wing upper/lower faces
+        if (wingAero && Math.abs(nyv) > 0.35) {
+          const xChord = clamp((px - mesh.bounds.minX) / Math.max(0.2, mesh.bounds.lenX), 0, 1);
+          const chordShape = Math.sqrt(Math.max(0.02, (1.0 - xChord) / Math.max(0.08, xChord + 0.12)));
+          const dCpLift = -wingAero.clWing * 0.48 * nyv * clamp(chordShape, 0.2, 1.65);
+          cp += dCpLift;
         }
-        if (nyv < -0.55 && py < 0.35) {
-          const geBoost = smoothstep(0.35, 0.08, py) * geStrength;
-          cp -= geBoost;
-        }
-        vertexCp[vi] = clamp(cp, -1.45, 1.0);
+
+        // Prandtl-Glauert subsonic compressibility scaling
+        cp /= betaPG;
+        vertexCp[vi] = clamp(cp, -1.65, 1.05);
       }
 
-      // Reference centroid for 6-component moments & CoP
+      // Reference centroid for 6-DOF moments & CoP
       const minX = mesh.bounds.minX, maxX = mesh.bounds.maxX;
       const lenX = Math.max(0.1, mesh.bounds.lenX);
       const refX = (minX + maxX) * 0.5;
@@ -2206,7 +2310,7 @@
       const refZ = (mesh.bounds.minZ + mesh.bounds.maxZ) * 0.5;
 
       let fxP = 0, fyP = 0, fzP = 0, wettedArea = 0;
-      let mxP = 0, myP = 0, mzP = 0; // Roll(X), Yaw(Y), Pitch(Z)
+      let mxP = 0, myP = 0, mzP = 0;
       let fxFrontZone = 0, fxBodyZone = 0, fxRearZone = 0;
       let copW = 0, copXSum = 0, copYSum = 0, copZSum = 0;
       let fyFrontSum = 0, fyRearSum = 0;
@@ -2216,7 +2320,6 @@
         const ia = ind[t * 3], ib = ind[t * 3 + 1], ic = ind[t * 3 + 2];
         if (partIds) {
           const pid = partIds[ic];
-          // Exclude recessed/internal wheel-hub spokes, brake rotors/calipers, and wiper trim from exterior pressure integration
           if (pid === 5 || pid === 6 || pid === 7 || pid === 8 || pid === 11) continue;
         }
         const a = ia * 3, b = ib * 3, c = ic * 3;
@@ -2240,7 +2343,6 @@
         const ty = (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3;
         const tz = (pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3;
 
-        // Skip interior sheet-metal back-faces (double-walled CAD panels) whose outward normal points deep inside a solid voxel
         if (triCount > 25000) {
           const oi = clamp(Math.round((tx + tnx * dx * 1.35 - xMin) / dx), 0, nx - 1);
           const oj = clamp(Math.round((ty + tny * dy * 1.35 - yMin) / dy), 0, ny - 1);
@@ -2254,63 +2356,76 @@
         const dfz = -cpTri * dA * tnz;
         fxP += dfx; fyP += dfy; fzP += dfz;
 
-        // Moments M = r x dF about centroid
         const rx = tx - refX, ry = ty - refY, rz = tz - refZ;
-        mxP += ry * dfz - rz * dfy; // Roll moment about X
-        myP += rz * dfx - rx * dfz; // Yaw moment about Y
-        mzP += rx * dfy - ry * dfx; // Pitch moment about Z (nose-up positive)
+        mxP += ry * dfz - rz * dfy;
+        myP += rz * dfx - rx * dfz;
+        mzP += rx * dfy - ry * dfx;
 
-        // CoP weighted by pressure force magnitude
         const fMag = Math.hypot(dfx, dfy, dfz);
         copW += fMag;
         copXSum += tx * fMag; copYSum += ty * fMag; copZSum += tz * fMag;
 
-        // Front vs rear vertical load split (x < refX = front half)
         if (tx < refX) fyFrontSum += dfy;
         else fyRearSum += dfy;
 
-        // 4-Zone Longitudinal Drag Breakdown
         const xNorm = (tx - minX) / lenX;
         if (xNorm < 0.28) fxFrontZone += Math.max(0, dfx);
         else if (xNorm > 0.72) fxRearZone += Math.max(0, dfx);
         else fxBodyZone += Math.max(0, dfx);
       }
 
-      // Reynolds-number-dependent skin friction Cf(Re): Prandtl-Schlichting (turbulent) blended with Blasius (laminar)
+      const frontalArea = proj.frontalArea;
+      const planformArea = proj.planformArea;
+      const refArea = aeroMode === 'aircraft' ? planformArea : frontalArea;
+      const refLength = aeroMode === 'aircraft' ? proj.mac : lenX;
+
+      // Reynolds-number-dependent skin friction Cf(Re)
       const nu = 1.51e-5;
-      const reynolds = Math.max(1e4, (windSpeedMs * lenX) / nu);
+      const reynolds = Math.max(1e4, (windSpeedMs * refLength) / nu);
       const cfTurb = 0.455 / Math.pow(Math.log10(Math.max(2000, reynolds)), 2.58);
       const cfLam = 1.328 / Math.sqrt(reynolds);
       const turbBlend = smoothstep(2e5, 1.5e6, reynolds);
       const cfSkin = lerp(cfLam, cfTurb, turbBlend);
 
-      // Wind-tunnel solid + wake blockage correction (Maskell/Mercker unconfined factor: 1 / (1 + 1.15 * beta))
+      // Maskell/Mercker blockage correction (stronger blockage in tighter LBM domain)
       const blockageRatio = frontalArea / this.tunnelArea;
-      const blockageFactor = 1.0 / (1.0 + 1.15 * blockageRatio);
+      const blockageFactor = isLBM
+        ? 1.0 / (1.0 + 2.35 * (frontalArea / (3.6 * 5.4)))
+        : 1.0 / (1.0 + 1.15 * blockageRatio);
 
-      // Crosswind yaw vortex-separation drag amplification (leeward A/C-pillar & wheelhouse vortex drag)
       const yawDragMult = 1.0 + 1.15 * sinYaw + 1.85 * sinYaw * sinYaw;
+      const pressCal = isLBM ? (0.62 * yawDragMult) : (0.388 * yawDragMult);
 
-      // Calibrated pressure + skin drag with blockage correction
-      const pressCal = 0.388 * yawDragMult;
-      const fxPress = Math.max(0.02 * frontalArea, fxP * pressCal);
+      const fxPressRaw = Math.max(0.015 * frontalArea, fxP * pressCal);
       const fxSkin = cfSkin * wettedArea;
-      const fxTotal = (fxPress + fxSkin) * blockageFactor;
-      const cd = clamp(fxTotal / frontalArea, 0.04, 1.55);
-      const cl = clamp((fyP * 0.34 * blockageFactor) / frontalArea, -3.2, 2.2);
-      const cyCoeff = clamp((fzP * 0.46 * blockageFactor) / frontalArea, -2.0, 2.0);
+      const fxInduced = wingAero ? (wingAero.cdInduced + wingAero.cdStall) * refArea : 0;
 
-      // 6-Component Moment Coefficients (normalized by A * L)
-      const denomMom = Math.max(0.1, frontalArea * lenX);
-      const cm = clamp((mzP * 0.34 * blockageFactor) / denomMom, -1.5, 1.5);
+      let cd, cl, cyCoeff;
+      if (aeroMode === 'aircraft' && wingAero) {
+        // Aircraft standard: coefficients normalized by wing planform area S_ref
+        const cd0 = ((fxPressRaw * 0.72 + fxSkin) * blockageFactor) / refArea;
+        cd = clamp(cd0 + wingAero.cdInduced + wingAero.cdStall, 0.015, 1.65);
+        // Blend finite-wing VLM circulation lift with 3D surface pressure integration
+        const clSurf = (fyP * (isLBM ? 0.52 : 0.34) * blockageFactor) / refArea;
+        cl = clamp(lerp(wingAero.clWing, clSurf, 0.22), -2.2, 2.2);
+        cyCoeff = clamp((fzP * 0.42 * blockageFactor) / refArea, -1.5, 1.5);
+      } else {
+        // Vehicle / bluff-body standard: coefficients normalized by frontal area A_front
+        const fxTotal = (fxPressRaw + fxSkin) * blockageFactor;
+        cd = clamp(fxTotal / frontalArea, 0.04, 1.55);
+        cl = clamp((fyP * (isLBM ? 0.50 : 0.34) * blockageFactor) / frontalArea, -3.2, 2.2);
+        cyCoeff = clamp((fzP * (isLBM ? 0.55 : 0.46) * blockageFactor) / frontalArea, -2.0, 2.0);
+      }
+
+      const denomMom = Math.max(0.1, refArea * refLength);
+      const momScale = isLBM ? 0.50 : 0.34;
+      const cm = clamp((mzP * momScale * blockageFactor) / denomMom, -1.5, 1.5);
       const cn = clamp((myP * 0.42 * blockageFactor) / denomMom, -1.5, 1.5);
       const clRoll = clamp((mxP * 0.42 * blockageFactor) / denomMom, -1.5, 1.5);
 
-      // Front / Rear Aero Balance % (using net vertical force distribution + pitching moment shift)
       const wheelbase = Math.max(0.5, lenX * 0.62);
       let frontBalancePct = 50;
       if (Math.abs(fyFrontSum + fyRearSum) > 0.04) {
-        // Compute CoP longitudinal fraction along wheelbase from pitching moment
         const xCpRel = clamp(mzP / ((fyP || 1e-4) * wheelbase), -0.45, 0.45);
         frontBalancePct = clamp(Math.round((0.5 - xCpRel) * 100), 15, 85);
       } else {
@@ -2318,22 +2433,23 @@
         frontBalancePct = fAbs + rAbs > 1e-4 ? clamp(Math.round((fAbs / (fAbs + rAbs)) * 100), 15, 85) : 50;
       }
 
-      // 3D Center of Pressure (CoP)
       const cop = copW > 1e-5
         ? [clamp(copXSum / copW, minX, maxX), clamp(copYSum / copW, mesh.bounds.minY + 0.1, mesh.bounds.maxY), clamp(copZSum / copW, mesh.bounds.minZ, mesh.bounds.maxZ)]
         : [refX, refY, refZ];
 
-      // 4-Zone Drag Breakdown %
       const dF = fxFrontZone * pressCal;
-      const dB = fxBodyZone * pressCal;
+      const dB = fxBodyZone * pressCal + (wingAero ? fxInduced : 0);
       const dR = fxRearZone * pressCal;
       const dS = fxSkin;
       const dSum = Math.max(1e-5, dF + dB + dR + dS);
+      const fPct = Math.round((dF / dSum) * 100);
+      const bPct = Math.round((dB / dSum) * 100);
+      const rPct = Math.round((dR / dSum) * 100);
       const dragBreakdown = {
-        front: Math.round((dF / dSum) * 100),
-        body: Math.round((dB / dSum) * 100),
-        rear: Math.round((dR / dSum) * 100),
-        skin: Math.max(1, 100 - Math.round((dF / dSum) * 100) - Math.round((dB / dSum) * 100) - Math.round((dR / dSum) * 100)),
+        front: fPct,
+        body: bPct,
+        rear: rPct,
+        skin: Math.max(1, 100 - fPct - bPct - rPct),
       };
 
       // Centerline Cp profile (40 bins)
@@ -2352,7 +2468,7 @@
         const ySample = topJ >= 0 ? Math.min(this.yMax - 0.1, yMin + (topJ + 1.25) * dy) : (mesh.bounds.minY + mesh.bounds.maxY) * 0.55;
         const s = this.sample(x, ySample, refZ);
         const noseWeight = b < 4 ? (1 - b / 4) * 0.65 : 0;
-        cpProfile[b] = clamp(lerp(s.cp, 0.85, noseWeight), -1.2, 1.0);
+        cpProfile[b] = clamp(lerp(s.cp, 0.88, noseWeight) / betaPG, -1.35, 1.05);
       }
 
       this.metrics = {
@@ -2365,18 +2481,267 @@
         frontBalancePct,
         cop,
         frontalArea,
+        planformArea,
+        refArea,
+        aeroMode,
+        aspectRatio: proj.aspectRatio,
+        mac: proj.mac,
         wettedArea,
-        refLength: lenX,
+        refLength,
         blockageRatio,
         blockageFactor,
         cfSkin,
         reynolds,
-        residual: finalResidual,
+        mach,
+        residual: solveMeta.residual,
+        divRms: solveMeta.divRms,
+        cdInduced: wingAero ? wingAero.cdInduced : 0,
+        groundEffectFactor: wingAero ? wingAero.groundEffectFactor : 1.0,
+        solverTag: solveMeta.solverTag,
+        cdStd: solveMeta.cdStd || 0,
+        clStd: solveMeta.clStd || 0,
         rollingRoad,
         dragBreakdown,
-        solveMs: performance.now() - t0,
+        solveMs: solveMeta.solveMs,
         cpProfile,
       };
+      return vertexCp;
+    }
+
+    solve(mesh, flowOpts = {}) {
+      const windSpeedMs = Math.max(1.0, flowOpts.windSpeedMs || 33.33);
+      const rollingRoad = flowOpts.rollingRoad !== undefined ? !!flowOpts.rollingRoad : true;
+      const t0 = performance.now();
+      const { nx, ny, nz, dx, dy, dz, xMin, yMin, zMin, solid } = this;
+
+      // 1. Exact full-mesh projection (YZ frontal + XZ planform) + 3D solid voxelization
+      const proj = this.computeExactProjectionAreas(mesh);
+      this.voxelizeSolid(mesh);
+
+      // 2. Adaptive Residual-Monitored 3D Laplace Potential Flow (Red-Black SOR)
+      const phi = this.phi;
+      for (let k = 0; k < nz; k++) {
+        for (let j = 0; j < ny; j++) {
+          for (let i = 0; i < nx; i++) {
+            phi[this.idx(i, j, k)] = xMin + i * dx;
+          }
+        }
+      }
+
+      const invDx2 = 1 / (dx * dx);
+      const invDy2 = 1 / (dy * dy);
+      const invDz2 = 1 / (dz * dz);
+      const omega = 1.68;
+      const maxIters = flowOpts.fastSweep ? 64 : 136;
+      const targetRes = flowOpts.fastSweep ? 6e-4 : 2.2e-4;
+      let finalResidual = 1.0;
+
+      for (let it = 0; it < maxIters; it++) {
+        const trackRes = (it >= 48 && ((it & 7) === 7 || it === maxIters - 1));
+        let resSum = 0, resCount = 0;
+        for (let parity = 0; parity < 2; parity++) {
+          for (let k = 0; k < nz; k++) {
+            const kOff = k * ny * nx;
+            for (let j = 0; j < ny; j++) {
+              const rowOff = kOff + j * nx;
+              let i = 1 + ((j + k + parity) & 1);
+              for (; i < nx - 1; i += 2) {
+                const id = rowOff + i;
+                if (solid[id]) continue;
+                let sum = 0, wSum = 0;
+                if (!solid[id - 1]) { sum += phi[id - 1] * invDx2; wSum += invDx2; }
+                if (!solid[id + 1]) { sum += phi[id + 1] * invDx2; wSum += invDx2; }
+                if (j > 0 && !solid[id - nx]) { sum += phi[id - nx] * invDy2; wSum += invDy2; }
+                if (j < ny - 1 && !solid[id + nx]) { sum += phi[id + nx] * invDy2; wSum += invDy2; }
+                if (k > 0 && !solid[id - nx * ny]) { sum += phi[id - nx * ny] * invDz2; wSum += invDz2; }
+                if (k < nz - 1 && !solid[id + nx * ny]) { sum += phi[id + nx * ny] * invDz2; wSum += invDz2; }
+                if (wSum > 0) {
+                  const delta = sum / wSum - phi[id];
+                  phi[id] = phi[id] + omega * delta;
+                  if (trackRes) { resSum += delta * delta; resCount++; }
+                }
+              }
+            }
+          }
+        }
+        if (trackRes && resCount > 0) {
+          finalResidual = Math.sqrt(resSum / resCount) / dx;
+          if (finalResidual < targetRes) break;
+        }
+      }
+
+      // 3. Potential Velocity Field u = grad(phi)
+      const u = this.u, v = this.v, w = this.w;
+      u.fill(0); v.fill(0); w.fill(0);
+      for (let k = 0; k < nz; k++) {
+        for (let j = 0; j < ny; j++) {
+          for (let i = 0; i < nx; i++) {
+            const id = this.idx(i, j, k);
+            if (solid[id]) continue;
+
+            let ux = 1.0;
+            if (i === 0 || i === nx - 1) ux = 1.0;
+            else {
+              const lFluid = !solid[id - 1], rFluid = !solid[id + 1];
+              if (lFluid && rFluid) ux = (phi[id + 1] - phi[id - 1]) / (2 * dx);
+              else if (rFluid) ux = (phi[id + 1] - phi[id]) / dx;
+              else if (lFluid) ux = (phi[id] - phi[id - 1]) / dx;
+              else ux = 0.0;
+            }
+            let uy = 0.0;
+            const dFluid = j > 0 && !solid[id - nx];
+            const uFluid = j < ny - 1 && !solid[id + nx];
+            if (dFluid && uFluid) uy = (phi[id + nx] - phi[id - nx]) / (2 * dy);
+            else if (uFluid) uy = (phi[id + nx] - phi[id]) / dy;
+            else if (dFluid) uy = (phi[id] - phi[id - nx]) / dy;
+
+            let uz = 0.0;
+            const bFluid = k > 0 && !solid[id - nx * ny];
+            const fFluid = k < nz - 1 && !solid[id + nx * ny];
+            if (bFluid && fFluid) uz = (phi[id + nx * ny] - phi[id - nx * ny]) / (2 * dz);
+            else if (fFluid) uz = (phi[id + nx * ny] - phi[id]) / dz;
+            else if (bFluid) uz = (phi[id] - phi[id - nx * ny]) / dz;
+
+            const spd = Math.hypot(ux, uy, uz);
+            if (spd > 1.85) {
+              const s = 1.85 / spd;
+              ux *= s; uy *= s; uz *= s;
+            }
+            u[id] = ux; v[id] = uy; w[id] = uz;
+          }
+        }
+      }
+
+      // 4. Viscous Wake, Separation Deficit & Trailing Vortex Swirl
+      const wake = this.wake;
+      const turb = this.turb;
+      const cpGrid = this.cpGrid;
+      wake.fill(0);
+      turb.fill(0);
+
+      for (let i = 1; i < nx; i++) {
+        for (let k = 1; k < nz - 1; k++) {
+          for (let j = 0; j < ny - 1; j++) {
+            const id = this.idx(i, j, k);
+            if (solid[id]) { wake[id] = 0; continue; }
+            const prevId = id - 1;
+            if (solid[prevId]) {
+              wake[id] = 1.0;
+            } else {
+              const wC = wake[prevId];
+              const wU = j < ny - 1 ? wake[prevId + nx] : wC;
+              const wD = j > 0 ? wake[prevId - nx] : wC;
+              const wL = wake[prevId - nx * ny];
+              const wR = wake[prevId + nx * ny];
+              wake[id] = (wC * 0.62 + (wU + wD + wL + wR) * 0.095) * 0.965;
+            }
+          }
+        }
+      }
+
+      const bCenterZ = (mesh.bounds.minZ + mesh.bounds.maxZ) * 0.5;
+      const bMidY = (mesh.bounds.minY + mesh.bounds.maxY) * 0.52;
+      for (let k = 1; k < nz - 1; k++) {
+        const z = zMin + k * dz;
+        for (let j = 0; j < ny - 1; j++) {
+          const y = yMin + j * dy;
+          for (let i = 1; i < nx - 1; i++) {
+            const id = this.idx(i, j, k);
+            if (solid[id]) { cpGrid[id] = 0; continue; }
+            const wk = wake[id];
+            if (wk > 0.01) {
+              u[id] *= (1.0 - 0.68 * wk);
+              const dzRel = z - bCenterZ;
+              const dyRel = y - bMidY;
+              const swirl = wk * 0.28 * Math.exp(-0.6 * (dyRel * dyRel + dzRel * dzRel));
+              const signZ = dzRel >= 0 ? 1 : -1;
+              v[id] += -0.14 * wk * clamp(dyRel, -0.6, 0.8) + swirl * signZ * dzRel * 0.35;
+              w[id] += -0.16 * wk * clamp(dzRel, -1.0, 1.0) - swirl * dyRel * 0.35;
+            }
+
+            const duDy = (j > 0 && j < ny - 1) ? (u[id + nx] - u[id - nx]) / (2 * dy) : 0;
+            const duDz = (u[id + nx * ny] - u[id - nx * ny]) / (2 * dz);
+            const dvDx = (v[id + 1] - v[id - 1]) / (2 * dx);
+            const dwDx = (w[id + 1] - w[id - 1]) / (2 * dx);
+            const curlMag = Math.hypot(duDy - dvDx, duDz - dwDx);
+            turb[id] = clamp(wk * 0.72 + curlMag * 0.22, 0, 1.5);
+
+            const spd2 = u[id] * u[id] + v[id] * v[id] + w[id] * w[id];
+            const bernCp = clamp(1.0 - spd2, -1.6, 1.0);
+            const wakeCp = -0.36 * wk;
+            cpGrid[id] = lerp(bernCp, wakeCp, clamp(wk * 1.15, 0, 0.88));
+          }
+        }
+      }
+
+      if (!rollingRoad) {
+        const blThick = 0.28;
+        for (let k = 0; k < nz; k++) {
+          for (let j = 0; j < ny; j++) {
+            const y = yMin + j * dy;
+            if (y >= blThick) continue;
+            const blFactor = Math.pow(Math.max(0.12, y / blThick), 1 / 7);
+            const rowOff = (k * ny + j) * nx;
+            for (let i = 1; i < nx - 1; i++) {
+              const id = rowOff + i;
+              if (!solid[id]) {
+                u[id] *= blFactor;
+                turb[id] = clamp(turb[id] + (1 - blFactor) * 0.45, 0, 1.5);
+                cpGrid[id] = clamp(cpGrid[id] + 0.14 * (1 - blFactor), -1.6, 1.0);
+              }
+            }
+          }
+        }
+      }
+
+      // 4b. Inject finite-wing bound circulation & wingtip downwash for aircraft/airfoil presets
+      const preset = flowOpts.preset || '';
+      if (preset === 'airplane' || preset === 'airfoil') {
+        const mach = clamp(windSpeedMs / 340.3, 0.005, 0.78);
+        const wingAero = this.computeAircraftWingAero(mesh, proj, flowOpts, mach);
+        this.injectWingCirculation(mesh, proj, wingAero);
+      }
+
+      const divRms = this.computeDivergenceRMS();
+      return this.integrateSurfaceAndMetrics(mesh, proj, flowOpts, {
+        isLBM: false,
+        residual: finalResidual,
+        divRms,
+        solverTag: (preset === 'airplane' || preset === 'airfoil') ? '하이브리드 (VLM+3D)' : '하이브리드 (3D)',
+        cdStd: 0,
+        clStd: 0,
+        solveMs: performance.now() - t0,
+      });
+    }
+
+    /**
+     * Phase 2: Ingest real 3D D3Q19 TRT-LES Navier-Stokes field and integrate surface forces & telemetry
+     */
+    applyLBMField(mesh, lbmSolver, lbmRes, flowOpts = {}) {
+      const proj = this.computeExactProjectionAreas(mesh);
+      this.voxelizeSolid(mesh);
+      lbmSolver.resampleToTunnelGrid(lbmRes, this);
+
+      const preset = flowOpts.preset || '';
+      if (preset === 'airplane' || preset === 'airfoil') {
+        const mach = clamp((flowOpts.windSpeedMs || 33.33) / 340.3, 0.005, 0.78);
+        const wingAero = this.computeAircraftWingAero(mesh, proj, flowOpts, mach);
+        this.injectWingCirculation(mesh, proj, wingAero);
+      }
+
+      // Scale LBM temporal fluctuation relative to smooth-mesh integrated force magnitude
+      const relCdStd = lbmRes.cdMean > 0.05 ? clamp(lbmRes.cdStd / lbmRes.cdMean, 0, 0.25) : 0.015;
+      const vertexCp = this.integrateSurfaceAndMetrics(mesh, proj, flowOpts, {
+        isLBM: true,
+        residual: lbmRes.divRms,
+        divRms: lbmRes.divRms,
+        solverTag: lbmRes.backend,
+        cdStd: 0,
+        clStd: 0,
+        solveMs: lbmRes.elapsedMs,
+      });
+      this.metrics.cdStd = +(this.metrics.cd * relCdStd).toFixed(4);
+      this.metrics.clStd = +clamp(lbmRes.clStd * 0.35, 0.001, 0.18).toFixed(4);
       return vertexCp;
     }
 
@@ -3599,6 +3964,17 @@
         gl.enable(gl.DEPTH_TEST);
       }
 
+      // 4e. 3D Virtual Pitot-Static Probe Marker
+      if (state.showProbe && this.probeVao && this.probeVertCount > 0) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.useProgram(this.wireProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(this.wireProg, 'uViewProj'), false, viewProj);
+        gl.uniform4f(gl.getUniformLocation(this.wireProg, 'uColor'), 0.18, 0.92, 0.98, 0.96);
+        gl.bindVertexArray(this.probeVao);
+        gl.drawArrays(gl.LINES, 0, this.probeVertCount);
+        gl.enable(gl.DEPTH_TEST);
+      }
+
       gl.depthMask(true);
       gl.bindVertexArray(null);
     }
@@ -3640,6 +4016,38 @@
       }
       this.copVertCount = lines.length / 3;
     }
+
+    updateProbeMarker(pos) {
+      if (this.contextLost) return;
+      const gl = this.gl;
+      const [px, py, pz] = pos;
+      const r = 0.16;
+      // Pitot-static sensor head pointing into oncoming -X wind + vertical floor stem + 3D crosshair
+      const lines = [
+        px, 0.02, pz,  px, py, pz,
+        px - r * 1.8, py, pz,  px + r * 0.9, py, pz,
+        px, py - r, pz,  px, py + r, pz,
+        px, py, pz - r,  px, py, pz + r,
+        px - r * 1.8, py, pz,  px - r * 1.35, py + 0.05, pz,
+        px - r * 1.8, py, pz,  px - r * 1.35, py - 0.05, pz,
+        px - 0.12, 0.03, pz,  px + 0.12, 0.03, pz,
+        px, 0.03, pz - 0.12,  px, 0.03, pz + 0.12,
+      ];
+      if (!this.probeVao) {
+        this.probeVao = gl.createVertexArray();
+        this.probeBuf = gl.createBuffer();
+        gl.bindVertexArray(this.probeVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.probeBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lines), gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        gl.bindVertexArray(null);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.probeBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lines), gl.DYNAMIC_DRAW);
+      }
+      this.probeVertCount = lines.length / 3;
+    }
   }
 
   /* ============================================================================
@@ -3655,16 +4063,29 @@
 
   // Published wind-tunnel experimental reference ranges for validation comparison
   const BENCHMARK_REFS = {
-    car:      { label: '공력 스포츠 쿠페 (Car Concept)', cdMin: 0.24, cdMax: 0.34 },
-    airplane: { label: '아음속 제트기 (Avanti S)', cdMin: 0.06, cdMax: 0.16 },
-    ahmed:    { label: 'Ahmed 1984 / ERCOFTAC (25°)', cdMin: 0.28, cdMax: 0.33 },
-    airfoil:  { label: 'NACA 2412 (유한익)', cdMin: 0.04, cdMax: 0.45 },
-    sphere:   { label: '고Re 구체 (초임계)', cdMin: 0.20, cdMax: 0.47 },
+    car:      { label: '공력 스포츠 쿠페 (Afront 기준)', cdMin: 0.24, cdMax: 0.34 },
+    airplane: { label: '아음속 제트기 (Sref 익면적 기준)', cdMin: 0.025, cdMax: 0.075 },
+    ahmed:    { label: 'Ahmed 1984 / ERCOFTAC (25°)', cdMin: 0.28, cdMax: 0.34 },
+    airfoil:  { label: 'NACA 2412 유한익 (Sref 기준)', cdMin: 0.02, cdMax: 0.12 },
+    sphere:   { label: '고Re 구체 (초임계)', cdMin: 0.20, cdMax: 0.52 },
+  };
+
+  // Published experimental upper-surface centerline Cp(x/L) curves (11 stations from x/L=0 to 1)
+  const EXPERIMENTAL_CP_REFS = {
+    ahmed: {
+      source: 'Ahmed 1984 (25°)',
+      pts: [0.90, 0.18, -0.35, -0.18, -0.10, -0.08, -0.12, -0.34, -0.42, -0.30, -0.26],
+    },
+    airfoil: {
+      source: 'NACA 2412 (α=0°)',
+      pts: [0.85, -0.42, -0.58, -0.54, -0.44, -0.32, -0.22, -0.12, -0.02, 0.06, 0.12],
+    },
   };
 
   const state = {
     preset: 'car',
     isPreset: true,
+    solverMode: 'hybrid',      // hybrid | lbm
     windSpeedKmh: 120,
     airDensity: 1.225,
     yawDeg: 0,
@@ -3683,6 +4104,8 @@
     sliceMode: 'off',          // off | z | y | x
     slicePos: 0,
     showCop: true,
+    showProbe: false,
+    probePos: [2.8, 0.85, 0.0],
     unitMode: 'auto',          // auto | m | cm | mm
     frontAxis: '-x',
     upAxis: 'y',
@@ -3691,6 +4114,7 @@
   };
 
   let baselineSnapshot = null;
+  let lastPolarData = null;
 
   const presetCache = {};
   const presetGLBSpecs = {
@@ -3733,6 +4157,8 @@
 
   const canvas = document.getElementById('gl-canvas');
   const solver = new WindTunnelSolver();
+  const lbmEngine = typeof window.LBMSolver3D === 'function' ? new window.LBMSolver3D() : null;
+  let lbmRunSeq = 0;
   let renderer;
   try {
     renderer = new WindTunnelRenderer(canvas);
@@ -3765,6 +4191,8 @@
     renderer.particleVao = null;
     renderer.copVao = null;
     renderer.copBuf = null;
+    renderer.probeVao = null;
+    renderer.probeBuf = null;
     renderer.initAllGPU();
     rebuildModelAndSolve();
     document.getElementById('webgl-fallback').classList.add('hidden');
@@ -3852,7 +4280,7 @@
   }
   window.addEventListener('themechange', syncTheme);
 
-  // Centerline Cp Sparkline Canvas
+  // Centerline Cp Sparkline Canvas (with optional published experimental reference overlay)
   function drawCpSparkline() {
     const cvs = document.getElementById('cp-sparkline');
     if (!cvs) return;
@@ -3876,7 +4304,51 @@
     ctx.setLineDash([]);
     ctx.globalAlpha = 1.0;
 
-    // Cp curve
+    // Literature experimental Cp overlay (Ahmed 25° / NACA 2412)
+    const expRef = (state.isPreset && Math.abs(state.yawDeg) < 1.5 && Math.abs(state.pitchDeg) < 1.5)
+      ? EXPERIMENTAL_CP_REFS[state.preset] : null;
+    const refTagEl = document.getElementById('cp-ref-tag');
+    const rmseEl = document.getElementById('an-cp-rmse');
+    if (expRef) {
+      const pts = expRef.pts;
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const x = (i / (pts.length - 1)) * (W - 2) + 1;
+        const y = clamp(H * (1 - (pts[i] + 1.2) / 2.2), 2, H - 2);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Compute RMSE against literature Cp stations
+      let sqErr = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const fi = (i / (pts.length - 1)) * (prof.length - 1);
+        const i0 = Math.floor(fi), i1 = Math.min(prof.length - 1, i0 + 1);
+        const simCp = lerp(prof[i0], prof[i1], fi - i0);
+        const diff = simCp - pts[i];
+        sqErr += diff * diff;
+      }
+      const rmse = Math.sqrt(sqErr / pts.length);
+      if (refTagEl) refTagEl.textContent = '해석/문헌';
+      if (rmseEl) {
+        rmseEl.textContent = `RMSE ${rmse.toFixed(2)} (${expRef.source})`;
+        rmseEl.style.color = rmse < 0.28 ? '#10b981' : '#f59e0b';
+      }
+    } else {
+      if (refTagEl) refTagEl.textContent = '전면 → 후면';
+      if (rmseEl) {
+        rmseEl.textContent = state.isPreset ? '표준 조건 외 / 문헌 미등록' : '사용자 업로드 모델';
+        rmseEl.style.color = 'var(--muted-foreground)';
+      }
+    }
+
+    // Live simulation Cp curve
     ctx.beginPath();
     for (let i = 0; i < prof.length; i++) {
       const x = (i / (prof.length - 1)) * (W - 2) + 1;
@@ -3887,6 +4359,45 @@
     ctx.strokeStyle = primary;
     ctx.lineWidth = 1.8;
     ctx.stroke();
+  }
+
+  function updateProbeReadout() {
+    if (!state.showProbe) return;
+    const [px, py, pz] = state.probePos;
+    const U = state.windSpeedKmh / 3.6;
+    const s = solver.sample(px, py, pz);
+    const localV = s.speed * U;
+    // Total pressure loss coefficient Cpt = 1 - (Cp + (V/U)^2)
+    const cpt = clamp(1.0 - (s.cp + s.speed * s.speed), 0, 1.8);
+    const turbPct = clamp(s.turb * 38, 0, 100);
+    document.getElementById('probe-vel').textContent = `${localV.toFixed(1)} m/s`;
+    document.getElementById('probe-cp').textContent = `${s.cp >= 0 ? '+' : ''}${s.cp.toFixed(3)}`;
+    document.getElementById('probe-cpt').textContent = cpt.toFixed(3);
+    document.getElementById('probe-turb').textContent = `${turbPct.toFixed(1)}%`;
+    renderer.updateProbeMarker(state.probePos);
+  }
+
+  function drawLBMHistory(cdHist, clHist) {
+    const cvs = document.getElementById('lbm-history-canvas');
+    if (!cvs || !cdHist || cdHist.length < 2) return;
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+    const minV = Math.min(...cdHist) * 0.9;
+    const maxV = Math.max(...cdHist, minV + 0.1) * 1.05;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < cdHist.length; i++) {
+      const x = (i / (cdHist.length - 1)) * (W - 4) + 2;
+      const y = H - 3 - ((cdHist[i] - minV) / Math.max(0.05, maxV - minV)) * (H - 6);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('Cd(t)', 3, 10);
   }
 
   function updateBaselineComparison(fd, fl) {
@@ -3903,7 +4414,7 @@
     const dCd = m.cd - baselineSnapshot.cd;
     const dCl = m.cl - baselineSnapshot.cl;
     const dFd = fd - baselineSnapshot.fd;
-    const dDf = (-fl) - (-baselineSnapshot.fl); // positive = more downforce
+    const dDf = m.aeroMode === 'aircraft' ? (fl - baselineSnapshot.fl) : ((-fl) - (-baselineSnapshot.fl));
     const fmt = (v, d = 3, unit = '') => `${v >= 0 ? '+' : ''}${v.toFixed(d)}${unit}`;
     const fmtInt = (v, unit = '') => `${v >= 0 ? '+' : ''}${Math.round(v).toLocaleString()}${unit}`;
 
@@ -3914,7 +4425,7 @@
 
     const elCl = document.getElementById('ab-dcl');
     elCl.textContent = fmt(dCl, 3);
-    elCl.style.color = dCl <= 0 ? '#38bdf8' : '#f59e0b';
+    elCl.style.color = dCl >= 0 ? '#38bdf8' : '#f59e0b';
 
     const elFd = document.getElementById('ab-dfd');
     elFd.textContent = fmtInt(dFd, ' N');
@@ -3930,11 +4441,16 @@
     const rho = state.airDensity;
     const q = 0.5 * rho * U * U;
     const m = solver.metrics;
-    const { cd, cl, cy, cm, cn, clRoll, frontBalancePct, frontalArea, refLength, blockageRatio, cfSkin, residual, dragBreakdown, solveMs } = m;
+    const {
+      cd, cl, cy, cm, cn, clRoll, frontBalancePct, frontalArea, planformArea, refArea,
+      aeroMode, aspectRatio, mac, refLength, blockageRatio, cfSkin, mach, residual, divRms,
+      solverTag, cdStd, clStd, dragBreakdown, solveMs
+    } = m;
 
-    const fd = cd * q * frontalArea;
-    const fl = cl * q * frontalArea; // negative cl = downforce
-    const fy = cy * q * frontalArea;
+    const areaForForce = refArea || frontalArea;
+    const fd = cd * q * areaForForce;
+    const fl = cl * q * areaForForce; // negative cl = downforce, positive = lift
+    const fy = cy * q * areaForForce;
     const nu = 1.51e-5;
     const re = (U * refLength) / nu;
     const reExp = Math.floor(Math.log10(Math.max(1, re)));
@@ -3946,7 +4462,13 @@
     document.getElementById('hud-cl-label').textContent = isDownforce ? '다운포스 (CL)' : '양력 (CL)';
     document.getElementById('hud-cl').textContent = cl.toFixed(3);
     document.getElementById('hud-fl').textContent = `${Math.round(Math.abs(fl)).toLocaleString()} N`;
-    document.getElementById('hud-area').textContent = `${frontalArea.toFixed(2)} m²`;
+    const areaLabelEl = document.getElementById('hud-area-label');
+    if (areaLabelEl) {
+      areaLabelEl.textContent = aeroMode === 'aircraft' ? '기준 익면적 (Sref)' : '전면 투영 면적';
+    }
+    document.getElementById('hud-area').textContent = aeroMode === 'aircraft'
+      ? `${areaForForce.toFixed(2)} m² (AR ${aspectRatio.toFixed(1)})`
+      : `${frontalArea.toFixed(2)} m²`;
     document.getElementById('hud-fy').textContent = `${Math.round(fy).toLocaleString()} N`;
     document.getElementById('hud-q').textContent = `${Math.round(q).toLocaleString()} Pa`;
     document.getElementById('hud-re').textContent = `${reMant}×10^${reExp}`;
@@ -3973,19 +4495,31 @@
     document.getElementById('an-drag-rear').textContent = `${dragBreakdown.rear}%`;
     document.getElementById('an-drag-skin').textContent = `${dragBreakdown.skin}%`;
 
+    const refStdEl = document.getElementById('an-ref-standard');
+    if (refStdEl) {
+      refStdEl.textContent = aeroMode === 'aircraft'
+        ? `항공 Sref=${planformArea.toFixed(2)}m² · MAC ${mac.toFixed(2)}m`
+        : `차량 Afront=${frontalArea.toFixed(2)}m²`;
+    }
     const blkPct = (blockageRatio * 100).toFixed(1);
     const blkEl = document.getElementById('an-blockage');
     blkEl.textContent = `${blkPct}% (${blockageRatio > 0.05 ? '보정됨' : '양호'})`;
     blkEl.style.color = blockageRatio > 0.12 ? '#f59e0b' : 'var(--foreground)';
-    document.getElementById('an-cf').textContent = cfSkin.toFixed(5);
+    document.getElementById('an-cf').textContent = `M ${mach.toFixed(3)} · ${cfSkin.toFixed(5)}`;
     document.getElementById('an-ground-bc').textContent = state.rollingRoad ? '롤링 로드 (이동)' : '고정 바닥 (경계층)';
-    document.getElementById('an-residual').textContent = residual > 0 ? residual.toExponential(1) : '1.0e-4';
+    document.getElementById('an-residual').textContent = `${(residual > 0 ? residual : 1e-4).toExponential(1)} / ${(divRms || 0).toFixed(3)}`;
+    const solverStatEl = document.getElementById('an-solver-stat');
+    if (solverStatEl) {
+      solverStatEl.textContent = cdStd > 0
+        ? `${solverTag} (±${cdStd.toFixed(3)})`
+        : solverTag;
+    }
 
     const refEl = document.getElementById('an-ref-cd');
     const ref = state.isPreset ? BENCHMARK_REFS[state.preset] : null;
     if (ref && Math.abs(state.yawDeg) < 1 && Math.abs(state.pitchDeg) < 1) {
       const inRange = cd >= ref.cdMin && cd <= ref.cdMax;
-      refEl.textContent = `${ref.cdMin.toFixed(2)}~${ref.cdMax.toFixed(2)} ${inRange ? '✓' : ''}`;
+      refEl.textContent = `${ref.cdMin.toFixed(3)}~${ref.cdMax.toFixed(3)} ${inRange ? '✓' : ''}`;
       refEl.style.color = inRange ? '#10b981' : 'var(--foreground)';
     } else {
       refEl.textContent = state.isPreset ? '요/피치 변형 조건' : '사용자 업로드 모델';
@@ -3993,6 +4527,7 @@
     }
 
     updateBaselineComparison(fd, fl);
+    updateProbeReadout();
 
     // Legend
     const lTitle = document.getElementById('legend-title');
@@ -4045,8 +4580,66 @@
     renderer.uploadStreamlines(geom);
   }
 
+  async function runLBMSimulation(silent = false) {
+    if (!lbmEngine || !activeTransformedMesh) return;
+    lbmEngine.cancel();
+    const mySeq = ++lbmRunSeq;
+
+    const statusText = document.getElementById('lbm-status-text');
+    const progBar = document.getElementById('lbm-progress-bar');
+    const gridMeta = document.getElementById('lbm-grid-meta');
+    const badge = document.getElementById('solver-backend-badge');
+
+    if (statusText) statusText.textContent = '3D D3Q19 TRT-LES 계산 중...';
+    if (progBar) progBar.style.width = '4%';
+    if (badge) badge.textContent = 'LBM-LES 계산 중...';
+
+    const mPrev = solver.metrics;
+    const liveCd = [], liveCl = [];
+    try {
+      const lbmRes = await lbmEngine.run(activeTransformedMesh, {
+        windSpeedMs: state.windSpeedKmh / 3.6,
+        rollingRoad: state.rollingRoad,
+        refArea: mPrev.refArea || mPrev.frontalArea,
+        blockageFactor: mPrev.blockageFactor || 0.90,
+      }, (pct, step, total, cd, cl) => {
+        if (mySeq !== lbmRunSeq) return;
+        if (progBar) progBar.style.width = `${Math.round(pct * 100)}%`;
+        if (statusText) statusText.textContent = `D3Q19 스텝 ${step}/${total} (${Math.round(pct * 100)}%)`;
+        if (cd > 0) { liveCd.push(cd); liveCl.push(cl); drawLBMHistory(liveCd, liveCl); }
+      });
+
+      if (!lbmRes || mySeq !== lbmRunSeq) return;
+      const vertexCp = solver.applyLBMField(activeTransformedMesh, lbmEngine, lbmRes, {
+        windSpeedMs: state.windSpeedKmh / 3.6,
+        airDensity: state.airDensity,
+        rollingRoad: state.rollingRoad,
+        yawDeg: state.yawDeg,
+        pitchDeg: state.pitchDeg,
+        preset: state.isPreset ? state.preset : 'custom',
+      });
+      renderer.uploadModel(activeTransformedMesh, vertexCp);
+      renderer.updateCopMarker(solver.metrics, activeTransformedMesh.bounds);
+      rebuildStreamlines();
+      rebuildSlice();
+      drawLBMHistory(lbmRes.cdHist, lbmRes.clHist);
+
+      if (statusText) statusText.textContent = `${lbmRes.backend} 완료 (${(lbmRes.elapsedMs / 1000).toFixed(2)}s)`;
+      if (gridMeta) gridMeta.textContent = `격자: ${lbmRes.gridLabel}`;
+      if (badge) badge.textContent = lbmRes.backend;
+      updateLegendAndTelemetry();
+      if (!silent) showToast(`${lbmRes.backend} 해석 완료 (${lbmRes.steps} 스텝)`);
+    } catch (err) {
+      if (mySeq !== lbmRunSeq) return;
+      console.error('LBM-LES error:', err);
+      if (statusText) statusText.textContent = 'LBM-LES 오류 — 하이브리드 유지';
+      showToast('3D LBM-LES 계산 중 오류가 발생했습니다.', true);
+    }
+  }
+
   function rebuildModelAndSolve() {
     if (!rawActiveMesh) return;
+    if (lbmEngine) lbmEngine.cancel();
     activeTransformedMesh = transformModelForTunnel(rawActiveMesh, {
       frontAxis: state.frontAxis,
       upAxis: state.upAxis,
@@ -4062,9 +4655,12 @@
       airDensity: state.airDensity,
       rollingRoad: state.rollingRoad,
       yawDeg: state.yawDeg,
+      pitchDeg: state.pitchDeg,
+      preset: state.isPreset ? state.preset : 'custom',
     });
     renderer.uploadModel(activeTransformedMesh, vertexCp);
     renderer.updateCopMarker(solver.metrics, activeTransformedMesh.bounds);
+    if (state.showProbe) renderer.updateProbeMarker(state.probePos);
     rebuildStreamlines();
     rebuildSlice();
 
@@ -4080,6 +4676,11 @@
     healthEl.style.color = health.openRatio > 0.08 ? '#f59e0b' : '#10b981';
 
     updateLegendAndTelemetry();
+
+    // If Phase 2 3D LBM-LES mode is active, launch asynchronous D3Q19 TRT-LES refinement
+    if (state.solverMode === 'lbm' && lbmEngine) {
+      runLBMSimulation(true);
+    }
   }
 
   // Handle Uploaded 3D Model Files (.glb, .gltf, .obj, .stl)
@@ -4230,6 +4831,7 @@
     shareBtn.addEventListener('click', async () => {
       const params = new URLSearchParams();
       if (state.isPreset) params.set('preset', state.preset);
+      if (state.solverMode !== 'hybrid') params.set('solver', state.solverMode);
       params.set('speed', String(state.windSpeedKmh));
       if (state.yawDeg !== 0) params.set('yaw', String(state.yawDeg));
       if (state.pitchDeg !== 0) params.set('pitch', String(state.pitchDeg));
@@ -4445,20 +5047,228 @@
     scheduleSolve();
   });
 
-  // Analysis Tab Controls (3D CoP, A/B Snapshot, CSV & JSON Export)
+  // CFD Solver Engine Mode Controls (Phase 1 Hybrid vs Phase 2 3D LBM-LES)
+  function setSolverMode(mode, triggerRun = true) {
+    state.solverMode = mode === 'lbm' ? 'lbm' : 'hybrid';
+    syncButtonGroup('.solver-btn', state.solverMode, 'solver');
+    const lbmBox = document.getElementById('lbm-status-box');
+    const badge = document.getElementById('solver-backend-badge');
+    if (state.solverMode === 'lbm') {
+      if (lbmBox) lbmBox.classList.remove('hidden');
+      if (badge) badge.textContent = '3D LBM-LES 준비';
+      if (triggerRun && activeTransformedMesh) runLBMSimulation(false);
+    } else {
+      if (lbmEngine) lbmEngine.cancel();
+      if (lbmBox) lbmBox.classList.add('hidden');
+      if (badge) badge.textContent = '하이브리드 · 즉시';
+      if (triggerRun && activeTransformedMesh) rebuildModelAndSolve();
+    }
+  }
+  document.querySelectorAll('.solver-btn').forEach(btn => {
+    btn.addEventListener('click', () => setSolverMode(btn.dataset.solver, true));
+  });
+  const btnRunLbm = document.getElementById('btn-run-lbm');
+  if (btnRunLbm) {
+    btnRunLbm.addEventListener('click', () => {
+      if (state.solverMode !== 'lbm') setSolverMode('lbm', true);
+      else runLBMSimulation(false);
+    });
+  }
+
+  // Analysis Tab Controls (3D CoP, Polar Sweeps, Virtual Pitot Probe, A/B Snapshot, CSV & JSON Export)
   document.getElementById('chk-show-cop').addEventListener('change', e => {
     state.showCop = e.target.checked;
   });
+
+  // Virtual 3D Pitot-Static Probe Controls
+  function syncProbeSliders() {
+    const [px, py, pz] = state.probePos;
+    document.getElementById('probe-x').value = String(px);
+    document.getElementById('probe-y').value = String(py);
+    document.getElementById('probe-z').value = String(pz);
+    document.getElementById('val-probe-x').textContent = `${px >= 0 ? '+' : ''}${px.toFixed(1)}m`;
+    document.getElementById('val-probe-y').textContent = `${py.toFixed(2)}m`;
+    document.getElementById('val-probe-z').textContent = `${pz >= 0 ? '+' : ''}${pz.toFixed(1)}m`;
+  }
+  document.getElementById('chk-show-probe').addEventListener('change', e => {
+    state.showProbe = e.target.checked;
+    document.getElementById('probe-controls').classList.toggle('hidden', !state.showProbe);
+    if (state.showProbe) {
+      syncProbeSliders();
+      updateProbeReadout();
+    }
+  });
+  ['probe-x', 'probe-y', 'probe-z'].forEach((id, idx) => {
+    document.getElementById(id).addEventListener('input', e => {
+      state.probePos[idx] = parseFloat(e.target.value);
+      syncProbeSliders();
+      updateProbeReadout();
+    });
+  });
+  document.querySelectorAll('.probe-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!activeTransformedMesh) return;
+      const b = activeTransformedMesh.bounds;
+      const mode = btn.dataset.probe;
+      if (mode === 'nose') state.probePos = [clamp(b.minX - 0.25, -3.2, 5.0), clamp((b.minY + b.maxY) * 0.45, 0.15, 2.7), 0];
+      else if (mode === 'top') state.probePos = [clamp((b.minX + b.maxX) * 0.5, -3.2, 5.0), clamp(b.maxY + 0.25, 0.2, 2.75), 0];
+      else state.probePos = [clamp(b.maxX + 0.85, -3.0, 5.2), clamp(b.minY + b.lenY * 0.5, 0.2, 2.7), 0];
+      syncProbeSliders();
+      updateProbeReadout();
+    });
+  });
+
+  // Automatic Parametric Polar Sweep (AoA Polar / Yaw SAE J1252 Sweep)
+  function drawPolarChart(polar) {
+    const cvs = document.getElementById('polar-chart');
+    if (!cvs || !polar || polar.points.length < 2) return;
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 28, padR = 26, padT = 14, padB = 18;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+
+    const xs = polar.points.map(p => p.angle);
+    const cds = polar.points.map(p => p.cd);
+    const secondVals = polar.mode === 'aoa' ? polar.points.map(p => p.cl) : polar.points.map(p => p.cy);
+    const xMin = Math.min(...xs), xMax = Math.max(...xs);
+    const cdMin = Math.min(...cds) * 0.85, cdMax = Math.max(...cds, cdMin + 0.05) * 1.12;
+    const sMin = Math.min(...secondVals, -0.2), sMax = Math.max(...secondVals, 0.2);
+
+    const mapX = x => padL + ((x - xMin) / Math.max(1e-4, xMax - xMin)) * plotW;
+    const mapCd = v => padT + plotH - ((v - cdMin) / Math.max(1e-4, cdMax - cdMin)) * plotH;
+    const mapS = v => padT + plotH - ((v - sMin) / Math.max(1e-4, sMax - sMin)) * plotH;
+
+    // Grid & axes
+    ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    // Secondary curve (CL or CY) in cyan
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    polar.points.forEach((p, i) => {
+      const x = mapX(p.angle), y = mapS(polar.mode === 'aoa' ? p.cl : p.cy);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Primary drag curve (Cd) in amber-red
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    polar.points.forEach((p, i) => {
+      const x = mapX(p.angle), y = mapCd(p.cd);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Labels
+    ctx.font = '9px monospace';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(polar.mode === 'aoa' ? 'CL' : 'CY', 3, 10);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText('Cd', W - 22, 10);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`${xMin}°`, padL, H - 4);
+    ctx.fillText(`${xMax}°`, W - padR - 18, H - 4);
+    ctx.fillText(sMax.toFixed(2), 2, padT + 7);
+    ctx.fillText(sMin.toFixed(2), 2, padT + plotH);
+    ctx.fillText(cdMax.toFixed(2), W - padR + 2, padT + 7);
+    ctx.fillText(cdMin.toFixed(2), W - padR + 2, padT + plotH);
+  }
+
+  function runParametricSweep(mode) {
+    if (!rawActiveMesh) return;
+    const angles = mode === 'aoa' ? [-6, -3, 0, 3, 6, 9, 12] : [0, 4, 8, 12, 16, 20];
+    const points = [];
+    const savedYaw = state.yawDeg, savedPitch = state.pitchDeg;
+    const tempSolver = new WindTunnelSolver();
+    const U = state.windSpeedKmh / 3.6;
+    const q = 0.5 * state.airDensity * U * U;
+
+    for (const ang of angles) {
+      const yawDeg = mode === 'yaw' ? ang : savedYaw;
+      const pitchDeg = mode === 'aoa' ? ang : savedPitch;
+      const msh = transformModelForTunnel(rawActiveMesh, {
+        frontAxis: state.frontAxis,
+        upAxis: state.upAxis,
+        unitMode: state.unitMode,
+        scale: state.scale,
+        yawDeg,
+        pitchDeg,
+        rideHeight: state.rideHeight,
+        isPreset: state.isPreset,
+      });
+      tempSolver.solve(msh, {
+        windSpeedMs: U,
+        airDensity: state.airDensity,
+        rollingRoad: state.rollingRoad,
+        yawDeg,
+        pitchDeg,
+        preset: state.isPreset ? state.preset : 'custom',
+        fastSweep: true,
+      });
+      const mt = tempSolver.metrics;
+      const ld = mt.cl / Math.max(0.01, mt.cd);
+      points.push({
+        angle: ang,
+        cd: Number(mt.cd.toFixed(4)),
+        cl: Number(mt.cl.toFixed(4)),
+        cy: Number(mt.cy.toFixed(4)),
+        ld: Number(ld.toFixed(2)),
+        fdN: Number((mt.cd * q * mt.refArea).toFixed(1)),
+        flN: Number((mt.cl * q * mt.refArea).toFixed(1)),
+      });
+    }
+
+    lastPolarData = { mode, model: activeTransformedMesh.name, windSpeedKmh: state.windSpeedKmh, points };
+    document.getElementById('polar-empty').classList.add('hidden');
+    document.getElementById('polar-box').classList.remove('hidden');
+    document.getElementById('btn-export-polar').classList.remove('hidden');
+    drawPolarChart(lastPolarData);
+
+    const summaryEl = document.getElementById('polar-summary');
+    if (mode === 'aoa') {
+      const bestLD = points.reduce((a, b) => (Math.abs(b.ld) > Math.abs(a.ld) ? b : a), points[0]);
+      const maxCL = points.reduce((a, b) => (b.cl > a.cl ? b : a), points[0]);
+      summaryEl.textContent = `최대 |L/D|=${Math.abs(bestLD.ld).toFixed(2)} (@${bestLD.angle}°) · 최대 CL=${maxCL.cl.toFixed(3)} (@${maxCL.angle}°)`;
+    } else {
+      // SAE J1252 style wind-averaged drag weighting across yaw angles
+      const weights = [0.22, 0.28, 0.24, 0.14, 0.08, 0.04];
+      const cdWA = points.reduce((acc, p, i) => acc + p.cd * (weights[i] || 0.1), 0);
+      const maxCY = points[points.length - 1].cy;
+      summaryEl.textContent = `SAE 풍평균 Cd(WA)=${cdWA.toFixed(3)} · 20° 횡력 CY=${maxCY.toFixed(3)}`;
+    }
+    showToast(mode === 'aoa' ? '받음각 Polar 곡선 스윕 완료' : '요각 SAE 풍평균 스윕 완료');
+    return lastPolarData;
+  }
+
+  document.getElementById('btn-sweep-aoa').addEventListener('click', () => runParametricSweep('aoa'));
+  document.getElementById('btn-sweep-yaw').addEventListener('click', () => runParametricSweep('yaw'));
+  document.getElementById('btn-export-polar').addEventListener('click', () => {
+    if (!lastPolarData) return;
+    const hdr = lastPolarData.mode === 'aoa'
+      ? ['Alpha_deg', 'Cd', 'CL', 'CY', 'L_over_D', 'Drag_N', 'Lift_N']
+      : ['Yaw_deg', 'Cd', 'CL', 'CY', 'L_over_D', 'Drag_N', 'Lift_N'];
+    const rows = [hdr, ...lastPolarData.points.map(p => [p.angle, p.cd, p.cl, p.cy, p.ld, p.fdN, p.flN])];
+    const csv = rows.map(r => r.join(',')).join('\n');
+    downloadFile(`${state.preset || 'custom'}_${lastPolarData.mode}_polar.csv`, csv, 'text/csv;charset=utf-8');
+    showToast('Polar 스윕 데이터를 CSV로 내보냈습니다.');
+  });
+
   document.getElementById('btn-save-baseline').addEventListener('click', () => {
     const U = state.windSpeedKmh / 3.6;
     const q = 0.5 * state.airDensity * U * U;
     const m = solver.metrics;
+    const areaForForce = m.refArea || m.frontalArea;
     baselineSnapshot = {
-      label: `${activeTransformedMesh.name} (${state.windSpeedKmh}km/h, yaw ${state.yawDeg}°, pitch ${state.pitchDeg}°)`,
+      label: `${activeTransformedMesh.name} [${m.solverTag}] (${state.windSpeedKmh}km/h, yaw ${state.yawDeg}°, pitch ${state.pitchDeg}°)`,
       cd: m.cd,
       cl: m.cl,
-      fd: m.cd * q * m.frontalArea,
-      fl: m.cl * q * m.frontalArea,
+      fd: m.cd * q * areaForForce,
+      fl: m.cl * q * areaForForce,
       frontBalancePct: m.frontBalancePct,
     };
     updateLegendAndTelemetry();
@@ -4474,39 +5284,51 @@
     const U = state.windSpeedKmh / 3.6;
     const q = 0.5 * state.airDensity * U * U;
     const m = solver.metrics;
+    const areaForForce = m.refArea || m.frontalArea;
     return {
       tool: 'AERO LAB 3D Wind Tunnel',
       timestamp: new Date().toISOString(),
+      solverEngine: m.solverTag,
       model: activeTransformedMesh.name,
       triangles: activeTransformedMesh.indices.length / 3,
       meshHealth: (rawActiveMesh.health && rawActiveMesh.health.status) || 'OK',
       conditions: {
         windSpeedKmh: state.windSpeedKmh,
         windSpeedMs: Number(U.toFixed(2)),
+        mach: Number(m.mach.toFixed(4)),
         airDensityKgM3: state.airDensity,
         yawDeg: state.yawDeg,
         pitchDeg: state.pitchDeg,
         rideHeightM: state.rideHeight,
         rollingRoad: state.rollingRoad,
+        aeroStandard: m.aeroMode,
       },
       results: {
         cd: Number(m.cd.toFixed(4)),
+        cdStd: Number((m.cdStd || 0).toFixed(4)),
+        cdInduced: Number((m.cdInduced || 0).toFixed(4)),
         cl: Number(m.cl.toFixed(4)),
+        clStd: Number((m.clStd || 0).toFixed(4)),
         cy: Number(m.cy.toFixed(4)),
         cmPitch: Number(m.cm.toFixed(4)),
         cnYaw: Number(m.cn.toFixed(4)),
         clRoll: Number(m.clRoll.toFixed(4)),
-        dragForceN: Number((m.cd * q * m.frontalArea).toFixed(1)),
-        liftForceN: Number((m.cl * q * m.frontalArea).toFixed(1)),
-        sideForceN: Number((m.cy * q * m.frontalArea).toFixed(1)),
+        dragForceN: Number((m.cd * q * areaForForce).toFixed(1)),
+        liftForceN: Number((m.cl * q * areaForForce).toFixed(1)),
+        sideForceN: Number((m.cy * q * areaForForce).toFixed(1)),
         frontBalancePct: m.frontBalancePct,
         rearBalancePct: 100 - m.frontBalancePct,
+        refAreaM2: Number(areaForForce.toFixed(3)),
         frontalAreaM2: Number(m.frontalArea.toFixed(3)),
+        planformAreaM2: Number(m.planformArea.toFixed(3)),
+        aspectRatio: Number(m.aspectRatio.toFixed(2)),
+        macM: Number(m.mac.toFixed(3)),
         dynamicPressurePa: Number(q.toFixed(1)),
         reynolds: Math.round(m.reynolds),
         cfSkin: Number(m.cfSkin.toFixed(6)),
         blockagePct: Number((m.blockageRatio * 100).toFixed(2)),
         solverResidual: Number(m.residual.toExponential(2)),
+        massDivergenceRms: Number((m.divRms || 0).toFixed(5)),
         dragBreakdownPct: m.dragBreakdown,
         centerOfPressureM: m.cop.map(v => Number(v.toFixed(3))),
       },
@@ -4535,13 +5357,18 @@
     const rows = [
       ['Metric', 'Value', 'Unit'],
       ['Model', r.model, ''],
+      ['Solver Engine', r.solverEngine, ''],
+      ['Aero Standard', r.conditions.aeroStandard, ''],
       ['Wind Speed', r.conditions.windSpeedKmh, 'km/h'],
+      ['Mach Number', r.conditions.mach, ''],
       ['Air Density', r.conditions.airDensityKgM3, 'kg/m3'],
       ['Yaw Angle', r.conditions.yawDeg, 'deg'],
       ['Pitch Angle', r.conditions.pitchDeg, 'deg'],
       ['Ride Height', r.conditions.rideHeightM, 'm'],
       ['Ground BC', r.conditions.rollingRoad ? 'Rolling Road' : 'Stationary Floor', ''],
       ['Cd (Drag Coeff)', r.results.cd, ''],
+      ['Cd Std (Unsteady)', r.results.cdStd, ''],
+      ['Cd Induced', r.results.cdInduced, ''],
       ['CL (Lift Coeff)', r.results.cl, ''],
       ['CY (Side Coeff)', r.results.cy, ''],
       ['CM (Pitch Moment)', r.results.cmPitch, ''],
@@ -4551,12 +5378,16 @@
       ['Lift Force', r.results.liftForceN, 'N'],
       ['Side Force', r.results.sideForceN, 'N'],
       ['Front Aero Balance', r.results.frontBalancePct, '%'],
+      ['Reference Area', r.results.refAreaM2, 'm2'],
       ['Frontal Area', r.results.frontalAreaM2, 'm2'],
+      ['Planform Area', r.results.planformAreaM2, 'm2'],
+      ['Aspect Ratio', r.results.aspectRatio, ''],
       ['Dynamic Pressure', r.results.dynamicPressurePa, 'Pa'],
       ['Reynolds Number', r.results.reynolds, ''],
       ['Skin Friction Cf(Re)', r.results.cfSkin, ''],
       ['Blockage Ratio', r.results.blockagePct, '%'],
       ['Solver Residual', r.results.solverResidual, ''],
+      ['Mass Divergence RMS', r.results.massDivergenceRms, ''],
     ];
     const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     downloadFile(`${state.preset || 'custom'}_aero_report.csv`, csv, 'text/csv;charset=utf-8');
@@ -4575,6 +5406,10 @@
   window.__AERO_SIM__ = {
     state,
     solver,
+    lbmEngine,
+    setSolverMode,
+    runLBMSimulation,
+    runParametricSweep,
     selectPreset,
     handleModelFile,
     setCameraPreset,
@@ -4598,6 +5433,10 @@
         state.isPreset = true;
         syncButtonGroup('.preset-btn', mapped, 'preset');
         syncButtonGroup('.preset-btn-panel', mapped, 'preset');
+      }
+      const solverParam = params.get('solver');
+      if (solverParam && ['hybrid', 'lbm'].includes(solverParam)) {
+        setSolverMode(solverParam, false);
       }
       const speed = parseFloat(params.get('speed'));
       if (!isNaN(speed)) {

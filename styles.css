@@ -935,3 +935,11 @@
     }
   }
 }
+@layer utilities {
+  .pb-2\.5 { padding-bottom: calc(var(--spacing) * 2.5); }
+  .w-5 { width: calc(var(--spacing) * 5); }
+  .w-10 { width: calc(var(--spacing) * 10); }
+  .text-right { text-align: right; }
+  .leading-snug { line-height: 1.375; }
+}
+
