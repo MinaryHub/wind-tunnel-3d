@@ -941,5 +941,10 @@
   .w-10 { width: calc(var(--spacing) * 10); }
   .text-right { text-align: right; }
   .leading-snug { line-height: 1.375; }
+  .max-w-\[92px\] { max-width: 92px; }
+  .border-\[var\(--border\)\]\/40 { border-color: color-mix(in srgb, var(--border) 40%, transparent); }
+  .whitespace-nowrap { white-space: nowrap; }
+  .shrink-0 { flex-shrink: 0; }
 }
+
 

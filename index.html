@@ -289,13 +289,33 @@
           <input id="slider-clearance" type="range" min="0" max="0.60" step="0.02" value="0" class="aero-slider" />
         </div>
 
-        <!-- Air Density -->
+        <!-- ISA Standard Atmosphere (Altitude, Temperature -> auto rho, nu, speed of sound) -->
         <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <label for="slider-density" class="font-medium text-[var(--foreground)]">공기 밀도 (ρ)</label>
+            <span class="font-medium text-[var(--foreground)]">대기 환경 (ISA 표준대기)</span>
             <span id="val-density" class="font-mono tabular-nums text-[var(--foreground)]">1.225 kg/m³</span>
           </div>
-          <input id="slider-density" type="range" min="0.80" max="1.50" step="0.005" value="1.225" class="aero-slider" />
+          <div class="grid grid-cols-3 gap-1">
+            <button data-atm="sea" class="atm-btn pill-active py-1 rounded-md border border-[var(--border)] text-[10px] transition">해수면 0m</button>
+            <button data-atm="high" class="atm-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">고원 2km</button>
+            <button data-atm="cruise" class="atm-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">순항 10km</button>
+          </div>
+          <div class="space-y-1 text-[10px]">
+            <div class="flex justify-between text-[var(--muted-foreground)]"><span>고도 (Altitude)</span><span id="val-altitude" class="font-mono text-[var(--foreground)]">0 m</span></div>
+            <input id="slider-altitude" type="range" min="0" max="12000" step="250" value="0" class="aero-slider" />
+            <div class="flex justify-between text-[var(--muted-foreground)]"><span>기온 (Temp · Sutherland ν)</span><span id="val-temp" class="font-mono text-[var(--foreground)]">15.0 °C · a=340m/s</span></div>
+            <input id="slider-temp" type="range" min="-55" max="45" step="1" value="15" class="aero-slider" />
+          </div>
+          <input id="slider-density" type="range" min="0.30" max="1.50" step="0.005" value="1.225" class="aero-slider" title="공기 밀도 미세 수동 조정" />
+        </div>
+
+        <!-- Freestream Turbulence Intensity -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between">
+            <label for="slider-turb-in" class="font-medium text-[var(--foreground)]">유입 난류 강도 (I∞)</label>
+            <span id="val-turb-in" class="font-mono tabular-nums text-[var(--foreground)]">0.8%</span>
+          </div>
+          <input id="slider-turb-in" type="range" min="0.2" max="5.0" step="0.2" value="0.8" class="aero-slider" />
         </div>
 
         <!-- Rolling Road Toggle -->
@@ -317,9 +337,10 @@
         <!-- Surface Shading Mode -->
         <div class="space-y-1.5">
           <div class="font-medium text-[var(--foreground)]">모델 표면 표시 모드</div>
-          <div class="grid grid-cols-3 gap-1">
+          <div class="grid grid-cols-2 gap-1">
             <button data-surface="studio" class="surface-btn pill-active py-1.5 rounded-lg border border-[var(--border)] text-[11px] transition">스튜디오</button>
             <button data-surface="pressure" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">표면 압력(Cp)</button>
+            <button data-surface="oilflow" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition" title="형광 오일 플로우(벽면 전단 유선 · 박리선 가시화)">오일플로우</button>
             <button data-surface="wireframe" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">와이어프레임</button>
           </div>
           <!-- Studio Paint Swatches -->
@@ -344,6 +365,15 @@
             <button data-colormap="turbulence" class="colormap-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">난류/와류 강도</button>
             <button data-colormap="smoke" class="colormap-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">화이트 스모크</button>
           </div>
+        </div>
+
+        <!-- 3D Q-Criterion Vortex Cores Toggle -->
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
+          <div>
+            <div class="font-medium text-[var(--foreground)]">3D 와류 코어 (Q-기준)</div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">익단·필러·후류 와류 축 가시화</div>
+          </div>
+          <input id="chk-vortex-cores" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
         </div>
 
         <!-- Streamlines -->
@@ -534,8 +564,22 @@
           <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">지면 경계 조건</span><span id="an-ground-bc" class="font-mono">롤링 로드</span></div>
           <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">수렴 잔차 / ∇·u</span><span id="an-residual" class="font-mono tabular-nums">-</span></div>
           <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">솔버 / 변동(±σ)</span><span id="an-solver-stat" class="font-mono tabular-nums">하이브리드</span></div>
+          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">와류 방출 (St / Hz)</span><span id="an-strouhal" class="font-mono tabular-nums">-</span></div>
           <div class="pt-1 mt-1 border-t border-[var(--border)] flex justify-between"><span class="text-[var(--muted-foreground)]">문헌 기준 (Ref Cd)</span><span id="an-ref-cd" class="font-mono tabular-nums">-</span></div>
           <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">문헌 Cp 일치도</span><span id="an-cp-rmse" class="font-mono tabular-nums">-</span></div>
+        </div>
+
+        <!-- 2D Wake Total-Pressure Loss Pitot Rake Survey Map -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1.5 text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[var(--foreground)]">후류 전압손실 피토 레이크 (YZ)</span>
+            <span id="an-cd-wake" class="text-[10px] font-mono tabular-nums text-[var(--primary)]">Cd(wake) -</span>
+          </div>
+          <canvas id="wake-map-canvas" width="256" height="108" class="block w-full rounded-lg border border-[var(--border)]" style="height:108px;"></canvas>
+          <div class="flex justify-between text-[10px] text-[var(--muted-foreground)] font-mono">
+            <span>후방 단면 Cpt(y,z)</span>
+            <span>청:청정 · 적:고손실 코어</span>
+          </div>
         </div>
 
         <!-- Automatic Parametric Sweep / Polar Curve -->
@@ -552,6 +596,48 @@
           <div id="polar-box" class="hidden space-y-1.5">
             <canvas id="polar-chart" width="260" height="106" class="block w-full" style="height:106px;"></canvas>
             <div id="polar-summary" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)] leading-snug">-</div>
+          </div>
+        </div>
+
+        <!-- 2D Aero Map (Pitch x Ride Height Contour Matrix) -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[var(--foreground)]">2D 에어로 맵 (피치×지상고)</span>
+            <button id="btn-export-aeromap" class="hidden px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Map CSV</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-aero-map" class="flex-1 py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">20점 2D 맵 생성</button>
+            <div class="flex gap-1">
+              <button data-am="cd" class="aeromap-metric pill-active px-1.5 py-1 rounded-md border border-[var(--border)] text-[10px]">Cd</button>
+              <button data-am="cl" class="aeromap-metric px-1.5 py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">CL</button>
+              <button data-am="bal" class="aeromap-metric px-1.5 py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">F%</button>
+            </div>
+          </div>
+          <div id="aeromap-empty" class="text-[10px] text-[var(--muted-foreground)]">피치(-4°~+8°) × 지상고 4단(총 20조건)의 2D 공력 등고선 맵을 산출합니다.</div>
+          <div id="aeromap-box" class="hidden space-y-1">
+            <canvas id="aeromap-canvas" width="256" height="114" class="block w-full rounded-lg border border-[var(--border)]" style="height:114px;"></canvas>
+            <div id="aeromap-summary" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)] leading-snug">-</div>
+          </div>
+        </div>
+
+        <!-- 3D Clickable Multi Pressure Tap Array (#1 ~ #8) -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-medium text-[var(--foreground)]">3D 클릭 다중 압력 탭 (#1~#8)</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">켜고 모델 표면을 클릭해 압력 탭 부착</div>
+            </div>
+            <input id="chk-tap-mode" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+          </div>
+          <div id="tap-panel" class="hidden space-y-1.5 pt-1 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="text-[var(--muted-foreground)]">부착된 탭: <strong id="tap-count" class="text-[var(--foreground)]">0</strong>/8</span>
+              <div class="flex gap-1">
+                <button id="btn-export-taps" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Tap CSV</button>
+                <button id="btn-clear-taps" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px]">초기화</button>
+              </div>
+            </div>
+            <div id="tap-list" class="space-y-1 text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">3D 모델 표면을 클릭하면 압력 탭이 부착됩니다.</div>
           </div>
         </div>
 
@@ -584,6 +670,20 @@
           </div>
         </div>
 
+        <!-- Multi-Run Experiment Log Matrix (Run #1 ~ #8) -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-medium text-[var(--foreground)] whitespace-nowrap">실험 기록 (Run Log)</span>
+            <div class="flex gap-1 shrink-0">
+              <button id="btn-log-run" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium whitespace-nowrap">Run 기록</button>
+              <button id="btn-export-runs" class="hidden px-1.5 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] whitespace-nowrap">CSV</button>
+              <button id="btn-clear-runs" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px] whitespace-nowrap">지우기</button>
+            </div>
+          </div>
+          <div id="run-log-empty" class="text-[10px] text-[var(--muted-foreground)]">조건·모델·솔버를 바꿔가며 최대 8개 Run을 누적 기록하고 Run #1 대비 ΔCd를 비교합니다.</div>
+          <div id="run-log-list" class="hidden space-y-1 text-[10px] font-mono tabular-nums"></div>
+        </div>
+
         <!-- A/B Comparison Snapshot -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
           <div class="flex items-center justify-between">
@@ -610,7 +710,7 @@
         </div>
 
         <div class="text-[10px] text-[var(--muted-foreground)] leading-relaxed">
-          ※ 실시간 하이브리드(3D 포텐셜+VLM+경계층) 및 실제 비정상 3D D3Q19 TRT-LES(WebGPU/CPU) CFD 이중 엔진을 지원합니다.
+          ※ 실시간 하이브리드(3D 포텐셜+VLM+경계층) 및 3D D3Q19 Bouzidi TRT-LES(WebGPU/CPU) 이중 CFD 엔진 · ISA 대기 · Q-기준 와류 · 오일플로우 · 후류 피토 레이크 계측 지원.
         </div>
       </section>
     </div>
@@ -2240,17 +2340,20 @@
       const preset = flowOpts.preset || '';
       const aeroMode = (preset === 'airplane' || preset === 'airfoil') ? 'aircraft' : 'vehicle';
 
-      const mach = clamp(windSpeedMs / 340.3, 0.005, 0.78);
+      const speedOfSound = Math.max(220, flowOpts.speedOfSound || 340.3);
+      const mach = clamp(windSpeedMs / speedOfSound, 0.005, 0.78);
       const betaPG = Math.sqrt(Math.max(0.28, 1.0 - mach * mach));
       const wingAero = aeroMode === 'aircraft' ? this.computeAircraftWingAero(mesh, proj, flowOpts, mach) : null;
 
-      // Compute per-vertex surface Cp
+      // Compute per-vertex surface Cp and tangential wall-shear vector (for Surface Oil-Flow LIC)
       const pos = mesh.positions;
       const norms = mesh.normals;
       const ind = mesh.indices;
       const vCount = pos.length / 3;
       const triCount = ind.length / 3;
       const vertexCp = new Float32Array(vCount);
+      const vertexShear = new Float32Array(vCount * 3);
+      this.lastVertexShear = vertexShear;
       const sampleOffset = Math.max(dx, dy) * (isLBM ? 1.15 : 1.05);
       const geStrength = rollingRoad ? 0.34 : 0.12;
       const yawRad = Math.abs(flowOpts.yawDeg || 0) * Math.PI / 180;
@@ -2261,6 +2364,13 @@
         const px = pos[j], py = pos[j + 1], pz = pos[j + 2];
         const nxv = norms[j], nyv = norms[j + 1], nzv = norms[j + 2];
         const s = this.sample(px + nxv * sampleOffset, Math.max(0.03, py + nyv * sampleOffset), pz + nzv * sampleOffset);
+
+        // Tangential wall shear vector u_t = u - (u . n) * n (for Surface Oil-Flow & separation lines)
+        const un = s.vx * nxv + s.vy * nyv + s.vz * nzv;
+        const sepAtten = clamp(1.0 - s.wake * 1.15, -0.35, 1.0);
+        vertexShear[j]     = (s.vx - un * nxv) * sepAtten;
+        vertexShear[j + 1] = (s.vy - un * nyv) * sepAtten;
+        vertexShear[j + 2] = (s.vz - un * nzv) * sepAtten;
 
         const windward = clamp(-nxv, 0, 1);
         const leeward = clamp(nxv, 0, 1);
@@ -2379,12 +2489,15 @@
       const refArea = aeroMode === 'aircraft' ? planformArea : frontalArea;
       const refLength = aeroMode === 'aircraft' ? proj.mac : lenX;
 
-      // Reynolds-number-dependent skin friction Cf(Re)
-      const nu = 1.51e-5;
+      // Reynolds-number-dependent skin friction Cf(Re) with ISA Sutherland viscosity & inlet turbulence transition
+      const nu = Math.max(1e-6, flowOpts.nuPhys || 1.51e-5);
+      const turbIn = clamp(flowOpts.turbulenceIntensity || 0.008, 0.002, 0.06);
       const reynolds = Math.max(1e4, (windSpeedMs * refLength) / nu);
       const cfTurb = 0.455 / Math.pow(Math.log10(Math.max(2000, reynolds)), 2.58);
       const cfLam = 1.328 / Math.sqrt(reynolds);
-      const turbBlend = smoothstep(2e5, 1.5e6, reynolds);
+      // Higher freestream turbulence intensity shifts boundary-layer transition earlier (Abu-Ghannam & Shaw trend)
+      const reTrScale = clamp(1.0 / (1.0 + 45.0 * turbIn), 0.25, 1.0);
+      const turbBlend = smoothstep(2.2e5 * reTrScale, 1.6e6 * reTrScale, reynolds);
       const cfSkin = lerp(cfLam, cfTurb, turbBlend);
 
       // Maskell/Mercker blockage correction (stronger blockage in tighter LBM domain)
@@ -2742,7 +2855,120 @@
       });
       this.metrics.cdStd = +(this.metrics.cd * relCdStd).toFixed(4);
       this.metrics.clStd = +clamp(lbmRes.clStd * 0.35, 0.001, 0.18).toFixed(4);
+      this.metrics.strouhal = lbmRes.strouhal || 0;
+      this.metrics.peakFreqHz = lbmRes.peakFreqHz || 0;
       return vertexCp;
+    }
+
+    /**
+     * 2D Wake Total-Pressure Loss Pitot Rake Survey (YZ plane behind model)
+     * Computes Cpt(y, z) = 1 - (Cp + |u|^2) and wake-survey integrated drag Cd_wake.
+     */
+    computeWakeSurvey(mesh) {
+      const b = mesh.bounds;
+      const xPlane = clamp(b.maxX + 0.65, this.xMin + 0.5, this.xMax - 0.3);
+      const yMin = 0.04, yMax = Math.min(this.yMax - 0.1, Math.max(2.1, b.maxY + 0.65));
+      const halfZ = Math.min(this.zMax - 0.15, Math.max(1.5, b.lenZ * 0.68));
+      const zMin = -halfZ, zMax = halfZ;
+      const W = 48, H = 30;
+      const grid = new Float32Array(W * H);
+      const dyS = (yMax - yMin) / H;
+      const dzS = (zMax - zMin) / W;
+      const dA = dyS * dzS;
+      let cptIntegral = 0;
+      let maxCpt = 0;
+
+      for (let j = 0; j < H; j++) {
+        const y = yMin + (j + 0.5) * dyS;
+        for (let i = 0; i < W; i++) {
+          const z = zMin + (i + 0.5) * dzS;
+          const s = this.sample(xPlane, y, z);
+          const cpt = clamp(1.0 - (s.cp + s.speed * s.speed), 0, 1.45);
+          grid[j * W + i] = cpt;
+          if (cpt > maxCpt) maxCpt = cpt;
+          // Jones wake-survey drag momentum-loss integrand
+          if (cpt > 0.04) cptIntegral += cpt * Math.sqrt(Math.max(0.05, 1.0 - Math.min(0.95, cpt))) * dA;
+        }
+      }
+      const refA = Math.max(0.2, this.metrics.refArea || this.metrics.frontalArea || 1.0);
+      const cdWake = clamp((cptIntegral / refA) * 0.85, 0.01, 1.65);
+      return { W, H, grid, xPlane, yMin, yMax, zMin, zMax, maxCpt, cdWake };
+    }
+
+    /**
+     * 3D Q-Criterion Vortex Core Extractor: Q = 0.5 * (|Omega|^2 - |S|^2)
+     * Extracts 3D line segments along strong rotational vortex cores (wingtip, pillar, wake).
+     */
+    computeVortexCoreGeometry(bounds) {
+      const { nx, ny, nz, dx, dy, dz, xMin, yMin, zMin, solid, u, v, w } = this;
+      const nyNx = ny * nx;
+      const candidates = [];
+
+      const iStart = Math.max(2, Math.floor((bounds.minX - 0.2 - xMin) / dx));
+      const iEnd = Math.min(nx - 2, Math.ceil((bounds.maxX + 3.2 - xMin) / dx));
+      const jEnd = Math.min(ny - 2, Math.ceil((bounds.maxY + 0.85 - yMin) / dy));
+
+      for (let k = 2; k < nz - 2; k++) {
+        for (let j = 1; j < jEnd; j++) {
+          for (let i = iStart; i < iEnd; i++) {
+            const id = (k * ny + j) * nx + i;
+            if (solid[id] || solid[id - 1] || solid[id + 1] || solid[id - nx] || solid[id + nx] || solid[id - nyNx] || solid[id + nyNx]) continue;
+
+            const ux = (u[id + 1] - u[id - 1]) / (2 * dx);
+            const uy = (u[id + nx] - u[id - nx]) / (2 * dy);
+            const uz = (u[id + nyNx] - u[id - nyNx]) / (2 * dz);
+            const vx = (v[id + 1] - v[id - 1]) / (2 * dx);
+            const vy = (v[id + nx] - v[id - nx]) / (2 * dy);
+            const vz = (v[id + nyNx] - v[id - nyNx]) / (2 * dz);
+            const wx = (w[id + 1] - w[id - 1]) / (2 * dx);
+            const wy = (w[id + nx] - w[id - nx]) / (2 * dy);
+            const wz = (w[id + nyNx] - w[id - nyNx]) / (2 * dz);
+
+            // Symmetric strain-rate tensor S_ij & antisymmetric rotation tensor Omega_ij
+            const sxy = 0.5 * (uy + vx), sxz = 0.5 * (uz + wx), syz = 0.5 * (vz + wy);
+            const oxy = 0.5 * (uy - vx), oxz = 0.5 * (uz - wx), oyz = 0.5 * (vz - wy);
+            const s2 = ux * ux + vy * vy + wz * wz + 2 * (sxy * sxy + sxz * sxz + syz * syz);
+            const o2 = 2 * (oxy * oxy + oxz * oxz + oyz * oyz);
+            const Q = 0.5 * (o2 - s2);
+            if (Q > 0.12) {
+              // Vorticity axis vector omega = (wy - vz, uz - wx, vx - uy)
+              const omX = wy - vz, omY = uz - wx, omZ = vx - uy;
+              const omL = Math.hypot(omX, omY, omZ) || 1;
+              candidates.push({
+                q: Q,
+                x: xMin + i * dx,
+                y: yMin + j * dy,
+                z: zMin + k * dz,
+                dx: (omX / omL),
+                dy: (omY / omL),
+                dz: (omZ / omL),
+              });
+            }
+          }
+        }
+      }
+
+      // Keep strongest vortex core filaments and trace swirling helical vortex tubes
+      candidates.sort((a, b) => b.q - a.q);
+      const maxSeeds = Math.min(180, candidates.length);
+      const verts = [];
+      for (let s = 0; s < maxSeeds; s++) {
+        const c = candidates[s];
+        const seg = clamp(0.10 + c.q * 0.08, 0.10, 0.28);
+        // Core filament aligned with local velocity + vorticity axis
+        const sp = this.sample(c.x, c.y, c.z);
+        const dirX = sp.vx * 0.75 + c.dx * 0.25;
+        const dirY = sp.vy * 0.75 + c.dy * 0.25;
+        const dirZ = sp.vz * 0.75 + c.dz * 0.25;
+        const dl = Math.hypot(dirX, dirY, dirZ) || 1;
+        const hx = (dirX / dl) * seg, hy = (dirY / dl) * seg, hz = (dirZ / dl) * seg;
+        verts.push(c.x - hx, c.y - hy, c.z - hz, c.x + hx, c.y + hy, c.z + hz);
+        // Small orthogonal swirl tick to clearly read vortex rotation core
+        const rSwirl = 0.055;
+        verts.push(c.x, c.y - rSwirl, c.z, c.x, c.y + rSwirl, c.z);
+        verts.push(c.x, c.y, c.z - rSwirl, c.x, c.y, c.z + rSwirl);
+      }
+      return new Float32Array(verts);
     }
 
     sample(x, y, z) {
@@ -3007,6 +3233,7 @@
         layout(location=1) in vec3 aNorm;
         layout(location=2) in float aPart;
         layout(location=3) in float aCp;
+        layout(location=4) in vec3 aShear;
         uniform mat4 uViewProj;
         uniform float uWheelSpin;
         uniform float uHasWheels;
@@ -3017,6 +3244,7 @@
         out vec3 vNormal;
         flat out float vPart;
         out float vCp;
+        out vec3 vShear;
         void main() {
           vec3 pos = aPos;
           vec3 nrm = aNorm;
@@ -3034,6 +3262,7 @@
           vNormal = normalize(nrm);
           vPart = aPart;
           vCp = aCp;
+          vShear = aShear;
           gl_Position = uViewProj * vec4(pos, 1.0);
         }`,
         `#version 300 es
@@ -3043,10 +3272,12 @@
         in vec3 vNormal;
         flat in float vPart;
         in float vCp;
+        in vec3 vShear;
         uniform vec3 uCamPos;
         uniform vec3 uPaintColor;
-        uniform int uSurfaceMode; // 0=studio, 1=pressure, 2=wireframe-xray
+        uniform int uSurfaceMode; // 0=studio, 1=pressure, 2=wireframe-xray, 3=oilflow
         uniform float uLightTheme;
+        uniform float uTime;
         out vec4 fragColor;
         ${COLORMAP_GLSL}
 
@@ -3123,6 +3354,31 @@
             float fr = pow(1.0 - ndv, 3.0);
             vec3 col = mix(vec3(0.08, 0.22, 0.36), vec3(0.32, 0.76, 1.0), fr);
             fragColor = vec4(col, 0.24 + 0.38 * fr);
+            return;
+          }
+
+          if (uSurfaceMode == 3) {
+            // UV-Fluorescent Wind-Tunnel Surface Oil-Flow (Wall-Shear LIC Streaks + Separation Lines)
+            float sMag = length(vShear);
+            vec3 T = sMag > 0.01 ? (vShear / sMag) : normalize(vec3(1.0, 0.0, 0.0) - N * N.x + vec3(0.0, 0.001, 0.0));
+            vec3 B = normalize(cross(N, T) + vec3(0.0001));
+            float coordAlong = dot(vWorldPos, T);
+            float coordAcross = dot(vWorldPos, B);
+            // Multi-octave anisotropic oil filaments advecting along wall-shear direction T
+            float streak1 = sin(coordAcross * 52.0 + sin(coordAlong * 7.5 - uTime * 2.2) * 1.4);
+            float streak2 = sin(coordAcross * 112.0 + cos(coordAlong * 15.0 - uTime * 3.1) * 1.1);
+            float oil = smoothstep(-0.15, 0.82, streak1 * 0.65 + streak2 * 0.35);
+            // Detect low-shear / reversed flow separation zones
+            float sepMask = smoothstep(0.34, 0.06, sMag) + smoothstep(0.05, -0.10, vShear.x) * 0.7;
+            sepMask = clamp(sepMask, 0.0, 1.0);
+            vec3 clayBase = mix(vec3(0.06, 0.075, 0.10), vec3(0.14, 0.16, 0.20), uLightTheme);
+            vec3 attachedCol = mix(vec3(0.08, 0.86, 0.52), vec3(0.28, 0.96, 0.98), clamp(sMag * 0.85, 0.0, 1.0));
+            vec3 sepCol = vec3(0.96, 0.20, 0.42);
+            vec3 pigment = mix(attachedCol, sepCol, sepMask);
+            float shade = 0.42 + 0.58 * (0.68 * ndl1 + 0.32 * ndl2);
+            vec3 col = mix(clayBase * shade, pigment * (0.72 + 0.35 * shade), oil * (0.78 - 0.18 * sepMask) + sepMask * 0.35);
+            col += vec3(0.16) * pow(ndh1, 48.0);
+            fragColor = vec4(col, 1.0);
             return;
           }
 
@@ -3645,7 +3901,7 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     }
 
-    uploadModel(mesh, vertexCp) {
+    uploadModel(mesh, vertexCp, vertexShear) {
       if (this.contextLost) return;
       const gl = this.gl;
       if (this.modelVao) gl.deleteVertexArray(this.modelVao);
@@ -3670,6 +3926,7 @@
       bindBuf(1, mesh.normals, 3);
       bindBuf(2, Float32Array.from(mesh.partIds), 1);
       bindBuf(3, vertexCp, 1);
+      bindBuf(4, vertexShear || new Float32Array(mesh.positions.length), 3);
 
       const ibo = gl.createBuffer();
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
@@ -3868,9 +4125,11 @@
       gl.bindVertexArray(this.cageVao);
       gl.drawArrays(gl.LINES, 0, this.cageCount);
 
-      // 3. 3D Vehicle / Uploaded Model (GGX Clearcoat PBR)
+      // 3. 3D Vehicle / Uploaded Model (GGX Clearcoat PBR / Cp / Oil-Flow LIC / Wireframe)
       if (this.modelVao && this.modelIndexCount > 0) {
-        const surfaceMode = state.surfaceMode === 'studio' ? 0 : state.surfaceMode === 'pressure' ? 1 : 2;
+        const surfaceMode = state.surfaceMode === 'studio' ? 0
+          : state.surfaceMode === 'pressure' ? 1
+          : state.surfaceMode === 'oilflow' ? 3 : 2;
         const paintRGB = PAINT_PALETTE[state.paintColor] || PAINT_PALETTE.silver;
         gl.useProgram(this.modelProg);
         gl.uniformMatrix4fv(gl.getUniformLocation(this.modelProg, 'uViewProj'), false, viewProj);
@@ -3878,6 +4137,7 @@
         gl.uniform3fv(gl.getUniformLocation(this.modelProg, 'uPaintColor'), paintRGB);
         gl.uniform1i(gl.getUniformLocation(this.modelProg, 'uSurfaceMode'), surfaceMode);
         gl.uniform1f(gl.getUniformLocation(this.modelProg, 'uLightTheme'), lt);
+        gl.uniform1f(gl.getUniformLocation(this.modelProg, 'uTime'), simTime);
         gl.uniform1f(gl.getUniformLocation(this.modelProg, 'uWheelSpin'), 0.0);
         gl.uniform1f(gl.getUniformLocation(this.modelProg, 'uHasWheels'), 0.0);
         gl.uniform2f(gl.getUniformLocation(this.modelProg, 'uFrontAxle'), this.wheelMeta.fx, this.wheelMeta.fy);
@@ -3953,7 +4213,17 @@
         gl.drawArrays(gl.LINES, 0, this.particleCount * 2);
       }
 
-      // 4d. 3D Center of Pressure (CoP) Crosshair & Resultant Aerodynamic Force Vector
+      // 4d. 3D Q-Criterion Vortex Core Filaments
+      if (state.showVortexCores && this.vortexVao && this.vortexVertCount > 0) {
+        gl.useProgram(this.wireProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(this.wireProg, 'uViewProj'), false, viewProj);
+        gl.uniform4f(gl.getUniformLocation(this.wireProg, 'uColor'),
+          this.isLightTheme ? 0.68 : 0.96, this.isLightTheme ? 0.12 : 0.34, this.isLightTheme ? 0.66 : 0.92, 0.88);
+        gl.bindVertexArray(this.vortexVao);
+        gl.drawArrays(gl.LINES, 0, this.vortexVertCount);
+      }
+
+      // 4e. 3D Center of Pressure (CoP) Crosshair & Resultant Aerodynamic Force Vector
       if (state.showCop && this.copVao && this.copVertCount > 0) {
         gl.disable(gl.DEPTH_TEST);
         gl.useProgram(this.wireProg);
@@ -3964,7 +4234,7 @@
         gl.enable(gl.DEPTH_TEST);
       }
 
-      // 4e. 3D Virtual Pitot-Static Probe Marker
+      // 4f. 3D Virtual Pitot-Static Probe Marker
       if (state.showProbe && this.probeVao && this.probeVertCount > 0) {
         gl.disable(gl.DEPTH_TEST);
         gl.useProgram(this.wireProg);
@@ -3972,6 +4242,17 @@
         gl.uniform4f(gl.getUniformLocation(this.wireProg, 'uColor'), 0.18, 0.92, 0.98, 0.96);
         gl.bindVertexArray(this.probeVao);
         gl.drawArrays(gl.LINES, 0, this.probeVertCount);
+        gl.enable(gl.DEPTH_TEST);
+      }
+
+      // 4g. 3D Clickable Surface Pressure Tap Pins (#1 ~ #8)
+      if (this.tapVao && this.tapVertCount > 0) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.useProgram(this.wireProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(this.wireProg, 'uViewProj'), false, viewProj);
+        gl.uniform4f(gl.getUniformLocation(this.wireProg, 'uColor'), 0.18, 0.96, 0.56, 0.98);
+        gl.bindVertexArray(this.tapVao);
+        gl.drawArrays(gl.LINES, 0, this.tapVertCount);
         gl.enable(gl.DEPTH_TEST);
       }
 
@@ -4048,6 +4329,60 @@
       }
       this.probeVertCount = lines.length / 3;
     }
+
+    uploadVortexCores(verts) {
+      if (this.contextLost) return;
+      const gl = this.gl;
+      const data = verts && verts.length ? verts : new Float32Array(0);
+      if (!this.vortexVao) {
+        this.vortexVao = gl.createVertexArray();
+        this.vortexBuf = gl.createBuffer();
+        gl.bindVertexArray(this.vortexVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vortexBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        gl.bindVertexArray(null);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vortexBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      }
+      this.vortexVertCount = data.length / 3;
+    }
+
+    updateTapMarkers(taps) {
+      if (this.contextLost) return;
+      const gl = this.gl;
+      const lines = [];
+      const r = 0.065;
+      for (let i = 0; i < taps.length; i++) {
+        const [x, y, z] = taps[i].pos;
+        const [nx, ny, nz] = taps[i].normal;
+        const tipX = x + nx * 0.22, tipY = y + ny * 0.22, tipZ = z + nz * 0.22;
+        // Normal pin stem + diamond head at surface and tip
+        lines.push(x, y, z, tipX, tipY, tipZ);
+        lines.push(x - r, y, z, x + r, y, z);
+        lines.push(x, y - r, z, x, y + r, z);
+        lines.push(x, y, z - r, x, y, z + r);
+        lines.push(tipX - r * 0.75, tipY, tipZ, tipX + r * 0.75, tipY, tipZ);
+        lines.push(tipX, tipY, tipZ - r * 0.75, tipX, tipY, tipZ + r * 0.75);
+      }
+      const data = new Float32Array(lines);
+      if (!this.tapVao) {
+        this.tapVao = gl.createVertexArray();
+        this.tapBuf = gl.createBuffer();
+        gl.bindVertexArray(this.tapVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.tapBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        gl.bindVertexArray(null);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.tapBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      }
+      this.tapVertCount = data.length / 3;
+    }
   }
 
   /* ============================================================================
@@ -4087,14 +4422,20 @@
     isPreset: true,
     solverMode: 'hybrid',      // hybrid | lbm
     windSpeedKmh: 120,
+    altitudeM: 0,
+    tempC: 15.0,
     airDensity: 1.225,
+    nuPhys: 1.461e-5,
+    speedOfSound: 340.3,
+    turbulenceIntensity: 0.008,
     yawDeg: 0,
     pitchDeg: 0,
     rideHeight: 0,
     rollingRoad: true,
-    surfaceMode: 'studio',     // studio | pressure | wireframe
+    surfaceMode: 'studio',     // studio | pressure | oilflow | wireframe
     paintColor: 'red',         // silver | red | blue | graphite | green
     colorMap: 'velocity',      // velocity | pressure | turbulence | smoke
+    showVortexCores: false,
     showStreamlines: true,
     rakeMode: 'vertical',      // vertical | horizontal | grid
     streamCount: 24,
@@ -4106,6 +4447,7 @@
     showCop: true,
     showProbe: false,
     probePos: [2.8, 0.85, 0.0],
+    tapMode: false,
     unitMode: 'auto',          // auto | m | cm | mm
     frontAxis: '-x',
     upAxis: 'y',
@@ -4115,6 +4457,10 @@
 
   let baselineSnapshot = null;
   let lastPolarData = null;
+  let lastAeroMap = null;
+  let aeroMapMetric = 'cd';
+  let pressureTaps = [];
+  let runLog = [];
 
   const presetCache = {};
   const presetGLBSpecs = {
@@ -4193,8 +4539,13 @@
     renderer.copBuf = null;
     renderer.probeVao = null;
     renderer.probeBuf = null;
+    renderer.vortexVao = null;
+    renderer.vortexBuf = null;
+    renderer.tapVao = null;
+    renderer.tapBuf = null;
     renderer.initAllGPU();
     rebuildModelAndSolve();
+    if (pressureTaps.length > 0) renderer.updateTapMarkers(pressureTaps);
     document.getElementById('webgl-fallback').classList.add('hidden');
     showToast('3D 그래픽 컨텍스트가 복구되었습니다.');
   }, false);
@@ -4231,18 +4582,21 @@
     if (name === 'rear')  { cam.tYaw = 0.42;  cam.tPitch = 0.28; cam.tDist = 7.6 * s; cam.tTarget = [1.1, 0.78, 0]; }
   }
 
-  // Mouse & Touch Orbit/Pan/Zoom
-  let dragMode = 0, lastX = 0, lastY = 0;
+  // Mouse & Touch Orbit/Pan/Zoom + 3D Click Surface Pressure Tap Picking
+  let dragMode = 0, lastX = 0, lastY = 0, downX = 0, downY = 0, dragDist = 0;
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
     dragMode = (e.button === 2 || e.shiftKey) ? 2 : 1;
-    lastX = e.clientX; lastY = e.clientY;
+    lastX = downX = e.clientX;
+    lastY = downY = e.clientY;
+    dragDist = 0;
   });
   canvas.addEventListener('pointermove', e => {
     if (!dragMode) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
+    dragDist += Math.hypot(dx, dy);
     lastX = e.clientX; lastY = e.clientY;
     if (dragMode === 1) {
       cam.tYaw += dx * 0.0065;
@@ -4255,7 +4609,13 @@
       cam.tTarget[1] = clamp(cam.tTarget[1] + dy * panScale, 0.1, 3.2);
     }
   });
-  canvas.addEventListener('pointerup', () => { dragMode = 0; });
+  canvas.addEventListener('pointerup', e => {
+    const wasClick = dragMode === 1 && dragDist < 6 && e.button === 0;
+    dragMode = 0;
+    if (wasClick && state.tapMode) {
+      pickModelSurface(e.clientX, e.clientY);
+    }
+  });
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
     cam.tDist = clamp(cam.tDist * Math.exp(e.deltaY * 0.001), 2.8, 18.0);
@@ -4436,6 +4796,274 @@
     elDf.style.color = dDf >= 0 ? '#38bdf8' : '#f59e0b';
   }
 
+  // ISA Standard Atmosphere (0 - 12,000 m) + Sutherland Kinematic Viscosity + Speed of Sound
+  function computeISAAtmosphere(altM, tempOverrideC = null) {
+    const h = clamp(altM, 0, 12000);
+    let tISA, p;
+    if (h <= 11000) {
+      tISA = 288.15 - 0.0065 * h;
+      p = 101325.0 * Math.pow(tISA / 288.15, 5.25588);
+    } else {
+      tISA = 216.65;
+      p = 22632.1 * Math.exp(-0.0001577 * (h - 11000));
+    }
+    const tempC = tempOverrideC !== null ? clamp(tempOverrideC, -55, 45) : (tISA - 273.15);
+    const tK = tempC + 273.15;
+    const rho = clamp(p / (287.05 * tK), 0.30, 1.50);
+    const mu = 1.458e-6 * Math.pow(tK, 1.5) / (tK + 110.4);
+    const nu = mu / rho;
+    const a = Math.sqrt(1.4 * 287.05 * tK);
+    return { altitudeM: h, tempC, rho, nu, a, pressurePa: p };
+  }
+
+  function applyAtmosphereUI(atm, updateAltTempSliders = true) {
+    state.altitudeM = atm.altitudeM;
+    state.tempC = atm.tempC;
+    state.airDensity = Number(atm.rho.toFixed(3));
+    state.nuPhys = atm.nu;
+    state.speedOfSound = atm.a;
+    if (updateAltTempSliders) {
+      const sAlt = document.getElementById('slider-altitude');
+      const sTemp = document.getElementById('slider-temp');
+      if (sAlt) sAlt.value = String(Math.round(atm.altitudeM));
+      if (sTemp) sTemp.value = String(Math.round(atm.tempC));
+    }
+    const vAlt = document.getElementById('val-altitude');
+    const vTemp = document.getElementById('val-temp');
+    const sDen = document.getElementById('slider-density');
+    const vDen = document.getElementById('val-density');
+    if (vAlt) vAlt.textContent = `${Math.round(atm.altitudeM).toLocaleString()} m`;
+    if (vTemp) vTemp.textContent = `${atm.tempC.toFixed(1)} °C · a=${Math.round(atm.a)}m/s`;
+    if (sDen) sDen.value = String(state.airDensity);
+    if (vDen) vDen.textContent = `${state.airDensity.toFixed(3)} kg/m³`;
+  }
+
+  // Turbo-like color helper for 2D heatmaps (Wake Survey & 2D Aero Map)
+  function sampleHeatmapRGB(t) {
+    const x = clamp(t, 0, 1);
+    const stops = [
+      [15, 32, 92],
+      [18, 128, 204],
+      [34, 197, 138],
+      [245, 195, 45],
+      [232, 52, 42],
+    ];
+    const f = x * (stops.length - 1);
+    const i0 = Math.min(stops.length - 2, Math.floor(f));
+    const frac = f - i0;
+    const c0 = stops[i0], c1 = stops[i0 + 1];
+    return [
+      Math.round(lerp(c0[0], c1[0], frac)),
+      Math.round(lerp(c0[1], c1[1], frac)),
+      Math.round(lerp(c0[2], c1[2], frac)),
+    ];
+  }
+
+  // 2D Wake Total-Pressure Loss Pitot Rake Survey Map (YZ plane behind model)
+  function drawWakeSurveyMap() {
+    const cvs = document.getElementById('wake-map-canvas');
+    if (!cvs || !activeTransformedMesh) return;
+    const survey = solver.computeWakeSurvey(activeTransformedMesh);
+    const ctx = cvs.getContext('2d');
+    const cw = cvs.width, ch = cvs.height;
+    const img = ctx.createImageData(cw, ch);
+    const data = img.data;
+    const { W, H, grid, maxCpt, cdWake, xPlane } = survey;
+    const scaleMax = Math.max(0.45, maxCpt);
+
+    for (let py = 0; py < ch; py++) {
+      // Top of canvas = yMax, bottom = yMin (ground)
+      const gy = (1 - py / (ch - 1)) * (H - 1);
+      const j0 = Math.min(H - 2, Math.floor(gy));
+      const ty = gy - j0;
+      for (let px = 0; px < cw; px++) {
+        const gx = (px / (cw - 1)) * (W - 1);
+        const i0 = Math.min(W - 2, Math.floor(gx));
+        const tx = gx - i0;
+        const c00 = grid[j0 * W + i0], c10 = grid[j0 * W + i0 + 1];
+        const c01 = grid[(j0 + 1) * W + i0], c11 = grid[(j0 + 1) * W + i0 + 1];
+        const val = lerp(lerp(c00, c10, tx), lerp(c01, c11, tx), ty);
+        const [r, g, b] = sampleHeatmapRGB(val / scaleMax);
+        const idx = (py * cw + px) * 4;
+        data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // Subtle centerline & plane metadata overlay
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cw * 0.5, 0); ctx.lineTo(cw * 0.5, ch);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(15,23,42,0.68)';
+    ctx.fillRect(4, 4, 114, 15);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '9px monospace';
+    ctx.fillText(`X=+${xPlane.toFixed(2)}m max ${maxCpt.toFixed(2)}`, 8, 14);
+
+    const cdWakeEl = document.getElementById('an-cd-wake');
+    if (cdWakeEl) cdWakeEl.textContent = `Cd(wake) ${cdWake.toFixed(3)}`;
+    solver.metrics.cdWake = cdWake;
+  }
+
+  // 3D Clickable Multi Pressure Tap Array (#1 ~ #8)
+  function sampleTapAt(pos, normal) {
+    const U = state.windSpeedKmh / 3.6;
+    const q = 0.5 * state.airDensity * U * U;
+    // Probe just outside the solid voxel shell (boundary-layer edge)
+    const offset = Math.max(solver.dx, solver.dy, solver.dz) * 1.45;
+    const ox = pos[0] + normal[0] * offset;
+    const oy = Math.max(0.05, pos[1] + normal[1] * offset);
+    const oz = pos[2] + normal[2] * offset;
+    const s = solver.sample(ox, oy, oz);
+    // Combine outer flowfield Bernoulli Cp with windward stagnation projection
+    const yawRad = (state.yawDeg * Math.PI) / 180;
+    const pitchRad = (state.pitchDeg * Math.PI) / 180;
+    const wx = Math.cos(yawRad) * Math.cos(pitchRad);
+    const wy = Math.sin(pitchRad);
+    const wz = Math.sin(yawRad) * Math.cos(pitchRad);
+    const cosInc = -(normal[0] * wx + normal[1] * wy + normal[2] * wz);
+    const stagBoost = cosInc > 0 ? 0.55 * cosInc * cosInc : -0.18 * Math.abs(cosInc);
+    const cp = clamp(s.cp * 0.72 + stagBoost, -1.6, 1.0);
+    const dP = cp * q;
+    const localV = s.speed * U;
+    const vn = s.vx * normal[0] + s.vy * normal[1] + s.vz * normal[2];
+    const tx = s.vx - normal[0] * vn;
+    const separated = tx < 0.08 || (cosInc < -0.25 && s.turb > 0.42);
+    return { cp, dP, localV, separated };
+  }
+
+  function refreshPressureTaps() {
+    const countEl = document.getElementById('tap-count');
+    const listEl = document.getElementById('tap-list');
+    if (countEl) countEl.textContent = String(pressureTaps.length);
+    renderer.updateTapMarkers(pressureTaps);
+    if (!listEl) return;
+    if (pressureTaps.length === 0) {
+      listEl.innerHTML = '3D 모델 표면을 클릭하면 압력 탭이 부착됩니다.';
+      return;
+    }
+    const rows = pressureTaps.map((tap, idx) => {
+      const m = sampleTapAt(tap.pos, tap.normal);
+      tap.cp = m.cp; tap.dP = m.dP; tap.localV = m.localV; tap.separated = m.separated;
+      const cpColor = m.cp >= 0.1 ? '#f87171' : m.cp <= -0.25 ? '#38bdf8' : '#e2e8f0';
+      const sepTag = m.separated ? '<span style="color:#f59e0b;">박리</span>' : '<span style="color:#10b981;">부착</span>';
+      return `<div class="flex items-center justify-between gap-1 py-0.5 border-b border-[var(--border)]/40">
+        <span style="color:#34d399;">#${idx + 1}</span>
+        <span>(${tap.pos[0].toFixed(2)},${tap.pos[1].toFixed(2)},${tap.pos[2].toFixed(2)})</span>
+        <span style="color:${cpColor};">Cp ${m.cp >= 0 ? '+' : ''}${m.cp.toFixed(2)}</span>
+        <span>${Math.round(m.dP)}Pa</span>
+        ${sepTag}
+      </div>`;
+    });
+    listEl.innerHTML = rows.join('');
+  }
+
+  function addPressureTapAt(pos, normal) {
+    if (pressureTaps.length >= 8) {
+      pressureTaps.shift();
+    }
+    pressureTaps.push({
+      pos: [pos[0], pos[1], pos[2]],
+      normal: [normal[0], normal[1], normal[2]],
+      cp: 0, dP: 0, localV: 0, separated: false,
+    });
+    refreshPressureTaps();
+    const last = pressureTaps[pressureTaps.length - 1];
+    showToast(`압력 탭 #${pressureTaps.length} 부착 · Cp ${last.cp >= 0 ? '+' : ''}${last.cp.toFixed(2)} (${Math.round(last.dP)} Pa)`);
+    return last;
+  }
+
+  function pickModelSurface(clientX, clientY) {
+    if (!activeTransformedMesh) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+    const aspect = rect.width / rect.height;
+    const tanHalf = Math.tan(((42 * Math.PI) / 180) * 0.5);
+
+    const eye = getCamEye();
+    let fx = cam.target[0] - eye[0], fy = cam.target[1] - eye[1], fz = cam.target[2] - eye[2];
+    let fl = Math.hypot(fx, fy, fz) || 1;
+    fx /= fl; fy /= fl; fz /= fl;
+    // right = normalize(cross(forward, [0,1,0])) = (-fz, 0, fx)
+    let rx = -fz, ry = 0, rz = fx;
+    let rl = Math.hypot(rx, ry, rz) || 1;
+    rx /= rl; rz /= rl;
+    // up = cross(right, forward)
+    const ux = ry * fz - rz * fy;
+    const uy = rz * fx - rx * fz;
+    const uz = rx * fy - ry * fx;
+
+    let dx = fx + rx * (ndcX * aspect * tanHalf) + ux * (ndcY * tanHalf);
+    let dy = fy + ry * (ndcX * aspect * tanHalf) + uy * (ndcY * tanHalf);
+    let dz = fz + rz * (ndcX * aspect * tanHalf) + uz * (ndcY * tanHalf);
+    const dl = Math.hypot(dx, dy, dz) || 1;
+    dx /= dl; dy /= dl; dz /= dl;
+
+    // Fast AABB early-reject against transformed model bounds
+    const b = activeTransformedMesh.bounds;
+    const invX = 1 / (Math.abs(dx) > 1e-8 ? dx : 1e-8);
+    const invY = 1 / (Math.abs(dy) > 1e-8 ? dy : 1e-8);
+    const invZ = 1 / (Math.abs(dz) > 1e-8 ? dz : 1e-8);
+    const tx1 = (b.minX - eye[0]) * invX, tx2 = (b.maxX - eye[0]) * invX;
+    const ty1 = (b.minY - eye[1]) * invY, ty2 = (b.maxY - eye[1]) * invY;
+    const tz1 = (b.minZ - eye[2]) * invZ, tz2 = (b.maxZ - eye[2]) * invZ;
+    const tmin = Math.max(Math.min(tx1, tx2), Math.min(ty1, ty2), Math.min(tz1, tz2));
+    const tmax = Math.min(Math.max(tx1, tx2), Math.max(ty1, ty2), Math.max(tz1, tz2));
+    if (tmax < 0 || tmin > tmax) {
+      showToast('모델 표면을 정확히 클릭해 주세요.', true);
+      return null;
+    }
+
+    // Möller–Trumbore ray-triangle intersection across active mesh
+    const { positions, indices } = activeTransformedMesh;
+    let bestT = Infinity;
+    let hitPos = null, hitNorm = null;
+    for (let i = 0; i < indices.length; i += 3) {
+      const i0 = indices[i] * 3, i1 = indices[i + 1] * 3, i2 = indices[i + 2] * 3;
+      const v0x = positions[i0], v0y = positions[i0 + 1], v0z = positions[i0 + 2];
+      const e1x = positions[i1] - v0x, e1y = positions[i1 + 1] - v0y, e1z = positions[i1 + 2] - v0z;
+      const e2x = positions[i2] - v0x, e2y = positions[i2 + 1] - v0y, e2z = positions[i2 + 2] - v0z;
+
+      const hx = dy * e2z - dz * e2y;
+      const hy = dz * e2x - dx * e2z;
+      const hz = dx * e2y - dy * e2x;
+      const a = e1x * hx + e1y * hy + e1z * hz;
+      if (Math.abs(a) < 1e-8) continue;
+      const f = 1.0 / a;
+      const sx = eye[0] - v0x, sy = eye[1] - v0y, sz = eye[2] - v0z;
+      const u = f * (sx * hx + sy * hy + sz * hz);
+      if (u < 0 || u > 1) continue;
+      const qx = sy * e1z - sz * e1y;
+      const qy = sz * e1x - sx * e1z;
+      const qz = sx * e1y - sy * e1x;
+      const v = f * (dx * qx + dy * qy + dz * qz);
+      if (v < 0 || u + v > 1) continue;
+      const t = f * (e2x * qx + e2y * qy + e2z * qz);
+      if (t > 0.05 && t < bestT) {
+        bestT = t;
+        hitPos = [eye[0] + dx * t, eye[1] + dy * t, eye[2] + dz * t];
+        let nx = e1y * e2z - e1z * e2y;
+        let ny = e1z * e2x - e1x * e2z;
+        let nz = e1x * e2y - e1y * e2x;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        // Orient normal facing toward camera ray
+        if (nx * dx + ny * dy + nz * dz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+        hitNorm = [nx, ny, nz];
+      }
+    }
+    if (!hitPos) {
+      showToast('모델 표면을 정확히 클릭해 주세요.', true);
+      return null;
+    }
+    return addPressureTapAt(hitPos, hitNorm);
+  }
+
   function updateLegendAndTelemetry() {
     const U = state.windSpeedKmh / 3.6;
     const rho = state.airDensity;
@@ -4444,14 +5072,14 @@
     const {
       cd, cl, cy, cm, cn, clRoll, frontBalancePct, frontalArea, planformArea, refArea,
       aeroMode, aspectRatio, mac, refLength, blockageRatio, cfSkin, mach, residual, divRms,
-      solverTag, cdStd, clStd, dragBreakdown, solveMs
+      solverTag, cdStd, clStd, dragBreakdown, solveMs, strouhal, peakFreqHz
     } = m;
 
     const areaForForce = refArea || frontalArea;
     const fd = cd * q * areaForForce;
     const fl = cl * q * areaForForce; // negative cl = downforce, positive = lift
     const fy = cy * q * areaForForce;
-    const nu = 1.51e-5;
+    const nu = state.nuPhys || 1.461e-5;
     const re = (U * refLength) / nu;
     const reExp = Math.floor(Math.log10(Math.max(1, re)));
     const reMant = (re / Math.pow(10, reExp)).toFixed(2);
@@ -4514,6 +5142,16 @@
         ? `${solverTag} (±${cdStd.toFixed(3)})`
         : solverTag;
     }
+    const stEl = document.getElementById('an-strouhal');
+    if (stEl) {
+      if (strouhal && strouhal > 0) {
+        stEl.textContent = `St ${strouhal.toFixed(2)} · ${(peakFreqHz || 0).toFixed(1)} Hz`;
+        stEl.style.color = '#38bdf8';
+      } else {
+        stEl.textContent = 'LBM-LES 모드 전용';
+        stEl.style.color = 'var(--muted-foreground)';
+      }
+    }
 
     const refEl = document.getElementById('an-ref-cd');
     const ref = state.isPreset ? BENCHMARK_REFS[state.preset] : null;
@@ -4528,6 +5166,7 @@
 
     updateBaselineComparison(fd, fl);
     updateProbeReadout();
+    refreshPressureTaps();
 
     // Legend
     const lTitle = document.getElementById('legend-title');
@@ -4537,7 +5176,14 @@
     const lMax = document.getElementById('legend-max');
     const lBar = document.getElementById('legend-bar');
 
-    if (state.surfaceMode === 'pressure' || state.colorMap === 'pressure') {
+    if (state.surfaceMode === 'oilflow') {
+      lTitle.textContent = '오일플로우';
+      lUnit.textContent = '부착 ↔ 박리';
+      lMin.textContent = '부착';
+      lMid.textContent = '전단';
+      lMax.textContent = '박리';
+      lBar.style.background = 'linear-gradient(90deg, #0ea5e9, #a3e635, #fde047, #ef4444)';
+    } else if (state.surfaceMode === 'pressure' || state.colorMap === 'pressure') {
       lTitle.textContent = '압력 계수 (Cp)';
       lUnit.textContent = '흡입 ↔ 정체';
       lMin.textContent = '-1.2';
@@ -4590,7 +5236,7 @@
     const gridMeta = document.getElementById('lbm-grid-meta');
     const badge = document.getElementById('solver-backend-badge');
 
-    if (statusText) statusText.textContent = '3D D3Q19 TRT-LES 계산 중...';
+    if (statusText) statusText.textContent = '3D D3Q19 Bouzidi-LES 계산 중...';
     if (progBar) progBar.style.width = '4%';
     if (badge) badge.textContent = 'LBM-LES 계산 중...';
 
@@ -4602,6 +5248,7 @@
         rollingRoad: state.rollingRoad,
         refArea: mPrev.refArea || mPrev.frontalArea,
         blockageFactor: mPrev.blockageFactor || 0.90,
+        turbulenceIntensity: state.turbulenceIntensity,
       }, (pct, step, total, cd, cl) => {
         if (mySeq !== lbmRunSeq) return;
         if (progBar) progBar.style.width = `${Math.round(pct * 100)}%`;
@@ -4613,22 +5260,27 @@
       const vertexCp = solver.applyLBMField(activeTransformedMesh, lbmEngine, lbmRes, {
         windSpeedMs: state.windSpeedKmh / 3.6,
         airDensity: state.airDensity,
+        nuPhys: state.nuPhys,
+        speedOfSound: state.speedOfSound,
+        turbulenceIntensity: state.turbulenceIntensity,
         rollingRoad: state.rollingRoad,
         yawDeg: state.yawDeg,
         pitchDeg: state.pitchDeg,
         preset: state.isPreset ? state.preset : 'custom',
       });
-      renderer.uploadModel(activeTransformedMesh, vertexCp);
+      renderer.uploadModel(activeTransformedMesh, vertexCp, solver.lastVertexShear);
       renderer.updateCopMarker(solver.metrics, activeTransformedMesh.bounds);
+      renderer.uploadVortexCores(solver.computeVortexCoreGeometry(activeTransformedMesh.bounds));
       rebuildStreamlines();
       rebuildSlice();
+      drawWakeSurveyMap();
       drawLBMHistory(lbmRes.cdHist, lbmRes.clHist);
 
       if (statusText) statusText.textContent = `${lbmRes.backend} 완료 (${(lbmRes.elapsedMs / 1000).toFixed(2)}s)`;
       if (gridMeta) gridMeta.textContent = `격자: ${lbmRes.gridLabel}`;
       if (badge) badge.textContent = lbmRes.backend;
       updateLegendAndTelemetry();
-      if (!silent) showToast(`${lbmRes.backend} 해석 완료 (${lbmRes.steps} 스텝)`);
+      if (!silent) showToast(`${lbmRes.backend} 해석 완료 (${lbmRes.steps} 스텝 · St ${(lbmRes.strouhal || 0).toFixed(2)})`);
     } catch (err) {
       if (mySeq !== lbmRunSeq) return;
       console.error('LBM-LES error:', err);
@@ -4653,16 +5305,23 @@
     const vertexCp = solver.solve(activeTransformedMesh, {
       windSpeedMs: state.windSpeedKmh / 3.6,
       airDensity: state.airDensity,
+      nuPhys: state.nuPhys,
+      speedOfSound: state.speedOfSound,
+      turbulenceIntensity: state.turbulenceIntensity,
       rollingRoad: state.rollingRoad,
       yawDeg: state.yawDeg,
       pitchDeg: state.pitchDeg,
       preset: state.isPreset ? state.preset : 'custom',
     });
-    renderer.uploadModel(activeTransformedMesh, vertexCp);
+    solver.metrics.strouhal = 0;
+    solver.metrics.peakFreqHz = 0;
+    renderer.uploadModel(activeTransformedMesh, vertexCp, solver.lastVertexShear);
     renderer.updateCopMarker(solver.metrics, activeTransformedMesh.bounds);
+    renderer.uploadVortexCores(solver.computeVortexCoreGeometry(activeTransformedMesh.bounds));
     if (state.showProbe) renderer.updateProbeMarker(state.probePos);
     rebuildStreamlines();
     rebuildSlice();
+    drawWakeSurveyMap();
 
     // Update mesh metadata & quality diagnosis UI
     const b = activeTransformedMesh.bounds;
@@ -4713,6 +5372,7 @@
       state.unitMode = 'auto';
       state.scale = 1.0;
       state.rideHeight = 0;
+      pressureTaps = [];
       document.getElementById('slider-scale').value = '1.00';
       document.getElementById('val-scale').textContent = '1.00x';
       document.getElementById('slider-clearance').value = '0';
@@ -4782,6 +5442,7 @@
     state.frontAxis = '-x';
     state.upAxis = 'y';
     state.scale = 1.0;
+    pressureTaps = [];
     if (!opts.preserveClearance) {
       state.rideHeight = defaultRideHeightForPreset(normKey);
       document.getElementById('slider-clearance').value = String(state.rideHeight);
@@ -4924,11 +5585,50 @@
     document.getElementById('val-clearance').textContent = `${state.rideHeight.toFixed(2)} m`;
     scheduleSolve();
   });
+
+  // ISA Standard Atmosphere Presets & Altitude/Temp/Density Controls
+  const ATM_PRESETS = { sea: 0, high: 2000, cruise: 10000 };
+  document.querySelectorAll('.atm-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.atm;
+      const alt = ATM_PRESETS[key] ?? 0;
+      syncButtonGroup('.atm-btn', key, 'atm');
+      applyAtmosphereUI(computeISAAtmosphere(alt, null), true);
+      rebuildModelAndSolve();
+      showToast(`ISA 대기 조건: 고도 ${alt.toLocaleString()}m (ρ=${state.airDensity.toFixed(3)} kg/m³, a=${Math.round(state.speedOfSound)} m/s)`);
+    });
+  });
+  document.getElementById('slider-altitude').addEventListener('input', e => {
+    const alt = parseFloat(e.target.value);
+    syncButtonGroup('.atm-btn', alt === 0 ? 'sea' : alt === 2000 ? 'high' : alt === 10000 ? 'cruise' : null, 'atm');
+    applyAtmosphereUI(computeISAAtmosphere(alt, null), true);
+    updateLegendAndTelemetry();
+    scheduleSolve();
+  });
+  document.getElementById('slider-temp').addEventListener('input', e => {
+    const temp = parseFloat(e.target.value);
+    syncButtonGroup('.atm-btn', null, 'atm');
+    applyAtmosphereUI(computeISAAtmosphere(state.altitudeM, temp), false);
+    updateLegendAndTelemetry();
+    scheduleSolve();
+  });
   document.getElementById('slider-density').addEventListener('input', e => {
     state.airDensity = parseFloat(e.target.value);
     document.getElementById('val-density').textContent = `${state.airDensity.toFixed(3)} kg/m³`;
+    const tK = state.tempC + 273.15;
+    const mu = 1.458e-6 * Math.pow(tK, 1.5) / (tK + 110.4);
+    state.nuPhys = mu / Math.max(0.2, state.airDensity);
+    syncButtonGroup('.atm-btn', null, 'atm');
     updateLegendAndTelemetry();
+    scheduleSolve();
   });
+  document.getElementById('slider-turb-in').addEventListener('input', e => {
+    const pct = parseFloat(e.target.value);
+    state.turbulenceIntensity = pct / 100;
+    document.getElementById('val-turb-in').textContent = `${pct.toFixed(1)}%`;
+    scheduleSolve();
+  });
+
   document.getElementById('chk-rolling-road').addEventListener('change', e => {
     state.rollingRoad = e.target.checked;
     rebuildModelAndSolve();
@@ -4936,12 +5636,15 @@
   });
   document.getElementById('btn-reset-flow').addEventListener('click', () => {
     const defaultClearance = state.isPreset ? defaultRideHeightForPreset(state.preset) : 0;
-    state.windSpeedKmh = 120; state.yawDeg = 0; state.pitchDeg = 0; state.rideHeight = defaultClearance; state.airDensity = 1.225; state.rollingRoad = true;
+    state.windSpeedKmh = 120; state.yawDeg = 0; state.pitchDeg = 0; state.rideHeight = defaultClearance;
+    state.turbulenceIntensity = 0.008; state.rollingRoad = true;
+    applyAtmosphereUI(computeISAAtmosphere(0, 15.0), true);
+    syncButtonGroup('.atm-btn', 'sea', 'atm');
     document.getElementById('slider-speed').value = '120';
     document.getElementById('slider-yaw').value = '0'; document.getElementById('val-yaw').textContent = '0.0°';
     document.getElementById('slider-pitch').value = '0'; document.getElementById('val-pitch').textContent = '0.0°';
     document.getElementById('slider-clearance').value = String(defaultClearance); document.getElementById('val-clearance').textContent = `${defaultClearance.toFixed(2)} m`;
-    document.getElementById('slider-density').value = '1.225'; document.getElementById('val-density').textContent = '1.225 kg/m³';
+    document.getElementById('slider-turb-in').value = '0.8'; document.getElementById('val-turb-in').textContent = '0.8%';
     document.getElementById('chk-rolling-road').checked = true;
     rebuildModelAndSolve();
   });
@@ -4972,6 +5675,10 @@
       rebuildSlice();
       updateLegendAndTelemetry();
     });
+  });
+  document.getElementById('chk-vortex-cores').addEventListener('change', e => {
+    state.showVortexCores = e.target.checked;
+    if (state.showVortexCores) showToast('3D Q-기준 와류 코어 가시화 활성화');
   });
   document.getElementById('chk-streamlines').addEventListener('change', e => {
     state.showStreamlines = e.target.checked;
@@ -5204,6 +5911,9 @@
       tempSolver.solve(msh, {
         windSpeedMs: U,
         airDensity: state.airDensity,
+        nuPhys: state.nuPhys,
+        speedOfSound: state.speedOfSound,
+        turbulenceIntensity: state.turbulenceIntensity,
         rollingRoad: state.rollingRoad,
         yawDeg,
         pitchDeg,
@@ -5258,6 +5968,278 @@
     showToast('Polar 스윕 데이터를 CSV로 내보냈습니다.');
   });
 
+  // 2D Aero Map (Pitch x Ride Height 20-Point Contour Matrix)
+  function drawAeroMap() {
+    const cvs = document.getElementById('aeromap-canvas');
+    if (!cvs || !lastAeroMap) return;
+    const { pitches, heights, cells } = lastAeroMap;
+    const nP = pitches.length, nH = heights.length;
+    const vals = cells.map(c => aeroMapMetric === 'cd' ? c.cd : aeroMapMetric === 'cl' ? c.cl : c.bal);
+    let vMin = Math.min(...vals), vMax = Math.max(...vals);
+    if (vMax - vMin < 1e-4) { vMin -= 0.05; vMax += 0.05; }
+
+    const ctx = cvs.getContext('2d');
+    const cw = cvs.width, ch = cvs.height;
+    const padL = 32, padR = 4, padT = 6, padB = 16;
+    const plotW = cw - padL - padR, plotH = ch - padT - padB;
+    ctx.clearRect(0, 0, cw, ch);
+
+    // Bilinearly interpolated contour heatmap mapped so each cell center sits at (i+0.5)/nP, (j+0.5)/nH
+    const img = ctx.createImageData(plotW, plotH);
+    const data = img.data;
+    for (let py = 0; py < plotH; py++) {
+      const gy = clamp((1 - (py + 0.5) / plotH) * nH - 0.5, 0, nH - 1.0001);
+      const j0 = Math.min(nH - 2, Math.floor(gy));
+      const ty = gy - j0;
+      for (let px = 0; px < plotW; px++) {
+        const gx = clamp(((px + 0.5) / plotW) * nP - 0.5, 0, nP - 1.0001);
+        const i0 = Math.min(nP - 2, Math.floor(gx));
+        const tx = gx - i0;
+        const v00 = vals[j0 * nP + i0], v10 = vals[j0 * nP + i0 + 1];
+        const v01 = vals[(j0 + 1) * nP + i0], v11 = vals[(j0 + 1) * nP + i0 + 1];
+        const v = lerp(lerp(v00, v10, tx), lerp(v01, v11, tx), ty);
+        const norm = (v - vMin) / (vMax - vMin);
+        const [r, g, b] = sampleHeatmapRGB(norm);
+        const idx = (py * plotW + px) * 4;
+        data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, padL, padT);
+
+    // Crisp cell-centered node value badges & Y/X axis labels (zero clipping, zero overlap)
+    const cellW = plotW / nP, cellH = plotH / nH;
+    ctx.font = '8px monospace';
+    for (let j = 0; j < nH; j++) {
+      const cy = padT + (nH - 1 - j + 0.5) * cellH;
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${heights[j].toFixed(2)}m`, padL - 3, cy + 3);
+      for (let i = 0; i < nP; i++) {
+        const cx = padL + (i + 0.5) * cellW;
+        const v = vals[j * nP + i];
+        ctx.fillStyle = 'rgba(15,23,42,0.56)';
+        ctx.fillRect(cx - 14, cy - 5, 28, 10);
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        const txt = aeroMapMetric === 'bal' ? `${Math.round(v)}%` : v.toFixed(2);
+        ctx.fillText(txt, cx, cy + 3);
+      }
+    }
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < nP; i++) {
+      const cx = padL + (i + 0.5) * cellW;
+      ctx.fillText(`${pitches[i]}°`, cx, ch - 3);
+    }
+    ctx.textAlign = 'left';
+
+    const sumEl = document.getElementById('aeromap-summary');
+    if (sumEl) {
+      const minCd = cells.reduce((a, b) => (b.cd < a.cd ? b : a), cells[0]);
+      const bestDf = cells.reduce((a, b) => (b.cl < a.cl ? b : a), cells[0]);
+      const maxLift = cells.reduce((a, b) => (b.cl > a.cl ? b : a), cells[0]);
+      const extCL = solver.metrics.aeroMode === 'aircraft'
+        ? `최대 CL ${maxLift.cl.toFixed(2)} (${maxLift.pitch}°/${maxLift.height.toFixed(2)}m)`
+        : `최대 다운포스 CL ${bestDf.cl.toFixed(2)} (${bestDf.pitch}°/${bestDf.height.toFixed(2)}m)`;
+      sumEl.textContent = `최저 Cd ${minCd.cd.toFixed(3)} (${minCd.pitch}°/${minCd.height.toFixed(2)}m) · ${extCL}`;
+    }
+  }
+
+  function run2DAeroMap() {
+    if (!rawActiveMesh) return null;
+    const pitches = [-4, -1, 2, 5, 8];
+    const heights = state.preset === 'airplane' ? [0.15, 0.35, 0.56, 0.80] : [0.00, 0.12, 0.25, 0.45];
+    const tempSolver = new WindTunnelSolver();
+    const U = state.windSpeedKmh / 3.6;
+    const cells = [];
+
+    for (let j = 0; j < heights.length; j++) {
+      for (let i = 0; i < pitches.length; i++) {
+        const pitchDeg = pitches[i], rideHeight = heights[j];
+        const msh = transformModelForTunnel(rawActiveMesh, {
+          frontAxis: state.frontAxis,
+          upAxis: state.upAxis,
+          unitMode: state.unitMode,
+          scale: state.scale,
+          yawDeg: state.yawDeg,
+          pitchDeg,
+          rideHeight,
+          isPreset: state.isPreset,
+        });
+        tempSolver.solve(msh, {
+          windSpeedMs: U,
+          airDensity: state.airDensity,
+          nuPhys: state.nuPhys,
+          speedOfSound: state.speedOfSound,
+          turbulenceIntensity: state.turbulenceIntensity,
+          rollingRoad: state.rollingRoad,
+          yawDeg: state.yawDeg,
+          pitchDeg,
+          preset: state.isPreset ? state.preset : 'custom',
+          fastSweep: true,
+        });
+        const mt = tempSolver.metrics;
+        cells.push({
+          pitch: pitchDeg,
+          height: rideHeight,
+          cd: Number(mt.cd.toFixed(4)),
+          cl: Number(mt.cl.toFixed(4)),
+          bal: mt.frontBalancePct,
+          cm: Number(mt.cm.toFixed(4)),
+        });
+      }
+    }
+
+    lastAeroMap = { model: activeTransformedMesh.name, pitches, heights, cells };
+    document.getElementById('aeromap-empty').classList.add('hidden');
+    document.getElementById('aeromap-box').classList.remove('hidden');
+    document.getElementById('btn-export-aeromap').classList.remove('hidden');
+    drawAeroMap();
+    showToast('20점 2D 에어로 맵(피치×지상고) 생성 완료');
+    return lastAeroMap;
+  }
+
+  document.getElementById('btn-aero-map').addEventListener('click', () => run2DAeroMap());
+  document.querySelectorAll('.aeromap-metric').forEach(btn => {
+    btn.addEventListener('click', () => {
+      aeroMapMetric = btn.dataset.am;
+      syncButtonGroup('.aeromap-metric', aeroMapMetric, 'am');
+      if (lastAeroMap) drawAeroMap();
+    });
+  });
+  document.getElementById('btn-export-aeromap').addEventListener('click', () => {
+    if (!lastAeroMap) return;
+    const rows = [
+      ['Pitch_deg', 'RideHeight_m', 'Cd', 'CL', 'FrontBalance_pct', 'CM'],
+      ...lastAeroMap.cells.map(c => [c.pitch, c.height, c.cd, c.cl, c.bal, c.cm]),
+    ];
+    downloadFile(`${state.preset || 'custom'}_2d_aeromap.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
+    showToast('2D 에어로 맵 데이터를 CSV로 내보냈습니다.');
+  });
+
+  // 3D Clickable Multi Pressure Tap Array UI Controls
+  document.getElementById('chk-tap-mode').addEventListener('change', e => {
+    state.tapMode = e.target.checked;
+    document.getElementById('tap-panel').classList.toggle('hidden', !state.tapMode && pressureTaps.length === 0);
+    canvas.style.cursor = state.tapMode ? 'crosshair' : 'grab';
+    if (state.tapMode) {
+      refreshPressureTaps();
+      showToast('압력 탭 부착 모드 켜짐 — 3D 모델 표면을 클릭하세요.');
+    }
+  });
+  document.getElementById('btn-clear-taps').addEventListener('click', () => {
+    pressureTaps = [];
+    refreshPressureTaps();
+    showToast('부착된 모든 압력 탭을 초기화했습니다.');
+  });
+  document.getElementById('btn-export-taps').addEventListener('click', () => {
+    if (pressureTaps.length === 0) {
+      showToast('내보낼 압력 탭이 없습니다.', true);
+      return;
+    }
+    const rows = [
+      ['Tap_ID', 'X_m', 'Y_m', 'Z_m', 'Cp', 'DeltaP_Pa', 'LocalVel_ms', 'FlowState'],
+      ...pressureTaps.map((t, i) => [
+        `#${i + 1}`,
+        t.pos[0].toFixed(3), t.pos[1].toFixed(3), t.pos[2].toFixed(3),
+        t.cp.toFixed(4), t.dP.toFixed(1), t.localV.toFixed(2),
+        t.separated ? 'Separated' : 'Attached',
+      ]),
+    ];
+    downloadFile(`${state.preset || 'custom'}_pressure_taps.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
+    showToast('압력 탭 계측 데이터를 CSV로 내보냈습니다.');
+  });
+
+  // Multi-Run Experiment Log Matrix (Run #1 ~ #8)
+  function renderRunLog() {
+    const emptyEl = document.getElementById('run-log-empty');
+    const listEl = document.getElementById('run-log-list');
+    const expBtn = document.getElementById('btn-export-runs');
+    if (runLog.length === 0) {
+      emptyEl.classList.remove('hidden');
+      listEl.classList.add('hidden');
+      expBtn.classList.add('hidden');
+      return;
+    }
+    emptyEl.classList.add('hidden');
+    listEl.classList.remove('hidden');
+    expBtn.classList.remove('hidden');
+    const baseCd = runLog[0].cd;
+    const headerRow = `<div class="flex items-center justify-between gap-1 text-[var(--muted-foreground)] pb-0.5 border-b border-[var(--border)]">
+      <span style="width:18px;">#</span>
+      <span style="flex:1;">조건</span>
+      <span style="width:36px;text-align:right;">Cd</span>
+      <span style="width:36px;text-align:right;">CL</span>
+      <span style="width:40px;text-align:right;">ΔCd</span>
+    </div>`;
+    listEl.innerHTML = headerRow + runLog.map((r, idx) => {
+      const dCd = r.cd - baseCd;
+      const deltaHtml = idx === 0
+        ? '<span style="width:40px;text-align:right;color:#94a3b8;">기준</span>'
+        : `<span style="width:40px;text-align:right;color:${dCd <= 0 ? '#10b981' : '#ef4444'};">${dCd >= 0 ? '+' : ''}${dCd.toFixed(3)}</span>`;
+      return `<div class="flex items-center justify-between gap-1 py-0.5 border-b border-[var(--border)]/40 whitespace-nowrap">
+        <span style="width:18px;color:#38bdf8;">#${r.id}</span>
+        <span class="truncate" style="flex:1;min-width:0;" title="${r.note}">${r.short}</span>
+        <span style="width:36px;text-align:right;">${r.cd.toFixed(3)}</span>
+        <span style="width:36px;text-align:right;">${r.cl.toFixed(2)}</span>
+        ${deltaHtml}
+      </div>`;
+    }).join('');
+  }
+
+  function logCurrentRun() {
+    if (!activeTransformedMesh) return null;
+    const U = state.windSpeedKmh / 3.6;
+    const q = 0.5 * state.airDensity * U * U;
+    const m = solver.metrics;
+    const areaForForce = m.refArea || m.frontalArea;
+    if (runLog.length >= 8) runLog.shift();
+    const id = runLog.length === 0 ? 1 : runLog[runLog.length - 1].id + 1;
+    const entry = {
+      id,
+      model: activeTransformedMesh.name,
+      solver: m.solverTag,
+      short: `${state.preset} ${state.windSpeedKmh}k p${state.pitchDeg}°`,
+      note: `${activeTransformedMesh.name} · ${m.solverTag} · ${state.windSpeedKmh}km/h · 고도 ${Math.round(state.altitudeM)}m · 피치 ${state.pitchDeg}° · 요 ${state.yawDeg}°`,
+      speedKmh: state.windSpeedKmh,
+      altitudeM: Math.round(state.altitudeM),
+      pitchDeg: state.pitchDeg,
+      yawDeg: state.yawDeg,
+      rideHeight: Number(state.rideHeight.toFixed(2)),
+      cd: Number(m.cd.toFixed(4)),
+      cl: Number(m.cl.toFixed(4)),
+      fdN: Number((m.cd * q * areaForForce).toFixed(1)),
+      flN: Number((m.cl * q * areaForForce).toFixed(1)),
+      frontBal: m.frontBalancePct,
+      strouhal: Number((m.strouhal || 0).toFixed(3)),
+    };
+    runLog.push(entry);
+    renderRunLog();
+    showToast(`Run #${id} 기록 완료 (Cd ${entry.cd.toFixed(3)}, CL ${entry.cl.toFixed(3)})`);
+    return entry;
+  }
+
+  document.getElementById('btn-log-run').addEventListener('click', () => logCurrentRun());
+  document.getElementById('btn-clear-runs').addEventListener('click', () => {
+    runLog = [];
+    renderRunLog();
+    showToast('실험 기록 매트릭스를 초기화했습니다.');
+  });
+  document.getElementById('btn-export-runs').addEventListener('click', () => {
+    if (runLog.length === 0) return;
+    const baseCd = runLog[0].cd;
+    const rows = [
+      ['Run', 'Model', 'Solver', 'Speed_kmh', 'Alt_m', 'Pitch_deg', 'Yaw_deg', 'RideHeight_m', 'Cd', 'DeltaCd_vs_Run1', 'CL', 'Drag_N', 'Lift_N', 'FrontBal_pct', 'Strouhal'],
+      ...runLog.map(r => [
+        r.id, r.model, r.solver, r.speedKmh, r.altitudeM, r.pitchDeg, r.yawDeg, r.rideHeight,
+        r.cd, (r.cd - baseCd).toFixed(4), r.cl, r.fdN, r.flN, r.frontBal, r.strouhal,
+      ]),
+    ];
+    const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    downloadFile('aerolab_run_matrix.csv', csv, 'text/csv;charset=utf-8');
+    showToast('실험 기록 매트릭스를 CSV로 내보냈습니다.');
+  });
+
   document.getElementById('btn-save-baseline').addEventListener('click', () => {
     const U = state.windSpeedKmh / 3.6;
     const q = 0.5 * state.airDensity * U * U;
@@ -5295,6 +6277,11 @@
       conditions: {
         windSpeedKmh: state.windSpeedKmh,
         windSpeedMs: Number(U.toFixed(2)),
+        altitudeM: Math.round(state.altitudeM),
+        temperatureC: Number(state.tempC.toFixed(1)),
+        speedOfSoundMs: Number(state.speedOfSound.toFixed(1)),
+        kinematicViscosityM2s: Number(state.nuPhys.toExponential(3)),
+        turbulenceIntensityPct: Number((state.turbulenceIntensity * 100).toFixed(1)),
         mach: Number(m.mach.toFixed(4)),
         airDensityKgM3: state.airDensity,
         yawDeg: state.yawDeg,
@@ -5305,6 +6292,7 @@
       },
       results: {
         cd: Number(m.cd.toFixed(4)),
+        cdWakeSurvey: Number((m.cdWake || 0).toFixed(4)),
         cdStd: Number((m.cdStd || 0).toFixed(4)),
         cdInduced: Number((m.cdInduced || 0).toFixed(4)),
         cl: Number(m.cl.toFixed(4)),
@@ -5313,6 +6301,8 @@
         cmPitch: Number(m.cm.toFixed(4)),
         cnYaw: Number(m.cn.toFixed(4)),
         clRoll: Number(m.clRoll.toFixed(4)),
+        strouhal: Number((m.strouhal || 0).toFixed(3)),
+        peakWakeFreqHz: Number((m.peakFreqHz || 0).toFixed(2)),
         dragForceN: Number((m.cd * q * areaForForce).toFixed(1)),
         liftForceN: Number((m.cl * q * areaForForce).toFixed(1)),
         sideForceN: Number((m.cy * q * areaForForce).toFixed(1)),
@@ -5332,6 +6322,13 @@
         dragBreakdownPct: m.dragBreakdown,
         centerOfPressureM: m.cop.map(v => Number(v.toFixed(3))),
       },
+      pressureTaps: pressureTaps.map((t, i) => ({
+        id: i + 1,
+        posM: t.pos.map(v => Number(v.toFixed(3))),
+        cp: Number(t.cp.toFixed(4)),
+        deltaPPa: Number(t.dP.toFixed(1)),
+        separated: t.separated,
+      })),
       centerlineCpProfile: Array.from(m.cpProfile).map(v => Number(v.toFixed(4))),
     };
   }
@@ -5360,6 +6357,9 @@
       ['Solver Engine', r.solverEngine, ''],
       ['Aero Standard', r.conditions.aeroStandard, ''],
       ['Wind Speed', r.conditions.windSpeedKmh, 'km/h'],
+      ['Altitude (ISA)', r.conditions.altitudeM, 'm'],
+      ['Temperature', r.conditions.temperatureC, 'C'],
+      ['Turbulence Intensity', r.conditions.turbulenceIntensityPct, '%'],
       ['Mach Number', r.conditions.mach, ''],
       ['Air Density', r.conditions.airDensityKgM3, 'kg/m3'],
       ['Yaw Angle', r.conditions.yawDeg, 'deg'],
@@ -5367,6 +6367,7 @@
       ['Ride Height', r.conditions.rideHeightM, 'm'],
       ['Ground BC', r.conditions.rollingRoad ? 'Rolling Road' : 'Stationary Floor', ''],
       ['Cd (Drag Coeff)', r.results.cd, ''],
+      ['Cd (Wake Survey)', r.results.cdWakeSurvey, ''],
       ['Cd Std (Unsteady)', r.results.cdStd, ''],
       ['Cd Induced', r.results.cdInduced, ''],
       ['CL (Lift Coeff)', r.results.cl, ''],
@@ -5374,6 +6375,8 @@
       ['CM (Pitch Moment)', r.results.cmPitch, ''],
       ['Cn (Yaw Moment)', r.results.cnYaw, ''],
       ['Cl (Roll Moment)', r.results.clRoll, ''],
+      ['Strouhal Number', r.results.strouhal, ''],
+      ['Peak Shedding Freq', r.results.peakWakeFreqHz, 'Hz'],
       ['Drag Force', r.results.dragForceN, 'N'],
       ['Lift Force', r.results.liftForceN, 'N'],
       ['Side Force', r.results.sideForceN, 'N'],
@@ -5410,6 +6413,15 @@
     setSolverMode,
     runLBMSimulation,
     runParametricSweep,
+    run2DAeroMap,
+    drawWakeSurveyMap,
+    computeISAAtmosphere,
+    applyAtmosphereUI,
+    pickModelSurface,
+    addPressureTapAt,
+    logCurrentRun,
+    getPressureTaps: () => pressureTaps,
+    getRunLog: () => runLog,
     selectPreset,
     handleModelFile,
     setCameraPreset,
@@ -5463,7 +6475,7 @@
         document.getElementById('val-clearance').textContent = `${state.rideHeight.toFixed(2)} m`;
       }
       const surface = params.get('surface');
-      if (surface && ['studio', 'pressure', 'wireframe'].includes(surface)) {
+      if (surface && ['studio', 'pressure', 'oilflow', 'wireframe'].includes(surface)) {
         state.surfaceMode = surface;
         syncButtonGroup('.surface-btn', surface, 'surface');
       }
