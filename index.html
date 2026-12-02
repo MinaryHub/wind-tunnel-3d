@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AERO LAB 3D — 3D 풍동 실험 시뮬레이션</title>
-  <meta name="description" content="WebGL2 기반 실시간 3D 풍동 실험 시뮬레이션. GT 스포츠카 기본 모델 및 사용자 3D 모델(.glb, .gltf, .obj, .stl) 업로드, 3D 스모크 유선, 표면 압력 히트맵(Cp), 항력/다운포스 실시간 해석을 지원합니다." />
+  <title>AERO LAB 3D — 3D Wind Tunnel Simulation</title>
+  <meta name="description" content="Real-time WebGL2 3D Wind Tunnel & CFD Simulation. Features realistic 3D car & jet models, custom .glb/.gltf/.obj/.stl upload, 3D D3Q19 Bouzidi LBM-LES CFD, fluorescent oil-flow, Q-criterion vortex cores, wake survey, 2D aero map, and clickable 3D pressure taps." />
   <meta name="theme-color" content="#040d1e" />
-  <meta property="og:title" content="AERO LAB 3D — 3D 풍동 실험 시뮬레이션" />
-  <meta property="og:description" content="WebGL2 기반 실시간 3D 풍동 실험 및 사용자 3D 모델(.glb/.obj/.stl) 공력 해석 시뮬레이션" />
+  <meta property="og:title" content="AERO LAB 3D — 3D Wind Tunnel Simulation" />
+  <meta property="og:description" content="Real-time WebGL2 3D Wind Tunnel & Dual-Engine CFD Lab with custom 3D model (.glb/.obj/.stl) aerodynamic analysis" />
   <meta property="og:image" content="/screenshots/01_hero_gt_sportscar_red.png" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
@@ -135,17 +135,17 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
         </svg>
       </div>
-      <div class="text-base font-semibold text-[var(--foreground)]">여기에 3D 모델 파일을 드롭하세요</div>
-      <div class="text-xs text-[var(--muted-foreground)] mt-1.5">지원 형식: .glb, .gltf, .obj, .stl (자동 정규화 및 실시간 유동 해석)</div>
+      <div data-i18n="dropTitle" class="text-base font-semibold text-[var(--foreground)]">Drop your 3D model file here</div>
+      <div data-i18n="dropDesc" class="text-xs text-[var(--muted-foreground)] mt-1.5">Supported: .glb, .gltf, .obj, .stl (auto-normalized with real-time CFD)</div>
     </div>
   </div>
 
   <!-- WebGL2 Unavailable / Context Lost Banner -->
   <div id="webgl-fallback" class="hidden fixed inset-0 z-50 bg-black/75 glass-panel flex items-center justify-center p-6">
     <div class="max-w-md w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-center shadow-2xl space-y-2">
-      <div id="webgl-fallback-title" class="text-base font-semibold text-[var(--foreground)]">WebGL2 그래픽 컨텍스트를 복구 중입니다</div>
-      <div id="webgl-fallback-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed">하드웨어 가속(WebGL2)이 활성화된 최신 브라우저에서 3D 풍동 시뮬레이션을 사용할 수 있습니다.</div>
-      <button onclick="location.reload()" class="mt-2 px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">새로고침</button>
+      <div id="webgl-fallback-title" data-i18n="webglRecoverTitle" class="text-base font-semibold text-[var(--foreground)]">Restoring WebGL2 graphics context</div>
+      <div id="webgl-fallback-desc" data-i18n="webglRecoverDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed">Hardware-accelerated WebGL2 is required to run the 3D wind tunnel simulation.</div>
+      <button onclick="location.reload()" data-i18n="reload" class="mt-2 px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">Reload</button>
     </div>
   </div>
 
@@ -156,7 +156,7 @@
         <img src="./icons/icon-192.png" alt="AERO LAB 3D" class="w-7 h-7 rounded-lg border border-[var(--border)] shadow-sm" style="object-fit:cover;" />
         <div class="leading-tight">
           <h1 class="text-xs font-bold tracking-wider uppercase text-[var(--foreground)]">AERO LAB 3D</h1>
-          <div id="active-model-label" class="text-[11px] text-[var(--muted-foreground)] max-w-[160px] truncate">스포츠카 (3D 모델)</div>
+          <div id="active-model-label" class="text-[11px] text-[var(--muted-foreground)] max-w-[160px] truncate">Sports Car (Car Concept)</div>
         </div>
       </div>
 
@@ -164,11 +164,11 @@
 
       <!-- Quick Model Presets -->
       <div class="hidden md:flex items-center gap-1" id="preset-bar">
-        <button data-preset="car" class="preset-btn pill-active px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs transition hover:border-[var(--primary)]">스포츠카</button>
-        <button data-preset="airplane" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="실사 아음속 제트기 3D 모델 (Avanti S)">비행기</button>
-        <button data-preset="ahmed" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="자동차 CFD 표준 검증 모델 (Ahmed 25°)">Ahmed 25°</button>
-        <button data-preset="airfoil" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] hover:border-[var(--primary)]">에어포일</button>
-        <button data-preset="sphere" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] hover:border-[var(--primary)]">구체</button>
+        <button data-preset="car" data-i18n="presetCar" class="preset-btn pill-active px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs transition hover:border-[var(--primary)]">Sports Car</button>
+        <button data-preset="airplane" data-i18n="presetAirplane" data-i18n-title="presetAirplaneTitle" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Realistic subsonic jet 3D model (Avanti S)">Airplane</button>
+        <button data-preset="ahmed" data-i18n="presetAhmed" data-i18n-title="presetAhmedTitle" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Standard automotive CFD benchmark (Ahmed 25°)">Ahmed 25°</button>
+        <button data-preset="airfoil" data-i18n="presetAirfoil" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] hover:border-[var(--primary)]">Airfoil</button>
+        <button data-preset="sphere" data-i18n="presetSphere" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] hover:border-[var(--primary)]">Sphere</button>
       </div>
 
       <!-- Upload Trigger -->
@@ -176,7 +176,7 @@
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
         </svg>
-        <span>모델 업로드</span>
+        <span data-i18n="uploadModel">Upload 3D</span>
       </label>
       <input id="model-file-input" type="file" accept=".glb,.gltf,.obj,.stl" class="hidden" />
     </div>
@@ -185,28 +185,32 @@
   <!-- Top-Right Camera & Playback Controls -->
   <div id="top-right-controls" class="fixed top-3 right-3 z-20 flex items-center gap-1.5">
     <div class="hidden lg:flex items-center gap-1 glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl p-1 shadow-lg">
-      <button data-cam="iso" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="3/4 쿼터 뷰">3/4</button>
-      <button data-cam="side" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="측면 뷰">측면</button>
-      <button data-cam="front" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="정면 뷰">정면</button>
-      <button data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="상단 뷰">상단</button>
-      <button data-cam="rear" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="후면 와류 뷰">후류</button>
+      <button data-cam="iso" data-i18n="camIso" data-i18n-title="camIsoTitle" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="3/4 Quarter View">3/4</button>
+      <button data-cam="side" data-i18n="camSide" data-i18n-title="camSideTitle" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="Side View">Side</button>
+      <button data-cam="front" data-i18n="camFront" data-i18n-title="camFrontTitle" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="Front View">Front</button>
+      <button data-cam="top" data-i18n="camTop" data-i18n-title="camTopTitle" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="Top View">Top</button>
+      <button data-cam="rear" data-i18n="camRear" data-i18n-title="camRearTitle" class="cam-btn px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]/70 transition" title="Rear Wake View">Wake</button>
     </div>
 
-    <button id="btn-play-pause" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg flex items-center gap-1.5" title="유동 재생 / 일시정지">
+    <button id="btn-play-pause" data-i18n-title="playTitle" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg flex items-center gap-1.5" title="Play / Pause flow animation">
       <span id="play-icon">❚❚</span>
-      <span class="hidden sm:inline" id="play-label">실행 중</span>
+      <span class="hidden sm:inline" id="play-label">Running</span>
     </button>
 
-    <button id="btn-share-link" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg" title="현재 풍동 실험 조건 공유 링크 복사">
-      공유
+    <button id="btn-share-link" data-i18n="share" data-i18n-title="shareTitle" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg" title="Copy shareable link with current tunnel setup">
+      Share
     </button>
 
-    <button id="btn-toggle-theme" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg" title="다크 / 라이트 테마 전환">
-      라이트
+    <button id="btn-toggle-lang" data-i18n-title="langToggleTitle" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg" title="Switch language (English / 한국어)">
+      한국어
     </button>
 
-    <button id="btn-toggle-panel" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg" title="제어 패널 토글">
-      패널
+    <button id="btn-toggle-theme" data-i18n-title="themeTitle" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg" title="Toggle Dark / Light theme">
+      Light
+    </button>
+
+    <button id="btn-toggle-panel" data-i18n="panel" data-i18n-title="panelTitle" class="glass-panel bg-[var(--card)]/85 border border-[var(--border)] rounded-xl px-2.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition shadow-lg" title="Toggle control panel">
+      Panel
     </button>
   </div>
 
@@ -214,10 +218,10 @@
   <aside id="control-panel" class="fixed top-16 right-3 bottom-24 z-20 w-[296px] max-w-[calc(100vw-24px)] glass-panel bg-[var(--card)]/88 border border-[var(--border)] rounded-2xl shadow-xl flex flex-col overflow-hidden transition-transform duration-200">
     <!-- Tabs -->
     <div class="grid grid-cols-4 gap-1 p-1.5 border-b border-[var(--border)] bg-[var(--background)]/40 text-xs font-medium">
-      <button data-tab="flow" class="tab-btn tab-active py-1.5 rounded-lg">풍동</button>
-      <button data-tab="visual" class="tab-btn py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)]">시각화</button>
-      <button data-tab="model" class="tab-btn py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)]">모델</button>
-      <button data-tab="analysis" class="tab-btn py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)]">분석</button>
+      <button data-tab="flow" data-i18n="tabFlow" class="tab-btn tab-active py-1.5 rounded-lg">Flow</button>
+      <button data-tab="visual" data-i18n="tabVisual" class="tab-btn py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Visual</button>
+      <button data-tab="model" data-i18n="tabModel" class="tab-btn py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Model</button>
+      <button data-tab="analysis" data-i18n="tabAnalysis" class="tab-btn py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Analysis</button>
     </div>
 
     <!-- Tab Contents -->
@@ -227,30 +231,30 @@
         <!-- CFD Solver Engine Mode (Phase 1 Hybrid vs Phase 2 Real 3D LBM-LES) -->
         <div class="space-y-1.5 pb-2.5 border-b border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-[var(--foreground)]">CFD 솔버 엔진</span>
-            <span id="solver-backend-badge" class="text-[10px] font-mono text-[var(--muted-foreground)]">하이브리드 · 즉시</span>
+            <span data-i18n="cfdEngine" class="font-medium text-[var(--foreground)]">CFD Solver Engine</span>
+            <span id="solver-backend-badge" class="text-[10px] font-mono text-[var(--muted-foreground)]">Hybrid · Instant</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button data-solver="hybrid" class="solver-btn pill-active py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] font-medium transition">실시간 하이브리드</button>
-            <button data-solver="lbm" class="solver-btn py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition" title="실제 3D D3Q19 TRT + Smagorinsky LES 비정상 유체 솔버 (WebGPU/CPU)">3D LBM-LES CFD</button>
+            <button data-solver="hybrid" data-i18n="solverHybridBtn" class="solver-btn pill-active py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] font-medium transition">Real-Time Hybrid</button>
+            <button data-solver="lbm" data-i18n="solverLbmBtn" data-i18n-title="solverLbmTitle" class="solver-btn py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition" title="Unsteady 3D D3Q19 Bouzidi TRT + Smagorinsky LES solver (WebGPU/CPU)">3D LBM-LES CFD</button>
           </div>
           <div id="lbm-status-box" class="hidden rounded-lg bg-[var(--background)]/60 border border-[var(--border)] p-2 space-y-1.5 text-[10px]">
             <div class="flex items-center justify-between">
-              <span id="lbm-status-text" class="text-[var(--foreground)] font-medium">D3Q19 TRT-LES 대기 중</span>
-              <button id="btn-run-lbm" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium text-[var(--foreground)]">재계산</button>
+              <span id="lbm-status-text" class="text-[var(--foreground)] font-medium">D3Q19 TRT-LES Idle</span>
+              <button id="btn-run-lbm" data-i18n="lbmRecalc" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium text-[var(--foreground)]">Recalc</button>
             </div>
             <div class="w-full rounded-full overflow-hidden" style="height:5px;background:rgba(128,128,128,0.22);">
               <div id="lbm-progress-bar" style="width:0%;height:100%;background:#38bdf8;transition:width 0.12s ease;"></div>
             </div>
             <canvas id="lbm-history-canvas" width="248" height="34" class="block w-full" style="height:34px;"></canvas>
-            <div id="lbm-grid-meta" class="font-mono text-[var(--muted-foreground)] truncate">격자: 대기 중</div>
+            <div id="lbm-grid-meta" class="font-mono text-[var(--muted-foreground)] truncate">Grid: Idle</div>
           </div>
         </div>
 
         <!-- Wind Speed -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label for="slider-speed" class="font-medium text-[var(--foreground)]">풍속 (Wind Speed)</label>
+            <label for="slider-speed" data-i18n="windSpeed" class="font-medium text-[var(--foreground)]">Wind Speed</label>
             <span id="val-speed" class="font-mono tabular-nums text-[var(--foreground)] font-semibold">120 km/h · 33.3 m/s</span>
           </div>
           <input id="slider-speed" type="range" min="10" max="360" step="2" value="120" class="aero-slider" />
@@ -265,7 +269,7 @@
         <!-- Yaw Angle -->
         <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <label for="slider-yaw" class="font-medium text-[var(--foreground)]">요각 / 횡풍각 (Yaw)</label>
+            <label for="slider-yaw" data-i18n="yawAngle" class="font-medium text-[var(--foreground)]">Yaw / Crosswind</label>
             <span id="val-yaw" class="font-mono tabular-nums text-[var(--foreground)]">0.0°</span>
           </div>
           <input id="slider-yaw" type="range" min="-35" max="35" step="1" value="0" class="aero-slider" />
@@ -274,7 +278,7 @@
         <!-- Pitch Angle -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label for="slider-pitch" class="font-medium text-[var(--foreground)]">피치 / 받음각 (Pitch)</label>
+            <label for="slider-pitch" data-i18n="pitchAngle" class="font-medium text-[var(--foreground)]">Pitch / AoA</label>
             <span id="val-pitch" class="font-mono tabular-nums text-[var(--foreground)]">0.0°</span>
           </div>
           <input id="slider-pitch" type="range" min="-12" max="12" step="0.5" value="0" class="aero-slider" />
@@ -283,7 +287,7 @@
         <!-- Ride Height -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label for="slider-clearance" class="font-medium text-[var(--foreground)]">지상고 오프셋 (Ride Height)</label>
+            <label for="slider-clearance" data-i18n="rideHeight" class="font-medium text-[var(--foreground)]">Ride Height Offset</label>
             <span id="val-clearance" class="font-mono tabular-nums text-[var(--foreground)]">0.00 m</span>
           </div>
           <input id="slider-clearance" type="range" min="0" max="0.60" step="0.02" value="0" class="aero-slider" />
@@ -292,27 +296,27 @@
         <!-- ISA Standard Atmosphere (Altitude, Temperature -> auto rho, nu, speed of sound) -->
         <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-[var(--foreground)]">대기 환경 (ISA 표준대기)</span>
+            <span data-i18n="isaTitle" class="font-medium text-[var(--foreground)]">Atmosphere (ISA Standard)</span>
             <span id="val-density" class="font-mono tabular-nums text-[var(--foreground)]">1.225 kg/m³</span>
           </div>
           <div class="grid grid-cols-3 gap-1">
-            <button data-atm="sea" class="atm-btn pill-active py-1 rounded-md border border-[var(--border)] text-[10px] transition">해수면 0m</button>
-            <button data-atm="high" class="atm-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">고원 2km</button>
-            <button data-atm="cruise" class="atm-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">순항 10km</button>
+            <button data-atm="sea" data-i18n="atmSea" class="atm-btn pill-active py-1 rounded-md border border-[var(--border)] text-[10px] transition">Sea 0m</button>
+            <button data-atm="high" data-i18n="atmHigh" class="atm-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">High 2km</button>
+            <button data-atm="cruise" data-i18n="atmCruise" class="atm-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Cruise 10km</button>
           </div>
           <div class="space-y-1 text-[10px]">
-            <div class="flex justify-between text-[var(--muted-foreground)]"><span>고도 (Altitude)</span><span id="val-altitude" class="font-mono text-[var(--foreground)]">0 m</span></div>
+            <div class="flex justify-between text-[var(--muted-foreground)]"><span data-i18n="altitudeLabel">Altitude</span><span id="val-altitude" class="font-mono text-[var(--foreground)]">0 m</span></div>
             <input id="slider-altitude" type="range" min="0" max="12000" step="250" value="0" class="aero-slider" />
-            <div class="flex justify-between text-[var(--muted-foreground)]"><span>기온 (Temp · Sutherland ν)</span><span id="val-temp" class="font-mono text-[var(--foreground)]">15.0 °C · a=340m/s</span></div>
+            <div class="flex justify-between text-[var(--muted-foreground)]"><span data-i18n="tempLabel">Temp · Sutherland ν</span><span id="val-temp" class="font-mono text-[var(--foreground)]">15.0 °C · a=340m/s</span></div>
             <input id="slider-temp" type="range" min="-55" max="45" step="1" value="15" class="aero-slider" />
           </div>
-          <input id="slider-density" type="range" min="0.30" max="1.50" step="0.005" value="1.225" class="aero-slider" title="공기 밀도 미세 수동 조정" />
+          <input id="slider-density" type="range" min="0.30" max="1.50" step="0.005" value="1.225" data-i18n-title="densitySliderTitle" class="aero-slider" title="Fine-tune air density manually" />
         </div>
 
         <!-- Freestream Turbulence Intensity -->
         <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <label for="slider-turb-in" class="font-medium text-[var(--foreground)]">유입 난류 강도 (I∞)</label>
+            <label for="slider-turb-in" data-i18n="turbIntensity" class="font-medium text-[var(--foreground)]">Inlet Turbulence (I∞)</label>
             <span id="val-turb-in" class="font-mono tabular-nums text-[var(--foreground)]">0.8%</span>
           </div>
           <input id="slider-turb-in" type="range" min="0.2" max="5.0" step="0.2" value="0.8" class="aero-slider" />
@@ -321,14 +325,14 @@
         <!-- Rolling Road Toggle -->
         <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
           <div>
-            <div class="font-medium text-[var(--foreground)]">롤링 로드 (이동 바닥)</div>
-            <div class="text-[11px] text-[var(--muted-foreground)]">지면 벨트 이동 연동</div>
+            <div data-i18n="rollingRoad" class="font-medium text-[var(--foreground)]">Rolling Road (Moving Floor)</div>
+            <div data-i18n="rollingRoadDesc" class="text-[11px] text-[var(--muted-foreground)]">Sync moving belt with freestream</div>
           </div>
           <input id="chk-rolling-road" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
         </div>
 
-        <button id="btn-reset-flow" class="w-full py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition">
-          풍동 조건 초기화
+        <button id="btn-reset-flow" data-i18n="resetFlow" class="w-full py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition">
+          Reset Tunnel Conditions
         </button>
       </section>
 
@@ -336,42 +340,42 @@
       <section id="tab-visual" class="hidden space-y-4">
         <!-- Surface Shading Mode -->
         <div class="space-y-1.5">
-          <div class="font-medium text-[var(--foreground)]">모델 표면 표시 모드</div>
+          <div data-i18n="surfaceModeTitle" class="font-medium text-[var(--foreground)]">Surface Display Mode</div>
           <div class="grid grid-cols-2 gap-1">
-            <button data-surface="studio" class="surface-btn pill-active py-1.5 rounded-lg border border-[var(--border)] text-[11px] transition">스튜디오</button>
-            <button data-surface="pressure" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">표면 압력(Cp)</button>
-            <button data-surface="oilflow" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition" title="형광 오일 플로우(벽면 전단 유선 · 박리선 가시화)">오일플로우</button>
-            <button data-surface="wireframe" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">와이어프레임</button>
+            <button data-surface="studio" data-i18n="surfaceStudio" class="surface-btn pill-active py-1.5 rounded-lg border border-[var(--border)] text-[11px] transition">Studio</button>
+            <button data-surface="pressure" data-i18n="surfacePressure" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Pressure (Cp)</button>
+            <button data-surface="oilflow" data-i18n="surfaceOilflow" data-i18n-title="surfaceOilflowTitle" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition" title="Fluorescent oil-flow (wall shear streaks & separation lines)">Oil-Flow</button>
+            <button data-surface="wireframe" data-i18n="surfaceWireframe" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Wireframe</button>
           </div>
           <!-- Studio Paint Swatches -->
           <div class="flex items-center justify-between pt-1.5">
-            <span class="text-[11px] text-[var(--muted-foreground)]">차체 페인트</span>
+            <span data-i18n="bodyPaint" class="text-[11px] text-[var(--muted-foreground)]">Body Paint</span>
             <div class="flex items-center gap-1.5">
-              <button data-paint="silver" class="paint-btn rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="티타늄 실버"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#e2e8f0,#7c8ba1);"></span></button>
-              <button data-paint="red" class="paint-btn pill-active rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="코르사 레드"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#ef4444,#881313);"></span></button>
-              <button data-paint="blue" class="paint-btn rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="사파이어 블루"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#3b82f6,#1e3a8a);"></span></button>
-              <button data-paint="graphite" class="paint-btn rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="스텔스 그라파이트"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#475569,#0f172a);"></span></button>
-              <button data-paint="green" class="paint-btn rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="브리티시 레이싱 그린"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#10b981,#064e3b);"></span></button>
+              <button data-paint="silver" data-i18n-title="paintSilver" class="paint-btn rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="Titanium Silver"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#e2e8f0,#7c8ba1);"></span></button>
+              <button data-paint="red" data-i18n-title="paintRed" class="paint-btn pill-active rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="Corsa Red"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#ef4444,#881313);"></span></button>
+              <button data-paint="blue" data-i18n-title="paintBlue" class="paint-btn rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="Sapphire Blue"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#3b82f6,#1e3a8a);"></span></button>
+              <button data-paint="graphite" data-i18n-title="paintGraphite" class="paint-btn rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="Stealth Graphite"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#475569,#0f172a);"></span></button>
+              <button data-paint="green" data-i18n-title="paintGreen" class="paint-btn rounded-full border border-[var(--border)] cursor-pointer" style="width:20px;height:20px;padding:2px;" title="British Racing Green"><span class="block rounded-full" style="width:100%;height:100%;background:linear-gradient(135deg,#10b981,#064e3b);"></span></button>
             </div>
           </div>
         </div>
 
         <!-- Flow Color Mode -->
         <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
-          <div class="font-medium text-[var(--foreground)]">유동 색상 기준</div>
+          <div data-i18n="flowColorTitle" class="font-medium text-[var(--foreground)]">Flow Color Mapping</div>
           <div class="grid grid-cols-2 gap-1">
-            <button data-colormap="velocity" class="colormap-btn pill-active py-1.5 rounded-lg border border-[var(--border)] text-[11px] transition">유속 (Velocity)</button>
-            <button data-colormap="pressure" class="colormap-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">압력 계수 (Cp)</button>
-            <button data-colormap="turbulence" class="colormap-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">난류/와류 강도</button>
-            <button data-colormap="smoke" class="colormap-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">화이트 스모크</button>
+            <button data-colormap="velocity" data-i18n="colorVelocity" class="colormap-btn pill-active py-1.5 rounded-lg border border-[var(--border)] text-[11px] transition">Velocity</button>
+            <button data-colormap="pressure" data-i18n="colorPressure" class="colormap-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Pressure (Cp)</button>
+            <button data-colormap="turbulence" data-i18n="colorTurbulence" class="colormap-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Turbulence / Wake</button>
+            <button data-colormap="smoke" data-i18n="colorSmoke" class="colormap-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">White Smoke</button>
           </div>
         </div>
 
         <!-- 3D Q-Criterion Vortex Cores Toggle -->
         <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
           <div>
-            <div class="font-medium text-[var(--foreground)]">3D 와류 코어 (Q-기준)</div>
-            <div class="text-[11px] text-[var(--muted-foreground)]">익단·필러·후류 와류 축 가시화</div>
+            <div data-i18n="vortexCoresTitle" class="font-medium text-[var(--foreground)]">3D Vortex Cores (Q-Criterion)</div>
+            <div data-i18n="vortexCoresDesc" class="text-[11px] text-[var(--muted-foreground)]">Wingtip, pillar & wake vortex axes</div>
           </div>
           <input id="chk-vortex-cores" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
         </div>
@@ -379,24 +383,24 @@
         <!-- Streamlines -->
         <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-[var(--foreground)]">3D 스모크 유선 (Streamlines)</span>
+            <span data-i18n="streamlinesTitle" class="font-medium text-[var(--foreground)]">3D Smoke Streamlines</span>
             <input id="chk-streamlines" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
           </div>
           <div class="grid grid-cols-3 gap-1">
-            <button data-rake="vertical" class="rake-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px] transition">수직 콤브</button>
-            <button data-rake="horizontal" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">수평 콤브</button>
-            <button data-rake="grid" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">3D 매트릭스</button>
+            <button data-rake="vertical" data-i18n="rakeVertical" class="rake-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px] transition">Vertical</button>
+            <button data-rake="horizontal" data-i18n="rakeHorizontal" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Horizontal</button>
+            <button data-rake="grid" data-i18n="rakeGrid" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">3D Matrix</button>
           </div>
           <div class="space-y-1">
             <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
-              <span>유선 개수</span>
-              <span id="val-stream-count" class="font-mono tabular-nums text-[var(--foreground)]">24개</span>
+              <span data-i18n="streamCountLabel">Streamline Count</span>
+              <span id="val-stream-count" class="font-mono tabular-nums text-[var(--foreground)]">24</span>
             </div>
             <input id="slider-stream-count" type="range" min="8" max="64" step="4" value="24" class="aero-slider" />
           </div>
           <div class="space-y-1">
             <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
-              <span>레이크 위치 오프셋</span>
+              <span data-i18n="rakeOffsetLabel">Rake Offset</span>
               <span id="val-rake-offset" class="font-mono tabular-nums text-[var(--foreground)]">0.00 m</span>
             </div>
             <input id="slider-rake-offset" type="range" min="-1.1" max="1.1" step="0.05" value="0" class="aero-slider" />
@@ -406,12 +410,12 @@
         <!-- Particles -->
         <div class="space-y-2 pt-2 border-t border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-[var(--foreground)]">3D 기류 파티클</span>
+            <span data-i18n="particlesTitle" class="font-medium text-[var(--foreground)]">3D Airflow Particles</span>
             <input id="chk-particles" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
           </div>
           <div class="space-y-1">
             <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
-              <span>입자 밀도</span>
+              <span data-i18n="particleDensity">Particle Count</span>
               <span id="val-particles" class="font-mono tabular-nums text-[var(--foreground)]">1800</span>
             </div>
             <input id="slider-particles" type="range" min="400" max="3600" step="200" value="1800" class="aero-slider" />
@@ -420,16 +424,16 @@
 
         <!-- 2D Cut Plane Slice -->
         <div class="space-y-2 pt-2 border-t border-[var(--border)]">
-          <div class="font-medium text-[var(--foreground)]">단면 유동 슬라이스 (Cut Plane)</div>
+          <div data-i18n="sliceTitle" class="font-medium text-[var(--foreground)]">2D Cut Plane Slice</div>
           <div class="grid grid-cols-4 gap-1">
-            <button data-slice="off" class="slice-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px]">꺼짐</button>
-            <button data-slice="z" class="slice-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">종단(Z)</button>
-            <button data-slice="y" class="slice-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">수평(Y)</button>
-            <button data-slice="x" class="slice-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">후류(X)</button>
+            <button data-slice="off" data-i18n="sliceOff" class="slice-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px]">Off</button>
+            <button data-slice="z" data-i18n="sliceZ" class="slice-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">Long. (Z)</button>
+            <button data-slice="y" data-i18n="sliceY" class="slice-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Horiz. (Y)</button>
+            <button data-slice="x" data-i18n="sliceX" class="slice-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Wake (X)</button>
           </div>
           <div class="space-y-1">
             <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
-              <span>슬라이스 위치</span>
+              <span data-i18n="slicePosLabel">Slice Position</span>
               <span id="val-slice-pos" class="font-mono tabular-nums text-[var(--foreground)]">0.00 m</span>
             </div>
             <input id="slider-slice-pos" type="range" min="-1" max="1" step="0.02" value="0" class="aero-slider" />
@@ -441,27 +445,27 @@
       <section id="tab-model" class="hidden space-y-4">
         <!-- Upload Dropzone -->
         <label for="model-file-input" class="block cursor-pointer rounded-xl border border-dashed border-[var(--border)] hover:border-[var(--primary)] bg-[var(--background)]/50 p-3.5 text-center transition">
-          <div class="text-xs font-semibold text-[var(--foreground)]">사용자 3D 모델 업로드</div>
-          <div class="text-[11px] text-[var(--muted-foreground)] mt-1">.glb · .gltf · .obj · .stl 파일 선택 또는 드래그</div>
+          <div data-i18n="uploadDropTitle" class="text-xs font-semibold text-[var(--foreground)]">Upload Custom 3D Model</div>
+          <div data-i18n="uploadDropDesc" class="text-[11px] text-[var(--muted-foreground)] mt-1">Select or drag .glb · .gltf · .obj · .stl</div>
         </label>
 
         <!-- Mobile/Compact Presets -->
         <div class="space-y-1.5">
-          <div class="font-medium text-[var(--foreground)]">기본 제공 / 벤치마크 모델</div>
+          <div data-i18n="presetsPanelTitle" class="font-medium text-[var(--foreground)]">Built-in / Benchmark Models</div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button data-preset="car" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">스포츠카 (3D GLB)</button>
-            <button data-preset="airplane" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">비행기 (3D GLB)</button>
-            <button data-preset="ahmed" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">Ahmed Body 25°</button>
-            <button data-preset="airfoil" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">NACA 에어포일</button>
-            <button data-preset="sphere" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">표준 구체</button>
+            <button data-preset="car" data-i18n="presetCarPanel" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">Sports Car (3D GLB)</button>
+            <button data-preset="airplane" data-i18n="presetAirplanePanel" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">Airplane (3D GLB)</button>
+            <button data-preset="ahmed" data-i18n="presetAhmedPanel" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">Ahmed Body 25°</button>
+            <button data-preset="airfoil" data-i18n="presetAirfoilPanel" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">NACA Airfoil</button>
+            <button data-preset="sphere" data-i18n="presetSpherePanel" class="preset-btn-panel py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-left hover:border-[var(--primary)]">Standard Sphere</button>
           </div>
         </div>
 
         <!-- Uploaded/Active Model Alignment -->
         <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
-          <div class="font-medium text-[var(--foreground)]">모델 방향 및 실치수 단위 보정</div>
+          <div data-i18n="alignTitle" class="font-medium text-[var(--foreground)]">Orientation & CAD Unit Scale</div>
           <div class="space-y-1">
-            <div class="text-[11px] text-[var(--muted-foreground)]">전면(바람 방향) 축 정렬</div>
+            <div data-i18n="frontAxisLabel" class="text-[11px] text-[var(--muted-foreground)]">Front (Windward) Axis</div>
             <div class="grid grid-cols-4 gap-1">
               <button data-front="-x" class="front-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px] font-mono">-X</button>
               <button data-front="+x" class="front-btn py-1 rounded-md border border-[var(--border)] text-[11px] font-mono text-[var(--muted-foreground)]">+X</button>
@@ -470,16 +474,16 @@
             </div>
           </div>
           <div class="space-y-1">
-            <div class="text-[11px] text-[var(--muted-foreground)]">상단 축 (Up Axis)</div>
+            <div data-i18n="upAxisLabel" class="text-[11px] text-[var(--muted-foreground)]">Up Axis</div>
             <div class="grid grid-cols-2 gap-1">
-              <button data-up="y" class="up-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px]">Y-Up (표준)</button>
-              <button data-up="z" class="up-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">Z-Up (CAD/Blender)</button>
+              <button data-up="y" data-i18n="upY" class="up-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px]">Y-Up (Standard)</button>
+              <button data-up="z" data-i18n="upZ" class="up-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">Z-Up (CAD/Blender)</button>
             </div>
           </div>
           <div class="space-y-1">
-            <div class="text-[11px] text-[var(--muted-foreground)]">업로드 파일 치수 단위</div>
+            <div data-i18n="unitLabel" class="text-[11px] text-[var(--muted-foreground)]">Import File Units</div>
             <div class="grid grid-cols-4 gap-1">
-              <button data-unit="auto" class="unit-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px]">자동</button>
+              <button data-unit="auto" data-i18n="unitAuto" class="unit-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px]">Auto</button>
               <button data-unit="m" class="unit-btn py-1 rounded-md border border-[var(--border)] text-[11px] font-mono text-[var(--muted-foreground)]">m</button>
               <button data-unit="cm" class="unit-btn py-1 rounded-md border border-[var(--border)] text-[11px] font-mono text-[var(--muted-foreground)]">cm</button>
               <button data-unit="mm" class="unit-btn py-1 rounded-md border border-[var(--border)] text-[11px] font-mono text-[var(--muted-foreground)]">mm</button>
@@ -487,7 +491,7 @@
           </div>
           <div class="space-y-1">
             <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
-              <span>모델 배율 (Scale)</span>
+              <span data-i18n="scaleLabel">Model Scale</span>
               <span id="val-scale" class="font-mono tabular-nums text-[var(--foreground)]">1.00x</span>
             </div>
             <input id="slider-scale" type="range" min="0.50" max="1.60" step="0.05" value="1.00" class="aero-slider" />
@@ -496,16 +500,16 @@
 
         <!-- Mesh Stats & Quality Diagnosis -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1 text-[11px]">
-          <div class="font-medium text-[var(--foreground)] mb-1">메시 정보 & 품질 진단</div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">모델명</span><span id="stat-name" class="font-mono truncate max-w-[155px]">GT 스포츠카</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">삼각형 수</span><span id="stat-tris" class="font-mono tabular-nums">-</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">치수 (L×W×H)</span><span id="stat-dims" class="font-mono tabular-nums">-</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">메시 상태</span><span id="stat-mesh-health" class="font-mono">정상 닫힌 메시</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">CFD 해석 시간</span><span id="stat-solve-ms" class="font-mono tabular-nums">-</span></div>
+          <div data-i18n="meshInfoTitle" class="font-medium text-[var(--foreground)] mb-1">Mesh Info & Quality Check</div>
+          <div class="flex justify-between"><span data-i18n="statModelName" class="text-[var(--muted-foreground)]">Model</span><span id="stat-name" class="font-mono truncate max-w-[155px]">Sports Car</span></div>
+          <div class="flex justify-between"><span data-i18n="statTris" class="text-[var(--muted-foreground)]">Triangles</span><span id="stat-tris" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span data-i18n="statDims" class="text-[var(--muted-foreground)]">Dimensions (L×W×H)</span><span id="stat-dims" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span data-i18n="statMeshHealth" class="text-[var(--muted-foreground)]">Mesh Health</span><span id="stat-mesh-health" class="font-mono">Watertight Mesh</span></div>
+          <div class="flex justify-between"><span data-i18n="statSolveTime" class="text-[var(--muted-foreground)]">CFD Solve Time</span><span id="stat-solve-ms" class="font-mono tabular-nums">-</span></div>
         </div>
 
-        <button id="btn-export-obj" class="w-full py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]">
-          현재 모델 .OBJ로 내보내기 (테스트용)
+        <button id="btn-export-obj" data-i18n="exportObjBtn" class="w-full py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]">
+          Export Current Model as .OBJ
         </button>
       </section>
 
@@ -514,8 +518,8 @@
         <!-- 3D CoP Marker Toggle -->
         <div class="flex items-center justify-between">
           <div>
-            <div class="font-medium text-[var(--foreground)]">3D 공력 중심(CoP) 마커</div>
-            <div class="text-[11px] text-[var(--muted-foreground)]">차체 위 압력 중심 및 합력 표시</div>
+            <div data-i18n="copTitle" class="font-medium text-[var(--foreground)]">3D Center of Pressure (CoP)</div>
+            <div data-i18n="copDesc" class="text-[11px] text-[var(--muted-foreground)]">Pressure center & resultant force vector</div>
           </div>
           <input id="chk-show-cop" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
         </div>
@@ -523,7 +527,7 @@
         <!-- Aero Balance & 6-Component Moments -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
           <div class="flex justify-between items-center">
-            <span class="font-medium text-[var(--foreground)]">전/후륜 공력 밸런스</span>
+            <span data-i18n="aeroBalanceTitle" class="font-medium text-[var(--foreground)]">Front / Rear Aero Balance</span>
             <span id="an-balance" class="font-mono tabular-nums text-[var(--foreground)]">44% F · 56% R</span>
           </div>
           <div class="w-full rounded-full border border-[var(--border)] overflow-hidden flex" style="height:8px;background:rgba(128,128,128,0.18);">
@@ -531,68 +535,68 @@
             <div id="bar-balance-rear" style="width:56%;background:#f59e0b;"></div>
           </div>
           <div class="grid grid-cols-2 gap-1.5 pt-1">
-            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">피칭 (CM)</span><span id="an-cm" class="font-mono tabular-nums">0.000</span></div>
-            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">요잉 (Cn)</span><span id="an-cn" class="font-mono tabular-nums">0.000</span></div>
-            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">롤링 (Cl)</span><span id="an-cl-roll" class="font-mono tabular-nums">0.000</span></div>
-            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">효율 (|L|/D)</span><span id="an-ld" class="font-mono tabular-nums">0.00</span></div>
+            <div class="flex justify-between"><span data-i18n="pitchCm" class="text-[var(--muted-foreground)]">Pitch (CM)</span><span id="an-cm" class="font-mono tabular-nums">0.000</span></div>
+            <div class="flex justify-between"><span data-i18n="yawCn" class="text-[var(--muted-foreground)]">Yaw (Cn)</span><span id="an-cn" class="font-mono tabular-nums">0.000</span></div>
+            <div class="flex justify-between"><span data-i18n="rollCl" class="text-[var(--muted-foreground)]">Roll (Cl)</span><span id="an-cl-roll" class="font-mono tabular-nums">0.000</span></div>
+            <div class="flex justify-between"><span data-i18n="ldRatio" class="text-[var(--muted-foreground)]">Efficiency (|L|/D)</span><span id="an-ld" class="font-mono tabular-nums">0.00</span></div>
           </div>
         </div>
 
         <!-- Drag Breakdown -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1.5 text-[11px]">
-          <div class="font-medium text-[var(--foreground)]">구간별 항력 기여도 분해</div>
+          <div data-i18n="dragBreakdownTitle" class="font-medium text-[var(--foreground)]">Drag Component Breakdown</div>
           <div class="w-full rounded-full overflow-hidden flex" style="height:8px;background:rgba(128,128,128,0.18);">
-            <div id="bar-drag-front" style="width:35%;background:#ef4444;" title="전면 정체 압력"></div>
-            <div id="bar-drag-body" style="width:20%;background:#f59e0b;" title="차체/캐빈"></div>
-            <div id="bar-drag-rear" style="width:35%;background:#38bdf8;" title="후면 베이스 후류"></div>
-            <div id="bar-drag-skin" style="width:10%;background:#10b981;" title="표면 마찰"></div>
+            <div id="bar-drag-front" data-i18n-title="dragFrontTitle" style="width:35%;background:#ef4444;" title="Front stagnation pressure"></div>
+            <div id="bar-drag-body" data-i18n-title="dragBodyTitle" style="width:20%;background:#f59e0b;" title="Body / cabin / wing"></div>
+            <div id="bar-drag-rear" data-i18n-title="dragRearTitle" style="width:35%;background:#38bdf8;" title="Rear base wake suction"></div>
+            <div id="bar-drag-skin" data-i18n-title="dragSkinTitle" style="width:10%;background:#10b981;" title="Viscous skin friction"></div>
           </div>
           <div class="grid grid-cols-2 gap-1 text-[10px]">
-            <div class="flex justify-between"><span style="color:#ef4444;">■ 전면 압력</span><span id="an-drag-front" class="font-mono tabular-nums">-</span></div>
-            <div class="flex justify-between"><span style="color:#f59e0b;">■ 차체/윙</span><span id="an-drag-body" class="font-mono tabular-nums">-</span></div>
-            <div class="flex justify-between"><span style="color:#38bdf8;">■ 후면 베이스</span><span id="an-drag-rear" class="font-mono tabular-nums">-</span></div>
-            <div class="flex justify-between"><span style="color:#10b981;">■ 표면 마찰</span><span id="an-drag-skin" class="font-mono tabular-nums">-</span></div>
+            <div class="flex justify-between"><span data-i18n="dragFront" style="color:#ef4444;">■ Front Stag.</span><span id="an-drag-front" class="font-mono tabular-nums">-</span></div>
+            <div class="flex justify-between"><span data-i18n="dragBody" style="color:#f59e0b;">■ Body/Wing</span><span id="an-drag-body" class="font-mono tabular-nums">-</span></div>
+            <div class="flex justify-between"><span data-i18n="dragRear" style="color:#38bdf8;">■ Rear Base</span><span id="an-drag-rear" class="font-mono tabular-nums">-</span></div>
+            <div class="flex justify-between"><span data-i18n="dragSkin" style="color:#10b981;">■ Skin Fric.</span><span id="an-drag-skin" class="font-mono tabular-nums">-</span></div>
           </div>
         </div>
 
         <!-- Wind Tunnel Reliability & Benchmark Validation -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1 text-[11px]">
-          <div class="font-medium text-[var(--foreground)] mb-1">신뢰도 지표 & 벤치마크 검증</div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">공력 기준 (Ref)</span><span id="an-ref-standard" class="font-mono tabular-nums">-</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">폐색률 (보정 적용)</span><span id="an-blockage" class="font-mono tabular-nums">-</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">마하수 (M) / Cf(Re)</span><span id="an-cf" class="font-mono tabular-nums">-</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">지면 경계 조건</span><span id="an-ground-bc" class="font-mono">롤링 로드</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">수렴 잔차 / ∇·u</span><span id="an-residual" class="font-mono tabular-nums">-</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">솔버 / 변동(±σ)</span><span id="an-solver-stat" class="font-mono tabular-nums">하이브리드</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">와류 방출 (St / Hz)</span><span id="an-strouhal" class="font-mono tabular-nums">-</span></div>
-          <div class="pt-1 mt-1 border-t border-[var(--border)] flex justify-between"><span class="text-[var(--muted-foreground)]">문헌 기준 (Ref Cd)</span><span id="an-ref-cd" class="font-mono tabular-nums">-</span></div>
-          <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">문헌 Cp 일치도</span><span id="an-cp-rmse" class="font-mono tabular-nums">-</span></div>
+          <div data-i18n="validationTitle" class="font-medium text-[var(--foreground)] mb-1">Reliability & Benchmark Validation</div>
+          <div class="flex justify-between"><span data-i18n="refStdLabel" class="text-[var(--muted-foreground)]">Aero Reference</span><span id="an-ref-standard" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span data-i18n="blockageLabel" class="text-[var(--muted-foreground)]">Blockage (Corrected)</span><span id="an-blockage" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span data-i18n="machCfLabel" class="text-[var(--muted-foreground)]">Mach (M) / Cf(Re)</span><span id="an-cf" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span data-i18n="groundBcLabel" class="text-[var(--muted-foreground)]">Ground Boundary</span><span id="an-ground-bc" class="font-mono">Rolling Road</span></div>
+          <div class="flex justify-between"><span data-i18n="residualLabel" class="text-[var(--muted-foreground)]">Residual / ∇·u</span><span id="an-residual" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span data-i18n="solverStatLabel" class="text-[var(--muted-foreground)]">Solver / Unsteady (±σ)</span><span id="an-solver-stat" class="font-mono tabular-nums">Hybrid</span></div>
+          <div class="flex justify-between"><span data-i18n="strouhalLabel" class="text-[var(--muted-foreground)]">Vortex Shedding (St/Hz)</span><span id="an-strouhal" class="font-mono tabular-nums">-</span></div>
+          <div class="pt-1 mt-1 border-t border-[var(--border)] flex justify-between"><span data-i18n="refCdLabel" class="text-[var(--muted-foreground)]">Literature Ref Cd</span><span id="an-ref-cd" class="font-mono tabular-nums">-</span></div>
+          <div class="flex justify-between"><span data-i18n="cpRmseLabel" class="text-[var(--muted-foreground)]">Literature Cp Fit</span><span id="an-cp-rmse" class="font-mono tabular-nums">-</span></div>
         </div>
 
         <!-- 2D Wake Total-Pressure Loss Pitot Rake Survey Map -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1.5 text-[11px]">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-[var(--foreground)]">후류 전압손실 피토 레이크 (YZ)</span>
+            <span data-i18n="wakeMapTitle" class="font-medium text-[var(--foreground)]">Wake Total-Pressure Rake (YZ)</span>
             <span id="an-cd-wake" class="text-[10px] font-mono tabular-nums text-[var(--primary)]">Cd(wake) -</span>
           </div>
           <canvas id="wake-map-canvas" width="256" height="108" class="block w-full rounded-lg border border-[var(--border)]" style="height:108px;"></canvas>
           <div class="flex justify-between text-[10px] text-[var(--muted-foreground)] font-mono">
-            <span>후방 단면 Cpt(y,z)</span>
-            <span>청:청정 · 적:고손실 코어</span>
+            <span data-i18n="wakeMapLeft">Rear Plane Cpt(y,z)</span>
+            <span data-i18n="wakeMapRight">Blue:Clean · Red:Loss Core</span>
           </div>
         </div>
 
         <!-- Automatic Parametric Sweep / Polar Curve -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-[var(--foreground)]">자동 스윕 / 공력 Polar</span>
+            <span data-i18n="polarTitle" class="font-medium text-[var(--foreground)]">Auto Sweep / Aero Polar</span>
             <button id="btn-export-polar" class="hidden px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Polar CSV</button>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button id="btn-sweep-aoa" class="py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">받음각 Polar (α)</button>
-            <button id="btn-sweep-yaw" class="py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">요각 스윕 (β)</button>
+            <button id="btn-sweep-aoa" data-i18n="sweepAoaBtn" class="py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">AoA Polar (α)</button>
+            <button id="btn-sweep-yaw" data-i18n="sweepYawBtn" class="py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">Yaw Sweep (β)</button>
           </div>
-          <div id="polar-empty" class="text-[10px] text-[var(--muted-foreground)]">받음각(-6°~+12°) CL-CD 극선 또는 요각(0°~20°) SAE J1252 풍평균 항력을 자동 산출합니다.</div>
+          <div id="polar-empty" data-i18n="polarEmpty" class="text-[10px] text-[var(--muted-foreground)]">Auto-compute AoA (-6°..+12°) CL–CD polar or Yaw (0°..20°) SAE J1252 wind-averaged drag.</div>
           <div id="polar-box" class="hidden space-y-1.5">
             <canvas id="polar-chart" width="260" height="106" class="block w-full" style="height:106px;"></canvas>
             <div id="polar-summary" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)] leading-snug">-</div>
@@ -602,18 +606,18 @@
         <!-- 2D Aero Map (Pitch x Ride Height Contour Matrix) -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-[var(--foreground)]">2D 에어로 맵 (피치×지상고)</span>
+            <span data-i18n="aeroMapTitle" class="font-medium text-[var(--foreground)]">2D Aero Map (Pitch × Height)</span>
             <button id="btn-export-aeromap" class="hidden px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Map CSV</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="btn-aero-map" class="flex-1 py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">20점 2D 맵 생성</button>
+            <button id="btn-aero-map" data-i18n="aeroMapBtn" class="flex-1 py-1 px-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">Generate 20-pt Map</button>
             <div class="flex gap-1">
               <button data-am="cd" class="aeromap-metric pill-active px-1.5 py-1 rounded-md border border-[var(--border)] text-[10px]">Cd</button>
               <button data-am="cl" class="aeromap-metric px-1.5 py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">CL</button>
               <button data-am="bal" class="aeromap-metric px-1.5 py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">F%</button>
             </div>
           </div>
-          <div id="aeromap-empty" class="text-[10px] text-[var(--muted-foreground)]">피치(-4°~+8°) × 지상고 4단(총 20조건)의 2D 공력 등고선 맵을 산출합니다.</div>
+          <div id="aeromap-empty" data-i18n="aeroMapEmpty" class="text-[10px] text-[var(--muted-foreground)]">Compute 20-condition contour map across Pitch (-4°..+8°) × 4 Ride Heights.</div>
           <div id="aeromap-box" class="hidden space-y-1">
             <canvas id="aeromap-canvas" width="256" height="114" class="block w-full rounded-lg border border-[var(--border)]" style="height:114px;"></canvas>
             <div id="aeromap-summary" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)] leading-snug">-</div>
@@ -624,20 +628,20 @@
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
           <div class="flex items-center justify-between">
             <div>
-              <div class="font-medium text-[var(--foreground)]">3D 클릭 다중 압력 탭 (#1~#8)</div>
-              <div class="text-[10px] text-[var(--muted-foreground)]">켜고 모델 표면을 클릭해 압력 탭 부착</div>
+              <div data-i18n="tapsTitle" class="font-medium text-[var(--foreground)]">3D Click Pressure Taps (#1–#8)</div>
+              <div data-i18n="tapsDesc" class="text-[10px] text-[var(--muted-foreground)]">Enable & click model surface to attach taps</div>
             </div>
             <input id="chk-tap-mode" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
           </div>
           <div id="tap-panel" class="hidden space-y-1.5 pt-1 border-t border-[var(--border)]">
             <div class="flex items-center justify-between text-[10px]">
-              <span class="text-[var(--muted-foreground)]">부착된 탭: <strong id="tap-count" class="text-[var(--foreground)]">0</strong>/8</span>
+              <span class="text-[var(--muted-foreground)]"><span data-i18n="tapsAttached">Taps:</span> <strong id="tap-count" class="text-[var(--foreground)]">0</strong>/8</span>
               <div class="flex gap-1">
                 <button id="btn-export-taps" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Tap CSV</button>
-                <button id="btn-clear-taps" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px]">초기화</button>
+                <button id="btn-clear-taps" data-i18n="clearBtn" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px]">Clear</button>
               </div>
             </div>
-            <div id="tap-list" class="space-y-1 text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">3D 모델 표면을 클릭하면 압력 탭이 부착됩니다.</div>
+            <div id="tap-list" class="space-y-1 text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">Click directly on the 3D model surface to place pressure taps.</div>
           </div>
         </div>
 
@@ -645,16 +649,16 @@
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
           <div class="flex items-center justify-between">
             <div>
-              <div class="font-medium text-[var(--foreground)]">가상 피토관 프로브 (3D)</div>
-              <div class="text-[10px] text-[var(--muted-foreground)]">국소 유속·정압·전압 손실(Cpt) 계측</div>
+              <div data-i18n="probeTitle" class="font-medium text-[var(--foreground)]">Virtual Pitot-Static Probe (3D)</div>
+              <div data-i18n="probeDesc" class="text-[10px] text-[var(--muted-foreground)]">Measure local V, static Cp & Cpt loss</div>
             </div>
             <input id="chk-show-probe" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
           </div>
           <div id="probe-controls" class="hidden space-y-1.5 pt-1 border-t border-[var(--border)]">
             <div class="grid grid-cols-3 gap-1">
-              <button data-probe="nose" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">전면 정체</button>
-              <button data-probe="top" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">상부 흡입</button>
-              <button data-probe="wake" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">후류 코어</button>
+              <button data-probe="nose" data-i18n="probeNose" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Nose Stag.</button>
+              <button data-probe="top" data-i18n="probeTop" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Top Suction</button>
+              <button data-probe="wake" data-i18n="probeWake" class="probe-preset py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">Wake Core</button>
             </div>
             <div class="space-y-1 text-[10px] font-mono">
               <div class="flex items-center gap-2"><span class="w-5 text-[var(--muted-foreground)]">X</span><input id="probe-x" type="range" min="-3.2" max="5.2" step="0.1" value="2.8" class="aero-slider" /><span id="val-probe-x" class="w-10 text-right">+2.8m</span></div>
@@ -662,10 +666,10 @@
               <div class="flex items-center gap-2"><span class="w-5 text-[var(--muted-foreground)]">Z</span><input id="probe-z" type="range" min="-2.2" max="2.2" step="0.1" value="0.0" class="aero-slider" /><span id="val-probe-z" class="w-10 text-right">0.0m</span></div>
             </div>
             <div class="grid grid-cols-2 gap-1 pt-1 text-[10px] font-mono tabular-nums border-t border-[var(--border)]">
-              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">국소유속</span><span id="probe-vel">-</span></div>
-              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">정압 Cp</span><span id="probe-cp">-</span></div>
-              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">전압손실 Cpt</span><span id="probe-cpt">-</span></div>
-              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">난류강도</span><span id="probe-turb">-</span></div>
+              <div class="flex justify-between"><span data-i18n="probeVelLabel" class="text-[var(--muted-foreground)]">Local V</span><span id="probe-vel">-</span></div>
+              <div class="flex justify-between"><span data-i18n="probeCpLabel" class="text-[var(--muted-foreground)]">Static Cp</span><span id="probe-cp">-</span></div>
+              <div class="flex justify-between"><span data-i18n="probeCptLabel" class="text-[var(--muted-foreground)]">Loss Cpt</span><span id="probe-cpt">-</span></div>
+              <div class="flex justify-between"><span data-i18n="probeTurbLabel" class="text-[var(--muted-foreground)]">Turbulence</span><span id="probe-turb">-</span></div>
             </div>
           </div>
         </div>
@@ -673,44 +677,44 @@
         <!-- Multi-Run Experiment Log Matrix (Run #1 ~ #8) -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
           <div class="flex items-center justify-between gap-1">
-            <span class="font-medium text-[var(--foreground)] whitespace-nowrap">실험 기록 (Run Log)</span>
+            <span data-i18n="runLogTitle" class="font-medium text-[var(--foreground)] whitespace-nowrap">Run Log Matrix</span>
             <div class="flex gap-1 shrink-0">
-              <button id="btn-log-run" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium whitespace-nowrap">Run 기록</button>
+              <button id="btn-log-run" data-i18n="logRunBtn" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium whitespace-nowrap">Log Run</button>
               <button id="btn-export-runs" class="hidden px-1.5 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] whitespace-nowrap">CSV</button>
-              <button id="btn-clear-runs" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px] whitespace-nowrap">지우기</button>
+              <button id="btn-clear-runs" data-i18n="clearBtn" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px] whitespace-nowrap">Clear</button>
             </div>
           </div>
-          <div id="run-log-empty" class="text-[10px] text-[var(--muted-foreground)]">조건·모델·솔버를 바꿔가며 최대 8개 Run을 누적 기록하고 Run #1 대비 ΔCd를 비교합니다.</div>
+          <div id="run-log-empty" data-i18n="runLogEmpty" class="text-[10px] text-[var(--muted-foreground)]">Record up to 8 runs across models, angles, altitudes & solvers and compare ΔCd vs Run #1.</div>
           <div id="run-log-list" class="hidden space-y-1 text-[10px] font-mono tabular-nums"></div>
         </div>
 
         <!-- A/B Comparison Snapshot -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-[var(--foreground)]">A/B 실험 비교 (스냅샷)</span>
+            <span data-i18n="abTitle" class="font-medium text-[var(--foreground)]">A/B Snapshot Compare</span>
             <div class="flex gap-1">
-              <button id="btn-save-baseline" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">기준(A) 저장</button>
-              <button id="btn-clear-baseline" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px]">지우기</button>
+              <button id="btn-save-baseline" data-i18n="saveBaseBtn" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium">Save (A)</button>
+              <button id="btn-clear-baseline" data-i18n="clearBtn" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] text-[10px]">Clear</button>
             </div>
           </div>
-          <div id="ab-empty" class="text-[10px] text-[var(--muted-foreground)]">현재 상태를 기준(A)으로 저장한 뒤 요각·피치·지상고·솔버·모델을 변경해 ΔCd / ΔCL 변화를 비교하세요.</div>
+          <div id="ab-empty" data-i18n="abEmpty" class="text-[10px] text-[var(--muted-foreground)]">Save current state as Baseline (A), then vary yaw, pitch, height, solver, or model to inspect ΔCd / ΔCL.</div>
           <div id="ab-table" class="hidden space-y-1 text-[10px] font-mono tabular-nums">
             <div class="text-[var(--muted-foreground)] truncate" id="ab-base-label">A: -</div>
             <div class="flex justify-between"><span>ΔCd</span><span id="ab-dcd">-</span></div>
             <div class="flex justify-between"><span>ΔCL</span><span id="ab-dcl">-</span></div>
-            <div class="flex justify-between"><span>Δ항력 (FD)</span><span id="ab-dfd">-</span></div>
-            <div class="flex justify-between"><span>Δ다운포스/양력</span><span id="ab-dfl">-</span></div>
+            <div class="flex justify-between"><span data-i18n="abDeltaDrag">ΔDrag (FD)</span><span id="ab-dfd">-</span></div>
+            <div class="flex justify-between"><span data-i18n="abDeltaLift">ΔDownforce / Lift</span><span id="ab-dfl">-</span></div>
           </div>
         </div>
 
         <!-- Export Engineering Data -->
         <div class="grid grid-cols-2 gap-1.5">
-          <button id="btn-export-csv" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">CSV 리포트</button>
-          <button id="btn-export-json" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">JSON 데이터</button>
+          <button id="btn-export-csv" data-i18n="exportCsvBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">CSV Report</button>
+          <button id="btn-export-json" data-i18n="exportJsonBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">JSON Data</button>
         </div>
 
-        <div class="text-[10px] text-[var(--muted-foreground)] leading-relaxed">
-          ※ 실시간 하이브리드(3D 포텐셜+VLM+경계층) 및 3D D3Q19 Bouzidi TRT-LES(WebGPU/CPU) 이중 CFD 엔진 · ISA 대기 · Q-기준 와류 · 오일플로우 · 후류 피토 레이크 계측 지원.
+        <div data-i18n="analysisDisclaimer" class="text-[10px] text-[var(--muted-foreground)] leading-relaxed">
+          ※ Dual CFD engine: Real-Time Hybrid (3D Potential + VLM + BL) & 3D D3Q19 Bouzidi TRT-LES (WebGPU/CPU) · ISA Atmosphere · Q-Vortex · Oil-Flow · Wake Rake.
         </div>
       </section>
     </div>
@@ -721,7 +725,7 @@
     <!-- Aerodynamic Telemetry Cards -->
     <div class="pointer-events-auto glass-panel bg-[var(--card)]/88 border border-[var(--border)] rounded-2xl px-3.5 py-2.5 shadow-xl flex flex-wrap items-center gap-x-5 gap-y-2">
       <div>
-        <div class="text-[11px] text-[var(--muted-foreground)]">항력 계수 (Cd)</div>
+        <div data-i18n="hudCd" class="text-[11px] text-[var(--muted-foreground)]">Drag Coeff (Cd)</div>
         <div class="flex items-baseline gap-1.5">
           <span id="hud-cd" class="text-base font-bold font-mono tabular-nums text-[var(--foreground)]">0.295</span>
           <span id="hud-fd" class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)]">412 N</span>
@@ -731,7 +735,7 @@
       <div class="h-7 w-px bg-[var(--border)] hidden sm:block"></div>
 
       <div>
-        <div id="hud-cl-label" class="text-[11px] text-[var(--muted-foreground)]">다운포스 (CL)</div>
+        <div id="hud-cl-label" class="text-[11px] text-[var(--muted-foreground)]">Downforce (CL)</div>
         <div class="flex items-baseline gap-1.5">
           <span id="hud-cl" class="text-base font-bold font-mono tabular-nums text-[var(--foreground)]">-0.310</span>
           <span id="hud-fl" class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)]">433 N</span>
@@ -741,14 +745,14 @@
       <div class="h-7 w-px bg-[var(--border)] hidden sm:block"></div>
 
       <div>
-        <div id="hud-area-label" class="text-[11px] text-[var(--muted-foreground)]">전면 투영 면적</div>
+        <div id="hud-area-label" class="text-[11px] text-[var(--muted-foreground)]">Frontal Area</div>
         <div id="hud-area" class="text-sm font-semibold font-mono tabular-nums text-[var(--foreground)]">2.04 m²</div>
       </div>
 
       <div class="h-7 w-px bg-[var(--border)] hidden md:block"></div>
 
       <div class="hidden md:block">
-        <div class="text-[11px] text-[var(--muted-foreground)]">횡력 (Fy) / 동압 (q)</div>
+        <div data-i18n="hudSideDyn" class="text-[11px] text-[var(--muted-foreground)]">Side (Fy) / Dyn. Press (q)</div>
         <div class="text-xs font-mono tabular-nums text-[var(--foreground)]">
           <span id="hud-fy">0 N</span> · <span id="hud-q">681 Pa</span>
         </div>
@@ -757,7 +761,7 @@
       <div class="h-7 w-px bg-[var(--border)] hidden xl:block"></div>
 
       <div class="hidden xl:block">
-        <div class="text-[11px] text-[var(--muted-foreground)]">레이놀즈 수 (Re)</div>
+        <div data-i18n="hudRe" class="text-[11px] text-[var(--muted-foreground)]">Reynolds No. (Re)</div>
         <div id="hud-re" class="text-xs font-mono tabular-nums text-[var(--foreground)]">1.02×10⁷</div>
       </div>
     </div>
@@ -766,15 +770,15 @@
     <div class="pointer-events-auto glass-panel bg-[var(--card)]/88 border border-[var(--border)] rounded-2xl px-3.5 py-2 shadow-xl flex items-center gap-4">
       <div class="hidden sm:block w-[170px]">
         <div class="flex justify-between text-[10px] text-[var(--muted-foreground)] mb-0.5">
-          <span>중심선 압력 분포 (Cp)</span>
-          <span id="cp-ref-tag">전면 → 후면</span>
+          <span data-i18n="hudCpTitle">Centerline Cp</span>
+          <span id="cp-ref-tag">Front → Rear</span>
         </div>
         <canvas id="cp-sparkline" width="170" height="34" class="block w-[170px] h-[34px]"></canvas>
       </div>
 
       <div class="w-[150px]">
         <div class="flex justify-between text-[10px] text-[var(--muted-foreground)] mb-1">
-          <span id="legend-title">유속 (m/s)</span>
+          <span id="legend-title">Local Velocity (m/s)</span>
           <span id="legend-unit" class="font-mono">U∞ 33.3</span>
         </div>
         <div id="legend-bar" class="h-2.5 w-full rounded-full border border-[var(--border)]" style="background: linear-gradient(90deg, #163b8c, #189ad3, #27c784, #f5c23b, #e33b2e);"></div>
@@ -790,9 +794,16 @@
   <!-- Status Toast -->
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-200 glass-panel bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2 text-xs font-medium shadow-xl"></div>
 
+  <script src="./i18n.js"></script>
   <script src="./lbm-solver.js"></script>
   <script>
   'use strict';
+  let currentLang = 'en';
+  try {
+    const savedLang = localStorage.getItem('aerolab_lang');
+    if (savedLang === 'ko' || savedLang === 'en') currentLang = savedLang;
+  } catch { /* ignore storage restrictions */ }
+  const tr = (key, ...args) => (window.AERO_I18N ? window.AERO_I18N.t(currentLang, key, ...args) : key);
 
   /* ============================================================================
    * 1. MATH UTILITIES (Vec3, Mat4)
@@ -1434,7 +1445,7 @@
     // Thin vertical mounting sting to floor
     mb.addBox(0.12, 0.54, 0, 0.14, 1.08, 0.08, 3);
     mb.addBox(0.12, 0.02, 0, 0.46, 0.04, 0.46, 3);
-    return mb.build('NACA 2412 에어포일', false, null);
+    return mb.build('NACA 2412 Airfoil', false, null);
   }
 
   function createSphereMesh() {
@@ -1463,7 +1474,7 @@
     // Rear sting mount
     mb.addBox(0.0, 0.40, 0, 0.10, 0.80, 0.10, 3);
     mb.addBox(0.0, 0.02, 0, 0.44, 0.04, 0.44, 3);
-    return mb.build('표준 구체 (Sphere)', false, null);
+    return mb.build('Standard Sphere', false, null);
   }
 
   /* ============================================================================
@@ -1500,7 +1511,7 @@
         rawPos.push(parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]));
       }
     }
-    if (rawPos.length < 9) throw new Error('STL 파일에서 유효한 삼각형을 찾을 수 없습니다.');
+    if (rawPos.length < 9) throw new Error(tr('errStlEmpty'));
     const triVerts = Math.floor(rawPos.length / 9) * 3;
     const rawIdx = new Uint32Array(triVerts);
     for (let i = 0; i < triVerts; i++) rawIdx[i] = i;
@@ -1566,7 +1577,7 @@
         }
       }
     }
-    if (outIdx.length < 3) throw new Error('OBJ 파일에서 유효한 면(face)을 찾을 수 없습니다.');
+    if (outIdx.length < 3) throw new Error(tr('errObjEmpty'));
     let positions = new Float32Array(outPos);
     let indices = new Uint32Array(outIdx);
     let normals;
@@ -1606,7 +1617,7 @@
       const acc = json.accessors[accIdx];
       const bv = json.bufferViews[acc.bufferView];
       const buf = binBuffers[bv.buffer || 0];
-      if (!buf) throw new Error('glTF 외부 바이너리(.bin)가 누락되었습니다. 임베디드 .glb 형식을 사용해 주세요.');
+      if (!buf) throw new Error(tr('errGltfBin'));
       const compCount = typeCounts[acc.type] || 1;
       const compSize = compSizes[acc.componentType] || 4;
       const stride = bv.byteStride || (compCount * compSize);
@@ -1727,7 +1738,7 @@
     } else if (json.nodes) {
       for (let i = 0; i < json.nodes.length; i++) visitNode(i, I);
     }
-    if (outIdx.length < 3) throw new Error('GLB/glTF 파일에서 삼각형 메시를 찾을 수 없습니다.');
+    if (outIdx.length < 3) throw new Error(tr('errGltfEmpty'));
     const positions = new Float32Array(outPos);
     const indices = new Uint32Array(outIdx);
     const normals = allHaveNormals ? new Float32Array(outNorm) : recomputeSmoothNormals(positions, indices);
@@ -1744,7 +1755,7 @@
 
   function parseGLB(arrayBuffer, fileName) {
     const view = new DataView(arrayBuffer);
-    if (view.getUint32(0, true) !== 0x46546C67) throw new Error('유효한 GLB 헤더가 아닙니다.');
+    if (view.getUint32(0, true) !== 0x46546C67) throw new Error(tr('errGlbHeader'));
     let off = 12;
     let jsonObj = null;
     let binChunk = null;
@@ -1760,7 +1771,7 @@
       }
       off += chunkLen;
     }
-    if (!jsonObj) throw new Error('GLB JSON 청크를 읽을 수 없습니다.');
+    if (!jsonObj) throw new Error(tr('errGlbJson'));
     const buffers = (jsonObj.buffers || []).map((b, i) => {
       if (b.uri && b.uri.startsWith('data:')) return decodeBase64DataURI(b.uri);
       return i === 0 ? binChunk : null;
@@ -1831,10 +1842,11 @@
       flipped = true;
     }
 
-    let status = '정상 닫힌 메시';
-    if (flipped) status = '법선 자동 보정됨';
-    else if (openRatio > 0.08) status = `열린 껍질 주의 (${Math.round(openRatio * 100)}%)`;
-    mesh.health = { status, openRatio, flipped };
+    let code = 'closed';
+    if (flipped) code = 'flipped';
+    else if (openRatio > 0.08) code = 'open';
+    const status = code === 'flipped' ? tr('healthFlipped') : code === 'open' ? tr('healthOpen', Math.round(openRatio * 100)) : tr('healthClosed');
+    mesh.health = { code, status, openRatio, flipped };
     return mesh;
   }
 
@@ -2022,7 +2034,7 @@
         divRms: 0.005,
         cdInduced: 0.0,
         groundEffectFactor: 1.0,
-        solverTag: '하이브리드',
+        solverTag: 'Hybrid',
         cdStd: 0,
         clStd: 0,
         rollingRoad: true,
@@ -2820,7 +2832,7 @@
         isLBM: false,
         residual: finalResidual,
         divRms,
-        solverTag: (preset === 'airplane' || preset === 'airfoil') ? '하이브리드 (VLM+3D)' : '하이브리드 (3D)',
+        solverTag: (preset === 'airplane' || preset === 'airfoil') ? tr('solverHybridVlmTag') : tr('solverHybridTag'),
         cdStd: 0,
         clStd: 0,
         solveMs: performance.now() - t0,
@@ -3147,7 +3159,7 @@
     constructor(canvas) {
       this.canvas = canvas;
       const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
-      if (!gl) throw new Error('이 브라우저는 WebGL2를 지원하지 않습니다.');
+      if (!gl) throw new Error(tr('errNoWebgl2'));
       this.gl = gl;
       this.contextLost = false;
       this.isLightTheme = false;
@@ -4398,11 +4410,11 @@
 
   // Published wind-tunnel experimental reference ranges for validation comparison
   const BENCHMARK_REFS = {
-    car:      { label: '공력 스포츠 쿠페 (Afront 기준)', cdMin: 0.24, cdMax: 0.34 },
-    airplane: { label: '아음속 제트기 (Sref 익면적 기준)', cdMin: 0.025, cdMax: 0.075 },
+    car:      { label: 'Aero Sports Coupe (Afront)', cdMin: 0.24, cdMax: 0.34 },
+    airplane: { label: 'Subsonic Jet (Sref)', cdMin: 0.025, cdMax: 0.075 },
     ahmed:    { label: 'Ahmed 1984 / ERCOFTAC (25°)', cdMin: 0.28, cdMax: 0.34 },
-    airfoil:  { label: 'NACA 2412 유한익 (Sref 기준)', cdMin: 0.02, cdMax: 0.12 },
-    sphere:   { label: '고Re 구체 (초임계)', cdMin: 0.20, cdMax: 0.52 },
+    airfoil:  { label: 'NACA 2412 Finite Wing (Sref)', cdMin: 0.02, cdMax: 0.12 },
+    sphere:   { label: 'High-Re Sphere (Supercritical)', cdMin: 0.20, cdMax: 0.52 },
   };
 
   // Published experimental upper-surface centerline Cp(x/L) curves (11 stations from x/L=0 to 1)
@@ -4461,11 +4473,36 @@
   let aeroMapMetric = 'cd';
   let pressureTaps = [];
   let runLog = [];
+  let lastLbmResult = null;
+
+  function getPresetDisplayName(key) {
+    if (key === 'car') return tr('modelNameCar');
+    if (key === 'airplane') return tr('modelNameAirplane');
+    if (key === 'ahmed') return tr('modelNameAhmed');
+    if (key === 'airfoil') return tr('modelNameAirfoil');
+    if (key === 'sphere') return tr('modelNameSphere');
+    return key;
+  }
+
+  function getActiveModelDisplayName() {
+    if (state.isPreset) return getPresetDisplayName(state.preset);
+    return (activeTransformedMesh && activeTransformedMesh.name) || 'Custom Model';
+  }
+
+  function getHealthLabel(health) {
+    if (!health) return tr('healthClosed');
+    if (health.code === 'glb') return tr('healthGlb');
+    if (health.code === 'flipped' || health.flipped) return tr('healthFlipped');
+    if (health.code === 'open' || (health.openRatio && health.openRatio > 0.08)) {
+      return tr('healthOpen', Math.round((health.openRatio || 0) * 100));
+    }
+    return tr('healthClosed');
+  }
 
   const presetCache = {};
   const presetGLBSpecs = {
-    car:      { url: './models/car_concept.glb', label: '스포츠카 (Car Concept)', errMsg: '3D 자동차 모델 로드 실패' },
-    airplane: { url: './models/airplane.glb',    label: '비행기 (Avanti S Jet)',   errMsg: '3D 비행기 모델 로드 실패' },
+    car:      { url: './models/car_concept.glb', errKey: 'errLoadCar' },
+    airplane: { url: './models/airplane.glb',    errKey: 'errLoadAirplane' },
   };
   const presetFetchPromises = {};
   async function loadPresetMesh(key) {
@@ -4475,12 +4512,12 @@
       if (!presetFetchPromises[key]) {
         presetFetchPromises[key] = fetch(glbSpec.url)
           .then(res => {
-            if (!res.ok) throw new Error(`${glbSpec.errMsg} (HTTP ${res.status})`);
+            if (!res.ok) throw new Error(`${tr(glbSpec.errKey)} (HTTP ${res.status})`);
             return res.arrayBuffer();
           })
           .then(buf => {
-            const mesh = parseGLB(buf, glbSpec.label);
-            mesh.health = { status: '실사 3D 모델 (GLB)', openRatio: 0, flipped: false };
+            const mesh = parseGLB(buf, getPresetDisplayName(key));
+            mesh.health = { code: 'glb', status: tr('healthGlb'), openRatio: 0, flipped: false };
             presetCache[key] = mesh;
             return mesh;
           })
@@ -4494,7 +4531,7 @@
     if (key === 'ahmed') presetCache[key] = createAhmedBodyMesh();
     else if (key === 'airfoil') presetCache[key] = createAirfoilMesh();
     else presetCache[key] = createSphereMesh();
-    presetCache[key].health = { status: '정상 닫힌 메시', openRatio: 0, flipped: false };
+    presetCache[key].health = { code: 'closed', status: tr('healthClosed'), openRatio: 0, flipped: false };
     return presetCache[key];
   }
 
@@ -4510,8 +4547,8 @@
     renderer = new WindTunnelRenderer(canvas);
   } catch (err) {
     const fb = document.getElementById('webgl-fallback');
-    document.getElementById('webgl-fallback-title').textContent = 'WebGL2를 사용할 수 없는 브라우저입니다';
-    document.getElementById('webgl-fallback-desc').textContent = err.message || '최신 Chrome, Edge, Safari, Firefox에서 하드웨어 가속을 켜고 다시 접속해 주세요.';
+    document.getElementById('webgl-fallback-title').textContent = tr('webglUnavailTitle');
+    document.getElementById('webgl-fallback-desc').textContent = err.message || tr('webglUnavailDesc');
     fb.classList.remove('hidden');
     throw err;
   }
@@ -4519,8 +4556,8 @@
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
     renderer.contextLost = true;
-    document.getElementById('webgl-fallback-title').textContent = 'WebGL 그래픽 컨텍스트를 복구 중입니다';
-    document.getElementById('webgl-fallback-desc').textContent = '다중 탭 사용 또는 메모리 절약으로 잠시 중단되었습니다. 자동으로 복구됩니다.';
+    document.getElementById('webgl-fallback-title').textContent = tr('webglRecoverTitle');
+    document.getElementById('webgl-fallback-desc').textContent = tr('webglLostDesc');
     document.getElementById('webgl-fallback').classList.remove('hidden');
   }, false);
 
@@ -4547,7 +4584,7 @@
     rebuildModelAndSolve();
     if (pressureTaps.length > 0) renderer.updateTapMarkers(pressureTaps);
     document.getElementById('webgl-fallback').classList.add('hidden');
-    showToast('3D 그래픽 컨텍스트가 복구되었습니다.');
+    showToast(tr('toastContextRestored'));
   }, false);
 
   // Orbit Camera State
@@ -4695,15 +4732,15 @@
         sqErr += diff * diff;
       }
       const rmse = Math.sqrt(sqErr / pts.length);
-      if (refTagEl) refTagEl.textContent = '해석/문헌';
+      if (refTagEl) refTagEl.textContent = tr('cpSimLit');
       if (rmseEl) {
         rmseEl.textContent = `RMSE ${rmse.toFixed(2)} (${expRef.source})`;
         rmseEl.style.color = rmse < 0.28 ? '#10b981' : '#f59e0b';
       }
     } else {
-      if (refTagEl) refTagEl.textContent = '전면 → 후면';
+      if (refTagEl) refTagEl.textContent = tr('cpFrontRear');
       if (rmseEl) {
-        rmseEl.textContent = state.isPreset ? '표준 조건 외 / 문헌 미등록' : '사용자 업로드 모델';
+        rmseEl.textContent = state.isPreset ? tr('cpRmseUnavail') : tr('refCustomModel');
         rmseEl.style.color = 'var(--muted-foreground)';
       }
     }
@@ -4942,14 +4979,16 @@
     renderer.updateTapMarkers(pressureTaps);
     if (!listEl) return;
     if (pressureTaps.length === 0) {
-      listEl.innerHTML = '3D 모델 표면을 클릭하면 압력 탭이 부착됩니다.';
+      listEl.innerHTML = tr('tapsEmpty');
       return;
     }
     const rows = pressureTaps.map((tap, idx) => {
       const m = sampleTapAt(tap.pos, tap.normal);
       tap.cp = m.cp; tap.dP = m.dP; tap.localV = m.localV; tap.separated = m.separated;
       const cpColor = m.cp >= 0.1 ? '#f87171' : m.cp <= -0.25 ? '#38bdf8' : '#e2e8f0';
-      const sepTag = m.separated ? '<span style="color:#f59e0b;">박리</span>' : '<span style="color:#10b981;">부착</span>';
+      const sepTag = m.separated
+        ? `<span style="color:#f59e0b;">${tr('flowSeparated')}</span>`
+        : `<span style="color:#10b981;">${tr('flowAttached')}</span>`;
       return `<div class="flex items-center justify-between gap-1 py-0.5 border-b border-[var(--border)]/40">
         <span style="color:#34d399;">#${idx + 1}</span>
         <span>(${tap.pos[0].toFixed(2)},${tap.pos[1].toFixed(2)},${tap.pos[2].toFixed(2)})</span>
@@ -4972,7 +5011,8 @@
     });
     refreshPressureTaps();
     const last = pressureTaps[pressureTaps.length - 1];
-    showToast(`압력 탭 #${pressureTaps.length} 부착 · Cp ${last.cp >= 0 ? '+' : ''}${last.cp.toFixed(2)} (${Math.round(last.dP)} Pa)`);
+    const cpStr = `${last.cp >= 0 ? '+' : ''}${last.cp.toFixed(2)}`;
+    showToast(tr('toastTapPlaced', pressureTaps.length, cpStr, Math.round(last.dP)));
     return last;
   }
 
@@ -5015,7 +5055,7 @@
     const tmin = Math.max(Math.min(tx1, tx2), Math.min(ty1, ty2), Math.min(tz1, tz2));
     const tmax = Math.min(Math.max(tx1, tx2), Math.max(ty1, ty2), Math.max(tz1, tz2));
     if (tmax < 0 || tmin > tmax) {
-      showToast('모델 표면을 정확히 클릭해 주세요.', true);
+      showToast(tr('toastTapMiss'), true);
       return null;
     }
 
@@ -5058,7 +5098,7 @@
       }
     }
     if (!hitPos) {
-      showToast('모델 표면을 정확히 클릭해 주세요.', true);
+      showToast(tr('toastTapMiss'), true);
       return null;
     }
     return addPressureTapAt(hitPos, hitNorm);
@@ -5087,12 +5127,12 @@
     document.getElementById('hud-cd').textContent = cd.toFixed(3);
     document.getElementById('hud-fd').textContent = `${Math.round(fd).toLocaleString()} N`;
     const isDownforce = fl < 0;
-    document.getElementById('hud-cl-label').textContent = isDownforce ? '다운포스 (CL)' : '양력 (CL)';
+    document.getElementById('hud-cl-label').textContent = isDownforce ? tr('hudDownforce') : tr('hudLift');
     document.getElementById('hud-cl').textContent = cl.toFixed(3);
     document.getElementById('hud-fl').textContent = `${Math.round(Math.abs(fl)).toLocaleString()} N`;
     const areaLabelEl = document.getElementById('hud-area-label');
     if (areaLabelEl) {
-      areaLabelEl.textContent = aeroMode === 'aircraft' ? '기준 익면적 (Sref)' : '전면 투영 면적';
+      areaLabelEl.textContent = aeroMode === 'aircraft' ? tr('hudWingArea') : tr('hudFrontalArea');
     }
     document.getElementById('hud-area').textContent = aeroMode === 'aircraft'
       ? `${areaForForce.toFixed(2)} m² (AR ${aspectRatio.toFixed(1)})`
@@ -5126,21 +5166,24 @@
     const refStdEl = document.getElementById('an-ref-standard');
     if (refStdEl) {
       refStdEl.textContent = aeroMode === 'aircraft'
-        ? `항공 Sref=${planformArea.toFixed(2)}m² · MAC ${mac.toFixed(2)}m`
-        : `차량 Afront=${frontalArea.toFixed(2)}m²`;
+        ? tr('refStdAircraft', planformArea.toFixed(2), mac.toFixed(2))
+        : tr('refStdVehicle', frontalArea.toFixed(2));
     }
     const blkPct = (blockageRatio * 100).toFixed(1);
     const blkEl = document.getElementById('an-blockage');
-    blkEl.textContent = `${blkPct}% (${blockageRatio > 0.05 ? '보정됨' : '양호'})`;
+    blkEl.textContent = `${blkPct}% (${blockageRatio > 0.05 ? tr('blockageCorrected') : tr('blockageGood')})`;
     blkEl.style.color = blockageRatio > 0.12 ? '#f59e0b' : 'var(--foreground)';
     document.getElementById('an-cf').textContent = `M ${mach.toFixed(3)} · ${cfSkin.toFixed(5)}`;
-    document.getElementById('an-ground-bc').textContent = state.rollingRoad ? '롤링 로드 (이동)' : '고정 바닥 (경계층)';
+    document.getElementById('an-ground-bc').textContent = state.rollingRoad ? tr('groundRolling') : tr('groundFixed');
     document.getElementById('an-residual').textContent = `${(residual > 0 ? residual : 1e-4).toExponential(1)} / ${(divRms || 0).toFixed(3)}`;
     const solverStatEl = document.getElementById('an-solver-stat');
     if (solverStatEl) {
+      const displayTag = state.solverMode === 'lbm' && lastLbmResult
+        ? solverTag
+        : ((state.isPreset && (state.preset === 'airplane' || state.preset === 'airfoil')) ? tr('solverHybridVlmTag') : tr('solverHybridTag'));
       solverStatEl.textContent = cdStd > 0
-        ? `${solverTag} (±${cdStd.toFixed(3)})`
-        : solverTag;
+        ? `${displayTag} (±${cdStd.toFixed(3)})`
+        : displayTag;
     }
     const stEl = document.getElementById('an-strouhal');
     if (stEl) {
@@ -5148,7 +5191,7 @@
         stEl.textContent = `St ${strouhal.toFixed(2)} · ${(peakFreqHz || 0).toFixed(1)} Hz`;
         stEl.style.color = '#38bdf8';
       } else {
-        stEl.textContent = 'LBM-LES 모드 전용';
+        stEl.textContent = tr('strouhalLbmOnly');
         stEl.style.color = 'var(--muted-foreground)';
       }
     }
@@ -5160,7 +5203,7 @@
       refEl.textContent = `${ref.cdMin.toFixed(3)}~${ref.cdMax.toFixed(3)} ${inRange ? '✓' : ''}`;
       refEl.style.color = inRange ? '#10b981' : 'var(--foreground)';
     } else {
-      refEl.textContent = state.isPreset ? '요/피치 변형 조건' : '사용자 업로드 모델';
+      refEl.textContent = state.isPreset ? tr('refYawPitchMod') : tr('refCustomModel');
       refEl.style.color = 'var(--muted-foreground)';
     }
 
@@ -5177,35 +5220,35 @@
     const lBar = document.getElementById('legend-bar');
 
     if (state.surfaceMode === 'oilflow') {
-      lTitle.textContent = '오일플로우';
-      lUnit.textContent = '부착 ↔ 박리';
-      lMin.textContent = '부착';
-      lMid.textContent = '전단';
-      lMax.textContent = '박리';
+      lTitle.textContent = tr('legendOilTitle');
+      lUnit.textContent = tr('legendOilUnit');
+      lMin.textContent = tr('legendOilMin');
+      lMid.textContent = tr('legendOilMid');
+      lMax.textContent = tr('legendOilMax');
       lBar.style.background = 'linear-gradient(90deg, #0ea5e9, #a3e635, #fde047, #ef4444)';
     } else if (state.surfaceMode === 'pressure' || state.colorMap === 'pressure') {
-      lTitle.textContent = '압력 계수 (Cp)';
-      lUnit.textContent = '흡입 ↔ 정체';
+      lTitle.textContent = tr('legendCpTitle');
+      lUnit.textContent = tr('legendCpUnit');
       lMin.textContent = '-1.2';
       lMid.textContent = '-0.1';
       lMax.textContent = '+1.0';
       lBar.style.background = 'linear-gradient(90deg, #143894, #0f9ed9, #29cc85, #f5c733, #e63329)';
     } else if (state.colorMap === 'turbulence') {
-      lTitle.textContent = '난류 / 와류 강도';
-      lUnit.textContent = '층류 ↔ 후류';
+      lTitle.textContent = tr('legendTurbTitle');
+      lUnit.textContent = tr('legendTurbUnit');
       lMin.textContent = '0%';
       lMid.textContent = '50%';
       lMax.textContent = '100%';
       lBar.style.background = 'linear-gradient(90deg, #143894, #0f9ed9, #29cc85, #f5c733, #e63329)';
     } else if (state.colorMap === 'smoke') {
-      lTitle.textContent = '스모크 농도';
+      lTitle.textContent = tr('legendSmokeTitle');
       lUnit.textContent = `U∞ ${U.toFixed(1)} m/s`;
-      lMin.textContent = '희박';
-      lMid.textContent = '중간';
-      lMax.textContent = '고농도';
+      lMin.textContent = tr('legendSmokeMin');
+      lMid.textContent = tr('legendSmokeMid');
+      lMax.textContent = tr('legendSmokeMax');
       lBar.style.background = 'linear-gradient(90deg, rgba(160,180,210,0.2), rgba(220,235,255,0.95))';
     } else {
-      lTitle.textContent = '국소 유속 (m/s)';
+      lTitle.textContent = tr('legendVelTitle');
       lUnit.textContent = `U∞ ${U.toFixed(1)}`;
       lMin.textContent = '0';
       lMid.textContent = (U * 0.75).toFixed(1);
@@ -5236,9 +5279,9 @@
     const gridMeta = document.getElementById('lbm-grid-meta');
     const badge = document.getElementById('solver-backend-badge');
 
-    if (statusText) statusText.textContent = '3D D3Q19 Bouzidi-LES 계산 중...';
+    if (statusText) statusText.textContent = tr('lbmRunning');
     if (progBar) progBar.style.width = '4%';
-    if (badge) badge.textContent = 'LBM-LES 계산 중...';
+    if (badge) badge.textContent = tr('lbmBadgeRunning');
 
     const mPrev = solver.metrics;
     const liveCd = [], liveCl = [];
@@ -5252,11 +5295,12 @@
       }, (pct, step, total, cd, cl) => {
         if (mySeq !== lbmRunSeq) return;
         if (progBar) progBar.style.width = `${Math.round(pct * 100)}%`;
-        if (statusText) statusText.textContent = `D3Q19 스텝 ${step}/${total} (${Math.round(pct * 100)}%)`;
+        if (statusText) statusText.textContent = tr('lbmStep', step, total, Math.round(pct * 100));
         if (cd > 0) { liveCd.push(cd); liveCl.push(cl); drawLBMHistory(liveCd, liveCl); }
       });
 
       if (!lbmRes || mySeq !== lbmRunSeq) return;
+      lastLbmResult = lbmRes;
       const vertexCp = solver.applyLBMField(activeTransformedMesh, lbmEngine, lbmRes, {
         windSpeedMs: state.windSpeedKmh / 3.6,
         airDensity: state.airDensity,
@@ -5276,22 +5320,37 @@
       drawWakeSurveyMap();
       drawLBMHistory(lbmRes.cdHist, lbmRes.clHist);
 
-      if (statusText) statusText.textContent = `${lbmRes.backend} 완료 (${(lbmRes.elapsedMs / 1000).toFixed(2)}s)`;
-      if (gridMeta) gridMeta.textContent = `격자: ${lbmRes.gridLabel}`;
+      if (statusText) statusText.textContent = tr('lbmDone', lbmRes.backend, (lbmRes.elapsedMs / 1000).toFixed(2));
+      if (gridMeta) gridMeta.textContent = `${tr('lbmGridPrefix')} ${lbmRes.gridLabel}`;
       if (badge) badge.textContent = lbmRes.backend;
       updateLegendAndTelemetry();
-      if (!silent) showToast(`${lbmRes.backend} 해석 완료 (${lbmRes.steps} 스텝 · St ${(lbmRes.strouhal || 0).toFixed(2)})`);
+      if (!silent) showToast(tr('toastLbmDone', lbmRes.backend, lbmRes.steps, (lbmRes.strouhal || 0).toFixed(2)));
     } catch (err) {
       if (mySeq !== lbmRunSeq) return;
       console.error('LBM-LES error:', err);
-      if (statusText) statusText.textContent = 'LBM-LES 오류 — 하이브리드 유지';
-      showToast('3D LBM-LES 계산 중 오류가 발생했습니다.', true);
+      if (statusText) statusText.textContent = tr('lbmErrStatus');
+      showToast(tr('toastLbmErr'), true);
     }
+  }
+
+  function updateModelMetadataUI() {
+    if (!activeTransformedMesh) return;
+    const b = activeTransformedMesh.bounds;
+    const dispName = getActiveModelDisplayName();
+    document.getElementById('active-model-label').textContent = state.isPreset ? `${dispName} ${tr('defaultSuffix')}` : dispName;
+    document.getElementById('stat-name').textContent = dispName;
+    document.getElementById('stat-tris').textContent = (activeTransformedMesh.indices.length / 3).toLocaleString();
+    document.getElementById('stat-dims').textContent = `${b.lenX.toFixed(2)}×${b.lenZ.toFixed(2)}×${b.lenY.toFixed(2)} m`;
+    const health = (rawActiveMesh && rawActiveMesh.health) || { code: 'closed', openRatio: 0, flipped: false };
+    const healthEl = document.getElementById('stat-mesh-health');
+    healthEl.textContent = getHealthLabel(health);
+    healthEl.style.color = health.openRatio > 0.08 ? '#f59e0b' : '#10b981';
   }
 
   function rebuildModelAndSolve() {
     if (!rawActiveMesh) return;
     if (lbmEngine) lbmEngine.cancel();
+    lastLbmResult = null;
     activeTransformedMesh = transformModelForTunnel(rawActiveMesh, {
       frontAxis: state.frontAxis,
       upAxis: state.upAxis,
@@ -5323,17 +5382,7 @@
     rebuildSlice();
     drawWakeSurveyMap();
 
-    // Update mesh metadata & quality diagnosis UI
-    const b = activeTransformedMesh.bounds;
-    document.getElementById('active-model-label').textContent = state.isPreset ? `${activeTransformedMesh.name} (기본)` : activeTransformedMesh.name;
-    document.getElementById('stat-name').textContent = activeTransformedMesh.name;
-    document.getElementById('stat-tris').textContent = (activeTransformedMesh.indices.length / 3).toLocaleString();
-    document.getElementById('stat-dims').textContent = `${b.lenX.toFixed(2)}×${b.lenZ.toFixed(2)}×${b.lenY.toFixed(2)} m`;
-    const health = rawActiveMesh.health || { status: '정상 닫힌 메시', openRatio: 0, flipped: false };
-    const healthEl = document.getElementById('stat-mesh-health');
-    healthEl.textContent = health.status;
-    healthEl.style.color = health.openRatio > 0.08 ? '#f59e0b' : '#10b981';
-
+    updateModelMetadataUI();
     updateLegendAndTelemetry();
 
     // If Phase 2 3D LBM-LES mode is active, launch asynchronous D3Q19 TRT-LES refinement
@@ -5347,7 +5396,7 @@
     if (!file) return;
     const maxBytes = 50 * 1024 * 1024;
     if (file.size > maxBytes) {
-      showToast('파일 크기가 50MB를 초과합니다. 경량화된 3D 모델을 업로드해 주세요.', true);
+      showToast(tr('toastFileTooLarge'), true);
       return;
     }
     const ext = file.name.split('.').pop().toLowerCase();
@@ -5362,7 +5411,7 @@
       } else if (ext === 'gltf') {
         parsed = parseGLTF(await file.text(), file.name);
       } else {
-        throw new Error(`지원하지 않는 형식입니다 (.${ext}). .glb, .gltf, .obj, .stl 파일을 업로드해 주세요.`);
+        throw new Error(tr('errUnsupportedExt', ext));
       }
       rawActiveMesh = validateAndRepairMesh(parsed);
       state.isPreset = false;
@@ -5384,11 +5433,10 @@
       syncButtonGroup('.unit-btn', 'auto', 'unit');
       rebuildModelAndSolve();
       setCameraPreset('iso');
-      const healthNote = rawActiveMesh.health.flipped ? ' · 법선 자동 보정됨' : '';
-      showToast(`"${file.name}" 로드 완료 (${(parsed.indices.length / 3).toLocaleString()} 삼각형${healthNote})`);
+      showToast(tr('toastModelLoaded', file.name, (parsed.indices.length / 3).toLocaleString(), !!rawActiveMesh.health.flipped));
     } catch (err) {
       console.error(err);
-      showToast(err.message || '모델 파일을 읽는 중 오류가 발생했습니다.', true);
+      showToast(err.message || tr('toastModelErr'), true);
     }
   }
 
@@ -5455,19 +5503,19 @@
     syncButtonGroup('.front-btn', '-x', 'front');
     syncButtonGroup('.up-btn', 'y', 'up');
     if (normKey === 'car' && !presetCache.car) {
-      document.getElementById('active-model-label').textContent = '3D 자동차 로딩 중...';
+      document.getElementById('active-model-label').textContent = tr('loadingCar');
     } else if (normKey === 'airplane' && !presetCache.airplane) {
-      document.getElementById('active-model-label').textContent = '3D 비행기 로딩 중...';
+      document.getElementById('active-model-label').textContent = tr('loadingAirplane');
     }
     try {
       const mesh = await loadPresetMesh(normKey);
       if (reqId !== presetReqSeq) return; // superseded by newer selection
       rawActiveMesh = mesh;
       rebuildModelAndSolve();
-      if (!silent) showToast(`${rawActiveMesh.name} 모델 적용 완료`);
+      if (!silent) showToast(tr('toastPresetApplied', getActiveModelDisplayName()));
     } catch (err) {
       console.error(err);
-      showToast(err.message || '3D 모델 로드에 실패했습니다.', true);
+      showToast(err.message || tr('toastPresetErr'), true);
     }
   }
   document.querySelectorAll('.preset-btn, .preset-btn-panel').forEach(btn => {
@@ -5483,7 +5531,7 @@
   document.getElementById('btn-play-pause').addEventListener('click', () => {
     state.playing = !state.playing;
     document.getElementById('play-icon').textContent = state.playing ? '❚❚' : '▶';
-    document.getElementById('play-label').textContent = state.playing ? '실행 중' : '일시정지';
+    document.getElementById('play-label').textContent = state.playing ? tr('playing') : tr('paused');
   });
 
   // Share Experiment Link (URL Query Params)
@@ -5491,6 +5539,7 @@
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
       const params = new URLSearchParams();
+      if (currentLang !== 'en') params.set('lang', currentLang);
       if (state.isPreset) params.set('preset', state.preset);
       if (state.solverMode !== 'hybrid') params.set('solver', state.solverMode);
       params.set('speed', String(state.windSpeedKmh));
@@ -5506,13 +5555,78 @@
         window.history.replaceState(null, '', `?${params.toString()}`);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(url);
-          showToast('실험 조건 공유 링크가 클립보드에 복사되었습니다!');
+          showToast(tr('toastShareCopied'));
         } else {
-          showToast('주소창 URL이 현재 실험 조건으로 업데이트되었습니다.');
+          showToast(tr('toastShareUpdated'));
         }
       } catch {
-        showToast('주소창 URL이 현재 실험 조건으로 업데이트되었습니다.');
+        showToast(tr('toastShareUpdated'));
       }
+    });
+  }
+
+  // Bilingual EN (default) / KO Switcher
+  function applyLanguage(lang, announce = false) {
+    currentLang = lang === 'ko' ? 'ko' : 'en';
+    try { localStorage.setItem('aerolab_lang', currentLang); } catch { /* ignore */ }
+    document.documentElement.lang = currentLang;
+    document.title = tr('pageTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (k) el.textContent = tr(k);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      const k = el.getAttribute('data-i18n-title');
+      if (k) el.setAttribute('title', tr(k));
+    });
+
+    const langBtn = document.getElementById('btn-toggle-lang');
+    if (langBtn) langBtn.textContent = tr('langToggleBtn');
+    const themeBtnEl = document.getElementById('btn-toggle-theme');
+    if (themeBtnEl) {
+      const isLight = document.documentElement.classList.contains('light');
+      themeBtnEl.textContent = isLight ? tr('themeDark') : tr('themeLight');
+    }
+    const playLabelEl = document.getElementById('play-label');
+    if (playLabelEl) playLabelEl.textContent = state.playing ? tr('playing') : tr('paused');
+    const streamCountEl = document.getElementById('val-stream-count');
+    if (streamCountEl) streamCountEl.textContent = tr('streamCountVal', state.streamCount);
+
+    // Refresh solver status badge & LBM panel strings
+    const badge = document.getElementById('solver-backend-badge');
+    const statusText = document.getElementById('lbm-status-text');
+    const gridMeta = document.getElementById('lbm-grid-meta');
+    if (state.solverMode === 'lbm') {
+      if (lastLbmResult) {
+        if (badge) badge.textContent = lastLbmResult.backend;
+        if (statusText) statusText.textContent = tr('lbmDone', lastLbmResult.backend, (lastLbmResult.elapsedMs / 1000).toFixed(2));
+        if (gridMeta) gridMeta.textContent = `${tr('lbmGridPrefix')} ${lastLbmResult.gridLabel}`;
+      } else {
+        if (badge) badge.textContent = tr('lbmReady');
+        if (statusText) statusText.textContent = tr('lbmIdle');
+        if (gridMeta) gridMeta.textContent = tr('lbmGridIdle');
+      }
+    } else {
+      if (badge) badge.textContent = tr('solverHybridInstant');
+    }
+
+    if (activeTransformedMesh) {
+      updateModelMetadataUI();
+      updateLegendAndTelemetry();
+    } else {
+      refreshPressureTaps();
+    }
+    if (lastPolarData) updatePolarSummary(lastPolarData);
+    if (lastAeroMap) drawAeroMap();
+    if (runLog.length > 0) renderRunLog();
+    if (announce) showToast(tr('toastLangSwitched'));
+  }
+
+  const langToggleBtn = document.getElementById('btn-toggle-lang');
+  if (langToggleBtn) {
+    langToggleBtn.addEventListener('click', () => {
+      applyLanguage(currentLang === 'en' ? 'ko' : 'en', true);
     });
   }
 
@@ -5521,7 +5635,7 @@
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       const isLight = document.documentElement.classList.toggle('light');
-      themeBtn.textContent = isLight ? '다크' : '라이트';
+      themeBtn.textContent = isLight ? tr('themeDark') : tr('themeLight');
       syncTheme();
     });
   }
@@ -5595,7 +5709,7 @@
       syncButtonGroup('.atm-btn', key, 'atm');
       applyAtmosphereUI(computeISAAtmosphere(alt, null), true);
       rebuildModelAndSolve();
-      showToast(`ISA 대기 조건: 고도 ${alt.toLocaleString()}m (ρ=${state.airDensity.toFixed(3)} kg/m³, a=${Math.round(state.speedOfSound)} m/s)`);
+      showToast(tr('toastIsaApplied', alt.toLocaleString(), state.airDensity.toFixed(3), Math.round(state.speedOfSound)));
     });
   });
   document.getElementById('slider-altitude').addEventListener('input', e => {
@@ -5632,7 +5746,7 @@
   document.getElementById('chk-rolling-road').addEventListener('change', e => {
     state.rollingRoad = e.target.checked;
     rebuildModelAndSolve();
-    showToast(state.rollingRoad ? '지면 조건: 롤링 로드 (이동 바닥) 적용' : '지면 조건: 고정 바닥 (경계층 발달) 적용');
+    showToast(state.rollingRoad ? tr('toastGroundRolling') : tr('toastGroundFixed'));
   });
   document.getElementById('btn-reset-flow').addEventListener('click', () => {
     const defaultClearance = state.isPreset ? defaultRideHeightForPreset(state.preset) : 0;
@@ -5678,7 +5792,7 @@
   });
   document.getElementById('chk-vortex-cores').addEventListener('change', e => {
     state.showVortexCores = e.target.checked;
-    if (state.showVortexCores) showToast('3D Q-기준 와류 코어 가시화 활성화');
+    if (state.showVortexCores) showToast(tr('toastVortexOn'));
   });
   document.getElementById('chk-streamlines').addEventListener('change', e => {
     state.showStreamlines = e.target.checked;
@@ -5692,7 +5806,7 @@
   });
   document.getElementById('slider-stream-count').addEventListener('input', e => {
     state.streamCount = parseInt(e.target.value, 10);
-    document.getElementById('val-stream-count').textContent = `${state.streamCount}개`;
+    document.getElementById('val-stream-count').textContent = tr('streamCountVal', state.streamCount);
     rebuildStreamlines();
   });
   document.getElementById('slider-rake-offset').addEventListener('input', e => {
@@ -5762,12 +5876,12 @@
     const badge = document.getElementById('solver-backend-badge');
     if (state.solverMode === 'lbm') {
       if (lbmBox) lbmBox.classList.remove('hidden');
-      if (badge) badge.textContent = '3D LBM-LES 준비';
+      if (badge) badge.textContent = tr('lbmReady');
       if (triggerRun && activeTransformedMesh) runLBMSimulation(false);
     } else {
       if (lbmEngine) lbmEngine.cancel();
       if (lbmBox) lbmBox.classList.add('hidden');
-      if (badge) badge.textContent = '하이브리드 · 즉시';
+      if (badge) badge.textContent = tr('solverHybridInstant');
       if (triggerRun && activeTransformedMesh) rebuildModelAndSolve();
     }
   }
@@ -5886,6 +6000,22 @@
     ctx.fillText(cdMin.toFixed(2), W - padR + 2, padT + plotH);
   }
 
+  function updatePolarSummary(polar) {
+    const summaryEl = document.getElementById('polar-summary');
+    if (!summaryEl || !polar) return;
+    const points = polar.points;
+    if (polar.mode === 'aoa') {
+      const bestLD = points.reduce((a, b) => (Math.abs(b.ld) > Math.abs(a.ld) ? b : a), points[0]);
+      const maxCL = points.reduce((a, b) => (b.cl > a.cl ? b : a), points[0]);
+      summaryEl.textContent = tr('polarSummaryAoa', Math.abs(bestLD.ld).toFixed(2), bestLD.angle, maxCL.cl.toFixed(3), maxCL.angle);
+    } else {
+      const weights = [0.22, 0.28, 0.24, 0.14, 0.08, 0.04];
+      const cdWA = points.reduce((acc, p, i) => acc + p.cd * (weights[i] || 0.1), 0);
+      const maxCY = points[points.length - 1].cy;
+      summaryEl.textContent = tr('polarSummaryYaw', cdWA.toFixed(3), maxCY.toFixed(3));
+    }
+  }
+
   function runParametricSweep(mode) {
     if (!rawActiveMesh) return;
     const angles = mode === 'aoa' ? [-6, -3, 0, 3, 6, 9, 12] : [0, 4, 8, 12, 16, 20];
@@ -5933,25 +6063,13 @@
       });
     }
 
-    lastPolarData = { mode, model: activeTransformedMesh.name, windSpeedKmh: state.windSpeedKmh, points };
+    lastPolarData = { mode, model: getActiveModelDisplayName(), windSpeedKmh: state.windSpeedKmh, points };
     document.getElementById('polar-empty').classList.add('hidden');
     document.getElementById('polar-box').classList.remove('hidden');
     document.getElementById('btn-export-polar').classList.remove('hidden');
     drawPolarChart(lastPolarData);
-
-    const summaryEl = document.getElementById('polar-summary');
-    if (mode === 'aoa') {
-      const bestLD = points.reduce((a, b) => (Math.abs(b.ld) > Math.abs(a.ld) ? b : a), points[0]);
-      const maxCL = points.reduce((a, b) => (b.cl > a.cl ? b : a), points[0]);
-      summaryEl.textContent = `최대 |L/D|=${Math.abs(bestLD.ld).toFixed(2)} (@${bestLD.angle}°) · 최대 CL=${maxCL.cl.toFixed(3)} (@${maxCL.angle}°)`;
-    } else {
-      // SAE J1252 style wind-averaged drag weighting across yaw angles
-      const weights = [0.22, 0.28, 0.24, 0.14, 0.08, 0.04];
-      const cdWA = points.reduce((acc, p, i) => acc + p.cd * (weights[i] || 0.1), 0);
-      const maxCY = points[points.length - 1].cy;
-      summaryEl.textContent = `SAE 풍평균 Cd(WA)=${cdWA.toFixed(3)} · 20° 횡력 CY=${maxCY.toFixed(3)}`;
-    }
-    showToast(mode === 'aoa' ? '받음각 Polar 곡선 스윕 완료' : '요각 SAE 풍평균 스윕 완료');
+    updatePolarSummary(lastPolarData);
+    showToast(mode === 'aoa' ? tr('toastSweepAoa') : tr('toastSweepYaw'));
     return lastPolarData;
   }
 
@@ -5965,7 +6083,7 @@
     const rows = [hdr, ...lastPolarData.points.map(p => [p.angle, p.cd, p.cl, p.cy, p.ld, p.fdN, p.flN])];
     const csv = rows.map(r => r.join(',')).join('\n');
     downloadFile(`${state.preset || 'custom'}_${lastPolarData.mode}_polar.csv`, csv, 'text/csv;charset=utf-8');
-    showToast('Polar 스윕 데이터를 CSV로 내보냈습니다.');
+    showToast(tr('toastPolarCsv'));
   });
 
   // 2D Aero Map (Pitch x Ride Height 20-Point Contour Matrix)
@@ -6039,9 +6157,9 @@
       const bestDf = cells.reduce((a, b) => (b.cl < a.cl ? b : a), cells[0]);
       const maxLift = cells.reduce((a, b) => (b.cl > a.cl ? b : a), cells[0]);
       const extCL = solver.metrics.aeroMode === 'aircraft'
-        ? `최대 CL ${maxLift.cl.toFixed(2)} (${maxLift.pitch}°/${maxLift.height.toFixed(2)}m)`
-        : `최대 다운포스 CL ${bestDf.cl.toFixed(2)} (${bestDf.pitch}°/${bestDf.height.toFixed(2)}m)`;
-      sumEl.textContent = `최저 Cd ${minCd.cd.toFixed(3)} (${minCd.pitch}°/${minCd.height.toFixed(2)}m) · ${extCL}`;
+        ? tr('aeroMapMaxLift', maxLift.cl.toFixed(2), maxLift.pitch, maxLift.height.toFixed(2))
+        : tr('aeroMapMaxDf', bestDf.cl.toFixed(2), bestDf.pitch, bestDf.height.toFixed(2));
+      sumEl.textContent = `${tr('aeroMapMinCd', minCd.cd.toFixed(3), minCd.pitch, minCd.height.toFixed(2))} · ${extCL}`;
     }
   }
 
@@ -6090,12 +6208,12 @@
       }
     }
 
-    lastAeroMap = { model: activeTransformedMesh.name, pitches, heights, cells };
+    lastAeroMap = { model: getActiveModelDisplayName(), pitches, heights, cells };
     document.getElementById('aeromap-empty').classList.add('hidden');
     document.getElementById('aeromap-box').classList.remove('hidden');
     document.getElementById('btn-export-aeromap').classList.remove('hidden');
     drawAeroMap();
-    showToast('20점 2D 에어로 맵(피치×지상고) 생성 완료');
+    showToast(tr('toastAeroMapDone'));
     return lastAeroMap;
   }
 
@@ -6114,7 +6232,7 @@
       ...lastAeroMap.cells.map(c => [c.pitch, c.height, c.cd, c.cl, c.bal, c.cm]),
     ];
     downloadFile(`${state.preset || 'custom'}_2d_aeromap.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
-    showToast('2D 에어로 맵 데이터를 CSV로 내보냈습니다.');
+    showToast(tr('toastAeroMapCsv'));
   });
 
   // 3D Clickable Multi Pressure Tap Array UI Controls
@@ -6124,17 +6242,17 @@
     canvas.style.cursor = state.tapMode ? 'crosshair' : 'grab';
     if (state.tapMode) {
       refreshPressureTaps();
-      showToast('압력 탭 부착 모드 켜짐 — 3D 모델 표면을 클릭하세요.');
+      showToast(tr('toastTapModeOn'));
     }
   });
   document.getElementById('btn-clear-taps').addEventListener('click', () => {
     pressureTaps = [];
     refreshPressureTaps();
-    showToast('부착된 모든 압력 탭을 초기화했습니다.');
+    showToast(tr('toastTapsCleared'));
   });
   document.getElementById('btn-export-taps').addEventListener('click', () => {
     if (pressureTaps.length === 0) {
-      showToast('내보낼 압력 탭이 없습니다.', true);
+      showToast(tr('toastNoTapsExport'), true);
       return;
     }
     const rows = [
@@ -6147,7 +6265,7 @@
       ]),
     ];
     downloadFile(`${state.preset || 'custom'}_pressure_taps.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
-    showToast('압력 탭 계측 데이터를 CSV로 내보냈습니다.');
+    showToast(tr('toastTapsCsv'));
   });
 
   // Multi-Run Experiment Log Matrix (Run #1 ~ #8)
@@ -6167,7 +6285,7 @@
     const baseCd = runLog[0].cd;
     const headerRow = `<div class="flex items-center justify-between gap-1 text-[var(--muted-foreground)] pb-0.5 border-b border-[var(--border)]">
       <span style="width:18px;">#</span>
-      <span style="flex:1;">조건</span>
+      <span style="flex:1;">${tr('runColCond')}</span>
       <span style="width:36px;text-align:right;">Cd</span>
       <span style="width:36px;text-align:right;">CL</span>
       <span style="width:40px;text-align:right;">ΔCd</span>
@@ -6175,7 +6293,7 @@
     listEl.innerHTML = headerRow + runLog.map((r, idx) => {
       const dCd = r.cd - baseCd;
       const deltaHtml = idx === 0
-        ? '<span style="width:40px;text-align:right;color:#94a3b8;">기준</span>'
+        ? `<span style="width:40px;text-align:right;color:#94a3b8;">${tr('runBaseTag')}</span>`
         : `<span style="width:40px;text-align:right;color:${dCd <= 0 ? '#10b981' : '#ef4444'};">${dCd >= 0 ? '+' : ''}${dCd.toFixed(3)}</span>`;
       return `<div class="flex items-center justify-between gap-1 py-0.5 border-b border-[var(--border)]/40 whitespace-nowrap">
         <span style="width:18px;color:#38bdf8;">#${r.id}</span>
@@ -6195,12 +6313,13 @@
     const areaForForce = m.refArea || m.frontalArea;
     if (runLog.length >= 8) runLog.shift();
     const id = runLog.length === 0 ? 1 : runLog[runLog.length - 1].id + 1;
+    const dispName = getActiveModelDisplayName();
     const entry = {
       id,
-      model: activeTransformedMesh.name,
+      model: dispName,
       solver: m.solverTag,
       short: `${state.preset} ${state.windSpeedKmh}k p${state.pitchDeg}°`,
-      note: `${activeTransformedMesh.name} · ${m.solverTag} · ${state.windSpeedKmh}km/h · 고도 ${Math.round(state.altitudeM)}m · 피치 ${state.pitchDeg}° · 요 ${state.yawDeg}°`,
+      note: `${dispName} · ${m.solverTag} · ${state.windSpeedKmh}km/h · Alt ${Math.round(state.altitudeM)}m · Pitch ${state.pitchDeg}° · Yaw ${state.yawDeg}°`,
       speedKmh: state.windSpeedKmh,
       altitudeM: Math.round(state.altitudeM),
       pitchDeg: state.pitchDeg,
@@ -6215,7 +6334,7 @@
     };
     runLog.push(entry);
     renderRunLog();
-    showToast(`Run #${id} 기록 완료 (Cd ${entry.cd.toFixed(3)}, CL ${entry.cl.toFixed(3)})`);
+    showToast(tr('toastRunLogged', id, entry.cd.toFixed(3), entry.cl.toFixed(3)));
     return entry;
   }
 
@@ -6223,7 +6342,7 @@
   document.getElementById('btn-clear-runs').addEventListener('click', () => {
     runLog = [];
     renderRunLog();
-    showToast('실험 기록 매트릭스를 초기화했습니다.');
+    showToast(tr('toastRunsCleared'));
   });
   document.getElementById('btn-export-runs').addEventListener('click', () => {
     if (runLog.length === 0) return;
@@ -6237,7 +6356,7 @@
     ];
     const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     downloadFile('aerolab_run_matrix.csv', csv, 'text/csv;charset=utf-8');
-    showToast('실험 기록 매트릭스를 CSV로 내보냈습니다.');
+    showToast(tr('toastRunsCsv'));
   });
 
   document.getElementById('btn-save-baseline').addEventListener('click', () => {
@@ -6246,7 +6365,7 @@
     const m = solver.metrics;
     const areaForForce = m.refArea || m.frontalArea;
     baselineSnapshot = {
-      label: `${activeTransformedMesh.name} [${m.solverTag}] (${state.windSpeedKmh}km/h, yaw ${state.yawDeg}°, pitch ${state.pitchDeg}°)`,
+      label: `${getActiveModelDisplayName()} [${m.solverTag}] (${state.windSpeedKmh}km/h, yaw ${state.yawDeg}°, pitch ${state.pitchDeg}°)`,
       cd: m.cd,
       cl: m.cl,
       fd: m.cd * q * areaForForce,
@@ -6254,12 +6373,12 @@
       frontBalancePct: m.frontBalancePct,
     };
     updateLegendAndTelemetry();
-    showToast('현재 실험 조건을 기준(A) 스냅샷으로 저장했습니다.');
+    showToast(tr('toastBaseSaved'));
   });
   document.getElementById('btn-clear-baseline').addEventListener('click', () => {
     baselineSnapshot = null;
     updateLegendAndTelemetry();
-    showToast('기준(A) 스냅샷을 초기화했습니다.');
+    showToast(tr('toastBaseCleared'));
   });
 
   function buildReportObject() {
@@ -6271,9 +6390,9 @@
       tool: 'AERO LAB 3D Wind Tunnel',
       timestamp: new Date().toISOString(),
       solverEngine: m.solverTag,
-      model: activeTransformedMesh.name,
+      model: getActiveModelDisplayName(),
       triangles: activeTransformedMesh.indices.length / 3,
-      meshHealth: (rawActiveMesh.health && rawActiveMesh.health.status) || 'OK',
+      meshHealth: getHealthLabel(rawActiveMesh && rawActiveMesh.health),
       conditions: {
         windSpeedKmh: state.windSpeedKmh,
         windSpeedMs: Number(U.toFixed(2)),
@@ -6346,7 +6465,7 @@
   document.getElementById('btn-export-json').addEventListener('click', () => {
     const rep = buildReportObject();
     downloadFile(`${state.preset || 'custom'}_aero_report.json`, JSON.stringify(rep, null, 2), 'application/json');
-    showToast('실험 데이터를 JSON 파일로 내보냈습니다.');
+    showToast(tr('toastJsonExport'));
   });
 
   document.getElementById('btn-export-csv').addEventListener('click', () => {
@@ -6394,7 +6513,7 @@
     ];
     const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     downloadFile(`${state.preset || 'custom'}_aero_report.csv`, csv, 'text/csv;charset=utf-8');
-    showToast('실험 리포트를 CSV 파일로 내보냈습니다.');
+    showToast(tr('toastCsvExport'));
   });
 
   // Export Current Model to .OBJ (helpful for testing upload/re-import!)
@@ -6402,7 +6521,7 @@
     if (!activeTransformedMesh) return;
     const objStr = exportMeshToOBJ(activeTransformedMesh);
     downloadFile(`${state.preset || 'model'}_aerolab.obj`, objStr, 'text/plain');
-    showToast('현재 모델을 .OBJ 파일로 내보냈습니다.');
+    showToast(tr('toastObjExport'));
   });
 
   // Expose API for diagnostics
@@ -6410,6 +6529,8 @@
     state,
     solver,
     lbmEngine,
+    setLang: (lang, announce = false) => applyLanguage(lang, announce),
+    getLang: () => currentLang,
     setSolverMode,
     runLBMSimulation,
     runParametricSweep,
@@ -6438,6 +6559,10 @@
     let hasExplicitClearance = false;
     try {
       const params = new URLSearchParams(window.location.search);
+      const langParam = params.get('lang');
+      if (langParam === 'ko' || langParam === 'en') {
+        currentLang = langParam;
+      }
       const rawPreset = params.get('preset');
       const mapped = (rawPreset === 'sportscar' || rawPreset === 'suv' || rawPreset === 'formula') ? 'car' : rawPreset;
       if (mapped && ['car', 'airplane', 'ahmed', 'airfoil', 'sphere'].includes(mapped)) {
@@ -6500,6 +6625,7 @@
 
   // Initialize & Main Animation Loop
   const urlInit = applyStateFromURL();
+  applyLanguage(currentLang, false);
   syncTheme();
   selectPreset(state.preset, true, { preserveClearance: urlInit.hasExplicitClearance });
 
