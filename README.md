@@ -22,8 +22,14 @@
   - **가상 3D 피토관 프로브**: 임의 좌표 $(x, y, z)$의 국소 유속, 정압($C_p$), **전압 손실($C_{p,t}$)**, 난류 강도 실시간 계측
   - **문헌 실측 $C_p$ 오버레이 & RMSE**: Ahmed 1984($25^\circ$) / NACA 2412 실측 압력 분포 점선 오버레이
   - **6분력 모멘트($C_M, C_n, C_l$)**, 전/후 공력 밸런스, **3D CoP 마커**, 4구간 항력 분해, **A/B 스냅샷 비교**, **CSV / JSON 공학 리포트**
-- **3D 풍동 시각화**: **UV 형광 표면 오일플로우(LIC 벽면 전단 유선 · 붉은 박리선)**, **3D Q-기준 와류 코어(`Q = 0.5*(|Ω|²-|S|²)`)**, 3D 볼류메트릭 스모크 유선, 기류 파티클, 표면 압력($C_p$) 등압선 히트맵, 이동식 2D 단면 슬라이스, 3D CoP·피토관·압력 탭 핀 마커
-- **다중 동시 접속 최적화**: 100% 클라이언트 독립 실행, 외부 CDN 의존성 제거([styles.css](./styles.css)), Vercel Edge CDN 캐싱([vercel.json](./vercel.json)), GPU 버퍼 해제, WebGL 컨텍스트 자동 복구, 실험 조건 URL 공유(`공유` 버튼)
+- **3A단계 실무 설계 반복 & 실치수 공학 스위트 (Industrial Design-Iteration Suite)**:
+  - **1:1 실치수 물리 모드 (`Fit Tunnel` vs `True 1:1`)**: 소형 드론부터 대형 항공기·트럭까지 풍동 시험부 격자 해상도는 최적 범위로 유지하면서 실제 물리 치수(`m`/`cm`/`mm` × 스케일)의 **정확한 레이놀즈 수($Re$), $C_f(Re)$, 투영 면적($A_\text{front}/S_\text{ref}$), 실제 항력·양력(N)** 을 1:1 물리 계산
+  - **파트별 공력 기여도 분해 & 인터랙티브 On/Off 토글**: GLB/OBJ(`o`/`g`/`usemtl`) 파트·재질 그룹별 $\Delta C_d$, 항력(N), 점유율(%) 자동 분해 및 체크박스 클릭으로 특정 파트를 **3D 형상과 CFD 복셀·힘 적분에서 즉시 제거/복원**하는 가상 설계 변경(A/B 트레이드오프) 테스트
+  - **3D A/B 표면 압력 차이 히트맵 ($\Delta C_p = C_{p,B} - C_{p,A}$)**: 기준(A) 스냅샷의 3D 표면 $C_p$ 필드를 저장하고 형상·받음각·파트 변경 후 **파랑(압력 감소) ↔ 슬레이트(무변화) ↔ 진홍(압력 상승)** 발산 컬러맵 및 `RMS / ±Peak ΔCp` 지표 실시간 표시
+  - **물리 유효성 자동 진단 배지**: 폐색률(Blockage), 압축성 마하수($Ma$), 질량보존 오차($\nabla\cdot\mathbf{u}$), 메시 밀폐성(Watertight/Open Shell) 및 1:1 실치수 배율을 실시간 컬러 배지로 자동 진단
+- **다국어 UI (English 기본 / 한국어 즉시 전환)**: [i18n.js](./i18n.js) 기반 실시간 한·영 전환 버튼(`한국어` / `EN`), `localStorage` 저장 및 `?lang=en|ko` URL 파라미터 지원
+- **3D 풍동 시각화**: **3D A/B 표면 $\Delta C_p$ 발산 히트맵**, **UV 형광 표면 오일플로우(LIC 벽면 전단 유선 · 붉은 박리선)**, **3D Q-기준 와류 코어(`Q = 0.5*(|Ω|²-|S|²)`)**, 3D 볼류메트릭 스모크 유선, 기류 파티클, 표면 압력($C_p$) 등압선 히트맵, 이동식 2D 단면 슬라이스, 3D CoP·피토관·압력 탭 핀 마커
+- **다중 동시 접속 최적화**: 100% 클라이언트 독립 실행, 외부 CDN 의존성 제거([styles.css](./styles.css)), Vercel Edge CDN 캐싱([vercel.json](./vercel.json)), GPU 버퍼 해제, WebGL 컨텍스트 자동 복구, 실험 조건 URL 공유(`Share` 버튼)
 
 ## 3D 모델 출처 및 라이선스
 
@@ -43,5 +49,5 @@
 
 ## Vercel 배포 방법
 
-1. [Vercel Import 페이지](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fknoxxr%2Fwind-tunnel-3d)에서 `knoxxr/wind-tunnel-3d` 저장소를 선택하고 **Deploy**를 클릭합니다.
+1. [Vercel Import 페이지](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2FMinaryHub%2Fwind-tunnel-3d)에서 `MinaryHub/wind-tunnel-3d` 저장소를 선택하고 **Deploy**를 클릭합니다.
 2. 이후 `main` 브랜치에 푸시할 때마다 Vercel이 자동으로 재배포합니다.

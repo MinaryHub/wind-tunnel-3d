@@ -344,7 +344,10 @@
           <div class="grid grid-cols-2 gap-1">
             <button data-surface="studio" data-i18n="surfaceStudio" class="surface-btn pill-active py-1.5 rounded-lg border border-[var(--border)] text-[11px] transition">Studio</button>
             <button data-surface="pressure" data-i18n="surfacePressure" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Pressure (Cp)</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
             <button data-surface="oilflow" data-i18n="surfaceOilflow" data-i18n-title="surfaceOilflowTitle" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition" title="Fluorescent oil-flow (wall shear streaks & separation lines)">Oil-Flow</button>
+            <button data-surface="deltacp" data-i18n="surfaceDeltaCp" data-i18n-title="surfaceDeltaCpTitle" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition" title="3D surface pressure difference vs Baseline (A) snapshot">ΔCp (B−A)</button>
             <button data-surface="wireframe" data-i18n="surfaceWireframe" class="surface-btn py-1.5 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Wireframe</button>
           </div>
           <!-- Studio Paint Swatches -->
@@ -490,11 +493,18 @@
             </div>
           </div>
           <div class="space-y-1">
+            <div data-i18n="scaleModeLabel" class="text-[11px] text-[var(--muted-foreground)]">Physical Scale Mode</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button data-scalemode="fit" data-i18n="scaleFit" data-i18n-title="scaleFitTitle" class="scale-mode-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px]" title="Normalize model to wind-tunnel test section size">Fit Tunnel</button>
+              <button data-scalemode="true1to1" data-i18n="scaleTrue" data-i18n-title="scaleTrueTitle" class="scale-mode-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]" title="Preserve real-world physical Re, Area & Force (N) while framing cleanly in tunnel">True 1:1</button>
+            </div>
+          </div>
+          <div class="space-y-1">
             <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
               <span data-i18n="scaleLabel">Model Scale</span>
               <span id="val-scale" class="font-mono tabular-nums text-[var(--foreground)]">1.00x</span>
             </div>
-            <input id="slider-scale" type="range" min="0.50" max="1.60" step="0.05" value="1.00" class="aero-slider" />
+            <input id="slider-scale" type="range" min="0.10" max="4.00" step="0.05" value="1.00" class="aero-slider" />
           </div>
         </div>
 
@@ -504,6 +514,7 @@
           <div class="flex justify-between"><span data-i18n="statModelName" class="text-[var(--muted-foreground)]">Model</span><span id="stat-name" class="font-mono truncate max-w-[155px]">Sports Car</span></div>
           <div class="flex justify-between"><span data-i18n="statTris" class="text-[var(--muted-foreground)]">Triangles</span><span id="stat-tris" class="font-mono tabular-nums">-</span></div>
           <div class="flex justify-between"><span data-i18n="statDims" class="text-[var(--muted-foreground)]">Dimensions (L×W×H)</span><span id="stat-dims" class="font-mono tabular-nums">-</span></div>
+          <div id="row-phys-dims" class="hidden flex justify-between gap-2"><span data-i18n="statPhysDims" class="text-[var(--muted-foreground)] whitespace-nowrap">1:1 Physical</span><span id="stat-phys-dims" class="font-mono tabular-nums text-[var(--primary)] whitespace-nowrap text-right">-</span></div>
           <div class="flex justify-between"><span data-i18n="statMeshHealth" class="text-[var(--muted-foreground)]">Mesh Health</span><span id="stat-mesh-health" class="font-mono">Watertight Mesh</span></div>
           <div class="flex justify-between"><span data-i18n="statSolveTime" class="text-[var(--muted-foreground)]">CFD Solve Time</span><span id="stat-solve-ms" class="font-mono tabular-nums">-</span></div>
         </div>
@@ -559,9 +570,20 @@
           </div>
         </div>
 
+        <!-- Part / Zone Aerodynamic Force Breakdown & Interactive Part Toggle -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1.5 text-[11px]">
+          <div class="flex items-center justify-between gap-1">
+            <span data-i18n="partBreakdownTitle" class="font-medium text-[var(--foreground)]">Part Aero Breakdown & Toggle</span>
+            <button id="btn-reset-parts" data-i18n="resetPartsBtn" class="hidden px-1.5 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] text-[var(--muted-foreground)] whitespace-nowrap shrink-0">Reset All</button>
+          </div>
+          <div id="part-breakdown-list" class="aero-scroll space-y-1 text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]" style="max-height:172px;overflow-y:auto;padding-right:2px;">-</div>
+        </div>
+
         <!-- Wind Tunnel Reliability & Benchmark Validation -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1 text-[11px]">
           <div data-i18n="validationTitle" class="font-medium text-[var(--foreground)] mb-1">Reliability & Benchmark Validation</div>
+          <!-- Automated Physical Validity Diagnostic Badges -->
+          <div id="an-validity-badges" class="flex flex-wrap gap-1 pb-1.5 mb-1 border-b border-[var(--border)]/60"></div>
           <div class="flex justify-between"><span data-i18n="refStdLabel" class="text-[var(--muted-foreground)]">Aero Reference</span><span id="an-ref-standard" class="font-mono tabular-nums">-</span></div>
           <div class="flex justify-between"><span data-i18n="blockageLabel" class="text-[var(--muted-foreground)]">Blockage (Corrected)</span><span id="an-blockage" class="font-mono tabular-nums">-</span></div>
           <div class="flex justify-between"><span data-i18n="machCfLabel" class="text-[var(--muted-foreground)]">Mach (M) / Cf(Re)</span><span id="an-cf" class="font-mono tabular-nums">-</span></div>
@@ -704,6 +726,8 @@
             <div class="flex justify-between"><span>ΔCL</span><span id="ab-dcl">-</span></div>
             <div class="flex justify-between"><span data-i18n="abDeltaDrag">ΔDrag (FD)</span><span id="ab-dfd">-</span></div>
             <div class="flex justify-between"><span data-i18n="abDeltaLift">ΔDownforce / Lift</span><span id="ab-dfl">-</span></div>
+            <div class="flex justify-between pt-1 border-t border-[var(--border)]/40"><span data-i18n="abDeltaCpStats">Surface ΔCp</span><span id="ab-deltacp-stats" class="text-[var(--primary)]">-</span></div>
+            <button id="btn-view-deltacp" data-i18n="abViewDeltaCpBtn" class="w-full mt-1 py-1 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium text-[var(--foreground)]">View 3D ΔCp</button>
           </div>
         </div>
 
@@ -714,7 +738,7 @@
         </div>
 
         <div data-i18n="analysisDisclaimer" class="text-[10px] text-[var(--muted-foreground)] leading-relaxed">
-          ※ Dual CFD engine: Real-Time Hybrid (3D Potential + VLM + BL) & 3D D3Q19 Bouzidi TRT-LES (WebGPU/CPU) · ISA Atmosphere · Q-Vortex · Oil-Flow · Wake Rake.
+          ※ Dual CFD engine: Real-Time Hybrid (3D Potential + VLM + BL) & 3D D3Q19 Bouzidi TRT-LES (WebGPU/CPU) · ISA Atmosphere · 1:1 True-Scale · Part Breakdown · 3D ΔCp.
         </div>
       </section>
     </div>
@@ -1292,11 +1316,12 @@
     return normals;
   }
 
-  function weldAndComputeNormals(rawPositions, rawIndices) {
+  function weldAndComputeNormals(rawPositions, rawIndices, rawPartIds = null) {
     // Weld coincident vertices (within 1e-4) for smooth shading on STL/non-indexed meshes
     const vCount = rawPositions.length / 3;
     const map = new Map();
     const weldedPos = [];
+    const weldedPart = rawPartIds ? [] : null;
     const remap = new Uint32Array(vCount);
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (let i = 0; i < vCount; i++) {
@@ -1309,12 +1334,16 @@
     const qScale = 2500 / diag;
     for (let i = 0; i < vCount; i++) {
       const x = rawPositions[i * 3], y = rawPositions[i * 3 + 1], z = rawPositions[i * 3 + 2];
-      const key = `${Math.round(x * qScale)},${Math.round(y * qScale)},${Math.round(z * qScale)}`;
+      const pid = rawPartIds ? rawPartIds[i] : 0;
+      const key = rawPartIds
+        ? `${pid}|${Math.round(x * qScale)},${Math.round(y * qScale)},${Math.round(z * qScale)}`
+        : `${Math.round(x * qScale)},${Math.round(y * qScale)},${Math.round(z * qScale)}`;
       let id = map.get(key);
       if (id === undefined) {
         id = weldedPos.length / 3;
         map.set(key, id);
         weldedPos.push(x, y, z);
+        if (weldedPart) weldedPart.push(pid);
       }
       remap[i] = id;
     }
@@ -1322,7 +1351,8 @@
     for (let i = 0; i < rawIndices.length; i++) indices[i] = remap[rawIndices[i]];
     const positions = new Float32Array(weldedPos);
     const normals = recomputeSmoothNormals(positions, indices);
-    return { positions, normals, indices };
+    const partIds = weldedPart ? new Uint8Array(weldedPart) : null;
+    return { positions, normals, indices, partIds };
   }
 
   /* ============================================================================
@@ -1532,15 +1562,36 @@
     const vnorms = [];
     const outPos = [];
     const outNorm = [];
+    const outPart = [];
     const outIdx = [];
     let hasNormals = true;
+
+    const groupNameToId = new Map();
+    const customPartNames = {};
+    let currentPartId = 0;
+    let nextCustomId = 12; // >= 12 renders with studio paint instead of automotive special materials
+    const selectGroup = (rawName) => {
+      const clean = String(rawName || '').trim();
+      if (!clean) return;
+      if (groupNameToId.has(clean)) {
+        currentPartId = groupNameToId.get(clean);
+        return;
+      }
+      const id = groupNameToId.size === 0 ? 0 : Math.min(250, nextCustomId++);
+      groupNameToId.set(clean, id);
+      customPartNames[id] = clean;
+      currentPartId = id;
+    };
+
     const lines = text.split(/\r?\n/);
     for (let li = 0; li < lines.length; li++) {
       const line = lines[li].trim();
       if (!line || line[0] === '#') continue;
       const parts = line.split(/\s+/);
       const tag = parts[0];
-      if (tag === 'v' && parts.length >= 4) {
+      if ((tag === 'o' || tag === 'g' || tag === 'usemtl') && parts.length >= 2) {
+        selectGroup(parts.slice(1).join(' '));
+      } else if (tag === 'v' && parts.length >= 4) {
         verts.push(parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3]));
       } else if (tag === 'vn' && parts.length >= 4) {
         vnorms.push(parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3]));
@@ -1566,6 +1617,7 @@
           for (const [vi, ni] of tri) {
             const idx = outPos.length / 3;
             outPos.push(verts[vi * 3] || 0, verts[vi * 3 + 1] || 0, verts[vi * 3 + 2] || 0);
+            outPart.push(currentPartId);
             if (ni >= 0 && ni * 3 + 2 < vnorms.length) {
               outNorm.push(vnorms[ni * 3], vnorms[ni * 3 + 1], vnorms[ni * 3 + 2]);
             } else {
@@ -1580,21 +1632,24 @@
     if (outIdx.length < 3) throw new Error(tr('errObjEmpty'));
     let positions = new Float32Array(outPos);
     let indices = new Uint32Array(outIdx);
+    let partIds = new Uint8Array(outPart);
     let normals;
     if (hasNormals) {
       normals = new Float32Array(outNorm);
     } else {
-      const welded = weldAndComputeNormals(positions, indices);
+      const welded = weldAndComputeNormals(positions, indices, partIds);
       positions = welded.positions;
       normals = welded.normals;
       indices = welded.indices;
+      partIds = welded.partIds || new Uint8Array(positions.length / 3);
     }
     return {
       name: fileName,
       positions,
       normals,
       indices,
-      partIds: new Uint8Array(positions.length / 3),
+      partIds,
+      customPartNames: Object.keys(customPartNames).length > 0 ? customPartNames : null,
       hasWheels: false,
       wheelMeta: null,
     };
@@ -1854,7 +1909,7 @@
    * 5. MODEL NORMALIZATION & ORIENTATION TRANSFORM
    * ========================================================================== */
   function transformModelForTunnel(rawMesh, opts) {
-    // opts: { frontAxis, upAxis, unitMode: 'auto'|'m'|'cm'|'mm', scale, yawDeg, pitchDeg, rideHeight, isPreset }
+    // opts: { frontAxis, upAxis, unitMode: 'auto'|'m'|'cm'|'mm', scaleMode: 'fit'|'true1to1', scale, yawDeg, pitchDeg, rideHeight, isPreset, hiddenParts }
     const vCount = rawMesh.positions.length / 3;
     const tmpPos = new Float32Array(vCount * 3);
     const tmpNorm = new Float32Array(vCount * 3);
@@ -1873,6 +1928,41 @@
       else if (opts.frontAxis === '+z') { fx = -az; fz = ax; }
       return [fx, fy, fz];
     };
+
+    // Catalog available parts across full rawMesh triangles & optionally filter hiddenParts
+    const rawInd = rawMesh.indices;
+    const rawPartIds = rawMesh.partIds;
+    const rawTriCount = rawInd.length / 3;
+    const partTriCounts = new Map();
+    for (let t = 0; t < rawTriCount; t++) {
+      const pid = rawPartIds ? rawPartIds[rawInd[t * 3 + 2]] : 0;
+      partTriCounts.set(pid, (partTriCounts.get(pid) || 0) + 1);
+    }
+    const availableParts = Array.from(partTriCounts.entries())
+      .map(([id, triCount]) => ({ id, triCount }))
+      .sort((a, b) => b.triCount - a.triCount);
+
+    const hiddenSet = (opts.hiddenParts && opts.hiddenParts.size > 0) ? opts.hiddenParts : null;
+    let activeIndices = rawInd;
+    let activeVertMask = null;
+    if (hiddenSet && rawPartIds) {
+      const kept = [];
+      activeVertMask = new Uint8Array(vCount);
+      for (let t = 0; t < rawTriCount; t++) {
+        const ia = rawInd[t * 3], ib = rawInd[t * 3 + 1], ic = rawInd[t * 3 + 2];
+        const pid = rawPartIds[ic];
+        if (hiddenSet.has(pid)) continue;
+        kept.push(ia, ib, ic);
+        activeVertMask[ia] = 1;
+        activeVertMask[ib] = 1;
+        activeVertMask[ic] = 1;
+      }
+      if (kept.length >= 3) {
+        activeIndices = new Uint32Array(kept);
+      } else {
+        activeVertMask = null; // safety fallback: never produce empty mesh
+      }
+    }
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (let i = 0; i < vCount; i++) {
@@ -1893,20 +1983,52 @@
     const spanZ = Math.max(1e-4, maxZ - minZ);
     const maxSpan = Math.max(spanX, spanY, spanZ);
 
-    // Preset models use meter scale; uploaded models support auto-normalize or real CAD units (m / cm / mm)
-    let baseUnitScale = 1.0;
-    if (!opts.isPreset) {
-      if (opts.unitMode === 'm') baseUnitScale = 1.0;
-      else if (opts.unitMode === 'cm') baseUnitScale = 0.01;
-      else if (opts.unitMode === 'mm') baseUnitScale = 0.001;
-      else baseUnitScale = 4.4 / maxSpan;
-      // Guard against extreme out-of-tunnel scales when manual units don't match file
-      const resultingSpan = maxSpan * baseUnitScale;
-      if (opts.unitMode !== 'auto' && (resultingSpan > 7.5 || resultingSpan < 0.2)) {
-        baseUnitScale = clamp(resultingSpan, 0.25, 6.2) / maxSpan;
+    // Physical Scale Mode: 'fit' (tunnel-normalized) vs 'true1to1' (exact physical Re, Area, Force N)
+    const scaleMode = opts.scaleMode === 'true1to1' ? 'true1to1' : 'fit';
+    let normScale = 1.0;
+    let physScale = 1.0;
+
+    if (scaleMode === 'true1to1') {
+      let realUnitMult = 1.0;
+      if (!opts.isPreset) {
+        if (opts.unitMode === 'm') realUnitMult = 1.0;
+        else if (opts.unitMode === 'cm') realUnitMult = 0.01;
+        else if (opts.unitMode === 'mm') realUnitMult = 0.001;
+        else realUnitMult = maxSpan > 150 ? 0.001 : (maxSpan > 25 ? 0.01 : 1.0);
       }
+      const realScale = realUnitMult * opts.scale;
+      const realMaxSpan = maxSpan * realScale;
+      if (realMaxSpan >= 1.2 && realMaxSpan <= 5.2) {
+        normScale = realScale;
+        physScale = 1.0;
+      } else {
+        const targetTunnelSpan = clamp(realMaxSpan, 1.4, 4.8);
+        normScale = targetTunnelSpan / maxSpan;
+        physScale = realMaxSpan / targetTunnelSpan;
+      }
+    } else {
+      // Fit Tunnel mode: preset models use meter scale; uploaded models auto-normalize or use CAD units
+      let baseUnitScale = 1.0;
+      if (!opts.isPreset) {
+        if (opts.unitMode === 'm') baseUnitScale = 1.0;
+        else if (opts.unitMode === 'cm') baseUnitScale = 0.01;
+        else if (opts.unitMode === 'mm') baseUnitScale = 0.001;
+        else baseUnitScale = 4.4 / maxSpan;
+        const resultingSpan = maxSpan * baseUnitScale;
+        if (opts.unitMode !== 'auto' && (resultingSpan > 7.5 || resultingSpan < 0.2)) {
+          baseUnitScale = clamp(resultingSpan, 0.25, 6.2) / maxSpan;
+        }
+      }
+      normScale = baseUnitScale * opts.scale;
+      // Guard tunnel test-section wall clipping at extreme slider scales in Fit mode
+      const tunnelSpan = maxSpan * normScale;
+      if (tunnelSpan > 5.8) {
+        normScale = 5.8 / maxSpan;
+      } else if (tunnelSpan < 0.35) {
+        normScale = 0.35 / maxSpan;
+      }
+      physScale = 1.0;
     }
-    const normScale = baseUnitScale * opts.scale;
 
     // Apply normalization + Pitch (about Z) + Yaw (about Y)
     const yaw = (opts.yawDeg * Math.PI) / 180;
@@ -1933,7 +2055,7 @@
       const fy = py1 + pivotY;
       const fz = -px1 * sy + z * cy;
       outPos[j] = fx; outPos[j + 1] = fy; outPos[j + 2] = fz;
-      if (fy < finalMinY) finalMinY = fy;
+      if ((!activeVertMask || activeVertMask[i]) && fy < finalMinY) finalMinY = fy;
 
       const nx = tmpNorm[j], ny = tmpNorm[j + 1], nz = tmpNorm[j + 2];
       const n1x = nx * cp + ny * sp;
@@ -1944,6 +2066,7 @@
       const nl = Math.hypot(fnx, fny, fnz) || 1;
       outNorm[j] = fnx / nl; outNorm[j + 1] = fny / nl; outNorm[j + 2] = fnz / nl;
     }
+    if (!isFinite(finalMinY)) finalMinY = 0;
 
     // Seat cleanly at rideHeight above floor y = 0
     const yShift = opts.rideHeight - finalMinY;
@@ -1951,18 +2074,28 @@
     for (let i = 0; i < vCount; i++) {
       const j = i * 3;
       outPos[j + 1] += yShift;
+      if (activeVertMask && !activeVertMask[i]) continue;
       const x = outPos[j], y = outPos[j + 1], z = outPos[j + 2];
       if (x < bMinX) bMinX = x; if (x > bMaxX) bMaxX = x;
       if (y < bMinY) bMinY = y; if (y > bMaxY) bMaxY = y;
       if (z < bMinZ) bMinZ = z; if (z > bMaxZ) bMaxZ = z;
     }
 
+    const lenX = Math.max(0.05, bMaxX - bMinX);
+    const lenY = Math.max(0.05, bMaxY - bMinY);
+    const lenZ = Math.max(0.05, bMaxZ - bMinZ);
+
     return {
       name: rawMesh.name,
       positions: outPos,
       normals: outNorm,
-      indices: rawMesh.indices,
+      indices: activeIndices,
       partIds: rawMesh.partIds,
+      availableParts,
+      hiddenParts: hiddenSet ? Array.from(hiddenSet) : [],
+      customPartNames: rawMesh.customPartNames || null,
+      scaleMode,
+      physScale,
       aeroTriEnd: rawMesh.aeroTriEnd || 0,
       hasWheels: rawMesh.hasWheels && opts.isPreset && Math.abs(opts.pitchDeg) < 0.01 && Math.abs(opts.yawDeg) < 0.01 && opts.frontAxis === '-x' && opts.upAxis === 'y',
       wheelMeta: rawMesh.wheelMeta ? {
@@ -1975,9 +2108,12 @@
         minX: bMinX, maxX: bMaxX,
         minY: bMinY, maxY: bMaxY,
         minZ: bMinZ, maxZ: bMaxZ,
-        lenX: bMaxX - bMinX,
-        lenY: bMaxY - bMinY,
-        lenZ: bMaxZ - bMinZ,
+        lenX, lenY, lenZ,
+      },
+      physBounds: {
+        lenX: lenX * physScale,
+        lenY: lenY * physScale,
+        lenZ: lenZ * physScale,
       },
     };
   }
@@ -2438,12 +2574,20 @@
       let fyFrontSum = 0, fyRearSum = 0;
 
       const partIds = mesh.partIds;
+      const partAccum = new Map();
+      const getPartBucket = (pid) => {
+        let b = partAccum.get(pid);
+        if (!b) {
+          b = { id: pid, fx: 0, fy: 0, area: 0, tris: 0 };
+          partAccum.set(pid, b);
+        }
+        return b;
+      };
+
       for (let t = 0; t < triCount; t++) {
         const ia = ind[t * 3], ib = ind[t * 3 + 1], ic = ind[t * 3 + 2];
-        if (partIds) {
-          const pid = partIds[ic];
-          if (pid === 5 || pid === 6 || pid === 7 || pid === 8 || pid === 11) continue;
-        }
+        const pid = partIds ? partIds[ic] : 0;
+        const skipMainCal = partIds && (pid === 5 || pid === 6 || pid === 7 || pid === 8 || pid === 11);
         const a = ia * 3, b = ib * 3, c = ic * 3;
         const e1x = pos[b] - pos[a], e1y = pos[b + 1] - pos[a + 1], e1z = pos[b + 2] - pos[a + 2];
         const e2x = pos[c] - pos[a], e2y = pos[c + 1] - pos[a + 1], e2z = pos[c + 2] - pos[a + 2];
@@ -2453,7 +2597,7 @@
         const area2 = Math.hypot(cx, cy, cz);
         if (area2 < 1e-8) continue;
         const dA = 0.5 * area2;
-        wettedArea += dA;
+
         let tnx = cx / area2, tny = cy / area2, tnz = cz / area2;
         const avgNx = norms[a] + norms[b] + norms[c];
         const avgNy = norms[a + 1] + norms[b + 1] + norms[c + 1];
@@ -2476,6 +2620,15 @@
         const dfx = -cpTri * dA * tnx;
         const dfy = -cpTri * dA * tny;
         const dfz = -cpTri * dA * tnz;
+
+        const pb = getPartBucket(pid);
+        pb.fx += dfx;
+        pb.fy += dfy;
+        pb.area += dA;
+        pb.tris++;
+
+        if (skipMainCal) continue;
+        wettedArea += dA;
         fxP += dfx; fyP += dfy; fzP += dfz;
 
         const rx = tx - refX, ry = ty - refY, rz = tz - refZ;
@@ -2496,15 +2649,19 @@
         else fxBodyZone += Math.max(0, dfx);
       }
 
+      const physScale = mesh.physScale || 1.0;
+      const physScale2 = physScale * physScale;
+
       const frontalArea = proj.frontalArea;
       const planformArea = proj.planformArea;
       const refArea = aeroMode === 'aircraft' ? planformArea : frontalArea;
       const refLength = aeroMode === 'aircraft' ? proj.mac : lenX;
+      const refLengthPhys = refLength * physScale;
 
-      // Reynolds-number-dependent skin friction Cf(Re) with ISA Sutherland viscosity & inlet turbulence transition
+      // Reynolds-number-dependent skin friction Cf(Re) using 1:1 physical length & ISA Sutherland viscosity
       const nu = Math.max(1e-6, flowOpts.nuPhys || 1.51e-5);
       const turbIn = clamp(flowOpts.turbulenceIntensity || 0.008, 0.002, 0.06);
-      const reynolds = Math.max(1e4, (windSpeedMs * refLength) / nu);
+      const reynolds = Math.max(1e4, (windSpeedMs * refLengthPhys) / nu);
       const cfTurb = 0.455 / Math.pow(Math.log10(Math.max(2000, reynolds)), 2.58);
       const cfLam = 1.328 / Math.sqrt(reynolds);
       // Higher freestream turbulence intensity shifts boundary-layer transition earlier (Abu-Ghannam & Shaw trend)
@@ -2512,7 +2669,7 @@
       const turbBlend = smoothstep(2.2e5 * reTrScale, 1.6e6 * reTrScale, reynolds);
       const cfSkin = lerp(cfLam, cfTurb, turbBlend);
 
-      // Maskell/Mercker blockage correction (stronger blockage in tighter LBM domain)
+      // Maskell/Mercker blockage correction (computed in tunnel coordinates)
       const blockageRatio = frontalArea / this.tunnelArea;
       const blockageFactor = isLBM
         ? 1.0 / (1.0 + 2.35 * (frontalArea / (3.6 * 5.4)))
@@ -2541,6 +2698,43 @@
         cl = clamp((fyP * (isLBM ? 0.50 : 0.34) * blockageFactor) / frontalArea, -3.2, 2.2);
         cyCoeff = clamp((fzP * (isLBM ? 0.55 : 0.46) * blockageFactor) / frontalArea, -2.0, 2.0);
       }
+
+      // Per-Part Aerodynamic Force Breakdown (calibrated consistently with total Cd & CL)
+      const availList = mesh.availableParts || [{ id: 0, triCount }];
+      const hiddenLookup = new Set(mesh.hiddenParts || []);
+      let rawPartDragPosSum = 0;
+      let rawPartLiftAbsSum = 0;
+      const rawPartRows = availList.map(ap => {
+        const hidden = hiddenLookup.has(ap.id);
+        const acc = partAccum.get(ap.id);
+        const fxPart = hidden || !acc ? 0 : (acc.fx * pressCal + acc.area * cfSkin) * blockageFactor;
+        const fyPart = hidden || !acc ? 0 : acc.fy * (isLBM ? 0.50 : 0.34) * blockageFactor;
+        if (!hidden && fxPart > 0) rawPartDragPosSum += fxPart;
+        if (!hidden) rawPartLiftAbsSum += Math.abs(fyPart);
+        return {
+          id: ap.id,
+          triCount: ap.triCount,
+          hidden,
+          fxPart,
+          fyPart,
+          areaM2: (acc ? acc.area : 0) * physScale2,
+        };
+      });
+      const dragNorm = rawPartDragPosSum > 1e-5 ? (cd / rawPartDragPosSum) : 0;
+      const partBreakdown = rawPartRows.map(r => {
+        const partCd = r.hidden ? 0 : (dragNorm > 0 ? r.fxPart * dragNorm : 0);
+        const partCl = r.hidden ? 0 : (r.fyPart / Math.max(0.1, refArea));
+        const sharePct = r.hidden ? 0 : (rawPartDragPosSum > 1e-5 ? Math.max(0, Math.round((r.fxPart / rawPartDragPosSum) * 100)) : 0);
+        return {
+          id: r.id,
+          triCount: r.triCount,
+          hidden: r.hidden,
+          cd: partCd,
+          cl: partCl,
+          sharePct,
+          areaM2: r.areaM2,
+        };
+      }).sort((a, b) => (a.hidden === b.hidden ? (b.cd - a.cd) : (a.hidden ? 1 : -1)));
 
       const denomMom = Math.max(0.1, refArea * refLength);
       const momScale = isLBM ? 0.50 : 0.34;
@@ -2596,6 +2790,7 @@
         cpProfile[b] = clamp(lerp(s.cp, 0.88, noseWeight) / betaPG, -1.35, 1.05);
       }
 
+      this.lastVertexCp = vertexCp;
       this.metrics = {
         cd,
         cl,
@@ -2605,14 +2800,17 @@
         clRoll,
         frontBalancePct,
         cop,
-        frontalArea,
-        planformArea,
-        refArea,
+        frontalArea: frontalArea * physScale2,
+        planformArea: planformArea * physScale2,
+        refArea: refArea * physScale2,
+        tunnelFrontalArea: frontalArea,
         aeroMode,
         aspectRatio: proj.aspectRatio,
-        mac: proj.mac,
-        wettedArea,
-        refLength,
+        mac: proj.mac * physScale,
+        wettedArea: wettedArea * physScale2,
+        refLength: refLengthPhys,
+        physScale,
+        scaleMode: mesh.scaleMode || 'fit',
         blockageRatio,
         blockageFactor,
         cfSkin,
@@ -2627,6 +2825,7 @@
         clStd: solveMeta.clStd || 0,
         rollingRoad,
         dragBreakdown,
+        partBreakdown,
         solveMs: solveMeta.solveMs,
         cpProfile,
       };
@@ -3237,7 +3436,7 @@
         }
       `;
 
-      // 1. Model Shader (GGX Clearcoat PBR + Procedural Wind-Tunnel Studio IBL + Carbon Fiber + Brake Calipers + Cp Heatmap)
+      // 1. Model Shader (GGX Clearcoat PBR + Procedural Wind-Tunnel Studio IBL + Carbon Fiber + Brake Calipers + Cp & ΔCp Heatmaps)
       this.modelProg = this.createProgram(
         `#version 300 es
         precision highp float;
@@ -3246,6 +3445,7 @@
         layout(location=2) in float aPart;
         layout(location=3) in float aCp;
         layout(location=4) in vec3 aShear;
+        layout(location=5) in float aDeltaCp;
         uniform mat4 uViewProj;
         uniform float uWheelSpin;
         uniform float uHasWheels;
@@ -3257,6 +3457,7 @@
         flat out float vPart;
         out float vCp;
         out vec3 vShear;
+        out float vDeltaCp;
         void main() {
           vec3 pos = aPos;
           vec3 nrm = aNorm;
@@ -3275,6 +3476,7 @@
           vPart = aPart;
           vCp = aCp;
           vShear = aShear;
+          vDeltaCp = aDeltaCp;
           gl_Position = uViewProj * vec4(pos, 1.0);
         }`,
         `#version 300 es
@@ -3285,9 +3487,10 @@
         flat in float vPart;
         in float vCp;
         in vec3 vShear;
+        in float vDeltaCp;
         uniform vec3 uCamPos;
         uniform vec3 uPaintColor;
-        uniform int uSurfaceMode; // 0=studio, 1=pressure, 2=wireframe-xray, 3=oilflow
+        uniform int uSurfaceMode; // 0=studio, 1=pressure, 2=wireframe-xray, 3=oilflow, 4=deltacp
         uniform float uLightTheme;
         uniform float uTime;
         out vec4 fragColor;
@@ -3358,6 +3561,30 @@
             float line = 1.0 - smoothstep(0.0, 0.042, contour);
             vec3 lit = base * (0.44 + 0.56 * (0.65 * ndl1 + 0.35 * ndl2)) + vec3(0.22) * pow(ndh1, 56.0);
             lit = mix(lit, lit * 0.56, line * 0.50);
+            fragColor = vec4(lit, 1.0);
+            return;
+          }
+
+          if (uSurfaceMode == 4) {
+            // 3D A/B Surface ΔCp (B - A) Diverging Heatmap (-0.60 Blue <- 0.00 Slate -> +0.60 Crimson)
+            float d = clamp(vDeltaCp / 0.60, -1.0, 1.0);
+            vec3 neutral = mix(vec3(0.42, 0.47, 0.54), vec3(0.84, 0.87, 0.91), uLightTheme);
+            vec3 negMid  = vec3(0.10, 0.68, 0.96);
+            vec3 negDeep = vec3(0.06, 0.24, 0.88);
+            vec3 posMid  = vec3(0.98, 0.52, 0.16);
+            vec3 posDeep = vec3(0.90, 0.10, 0.18);
+            vec3 base;
+            if (d < 0.0) {
+              float a = -d;
+              base = a < 0.45 ? mix(neutral, negMid, a / 0.45) : mix(negMid, negDeep, (a - 0.45) / 0.55);
+            } else {
+              float a = d;
+              base = a < 0.45 ? mix(neutral, posMid, a / 0.45) : mix(posMid, posDeep, (a - 0.45) / 0.55);
+            }
+            float contour = abs(fract((vDeltaCp + 2.0) * 10.0) - 0.5);
+            float line = (1.0 - smoothstep(0.0, 0.045, contour)) * smoothstep(0.015, 0.06, abs(vDeltaCp));
+            vec3 lit = base * (0.46 + 0.54 * (0.65 * ndl1 + 0.35 * ndl2)) + vec3(0.20) * pow(ndh1, 52.0);
+            lit = mix(lit, lit * 0.58, line * 0.45);
             fragColor = vec4(lit, 1.0);
             return;
           }
@@ -3913,32 +4140,35 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     }
 
-    uploadModel(mesh, vertexCp, vertexShear) {
+    uploadModel(mesh, vertexCp, vertexShear, vertexDeltaCp = null) {
       if (this.contextLost) return;
       const gl = this.gl;
       if (this.modelVao) gl.deleteVertexArray(this.modelVao);
       if (this.wireVao) gl.deleteVertexArray(this.wireVao);
       for (const b of this.modelBufs) gl.deleteBuffer(b);
       this.modelBufs = [];
+      this.deltaCpBuf = null;
       if (this.wireBuf) { gl.deleteBuffer(this.wireBuf); this.wireBuf = null; }
 
       this.modelVao = gl.createVertexArray();
       gl.bindVertexArray(this.modelVao);
 
-      const bindBuf = (loc, data, size) => {
+      const bindBuf = (loc, data, size, usage = gl.STATIC_DRAW) => {
         const b = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, b);
-        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, data, usage);
         gl.enableVertexAttribArray(loc);
         gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
         this.modelBufs.push(b);
         return b;
       };
+      const vCount = mesh.positions.length / 3;
       bindBuf(0, mesh.positions, 3);
       bindBuf(1, mesh.normals, 3);
       bindBuf(2, Float32Array.from(mesh.partIds), 1);
       bindBuf(3, vertexCp, 1);
       bindBuf(4, vertexShear || new Float32Array(mesh.positions.length), 3);
+      this.deltaCpBuf = bindBuf(5, vertexDeltaCp || new Float32Array(vCount), 1, gl.DYNAMIC_DRAW);
 
       const ibo = gl.createBuffer();
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
@@ -3971,6 +4201,13 @@
       this.modelHasWheels = !!mesh.hasWheels;
       if (mesh.wheelMeta) this.wheelMeta = mesh.wheelMeta;
       this.modelBounds = mesh.bounds;
+    }
+
+    updateDeltaCpBuffer(vertexDeltaCp) {
+      if (this.contextLost || !this.deltaCpBuf || !vertexDeltaCp) return;
+      const gl = this.gl;
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.deltaCpBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, vertexDeltaCp, gl.DYNAMIC_DRAW);
     }
 
     uploadStreamlines(geom) {
@@ -4137,11 +4374,12 @@
       gl.bindVertexArray(this.cageVao);
       gl.drawArrays(gl.LINES, 0, this.cageCount);
 
-      // 3. 3D Vehicle / Uploaded Model (GGX Clearcoat PBR / Cp / Oil-Flow LIC / Wireframe)
+      // 3. 3D Vehicle / Uploaded Model (GGX Clearcoat PBR / Cp / Oil-Flow LIC / ΔCp / Wireframe)
       if (this.modelVao && this.modelIndexCount > 0) {
         const surfaceMode = state.surfaceMode === 'studio' ? 0
           : state.surfaceMode === 'pressure' ? 1
-          : state.surfaceMode === 'oilflow' ? 3 : 2;
+          : state.surfaceMode === 'oilflow' ? 3
+          : state.surfaceMode === 'deltacp' ? 4 : 2;
         const paintRGB = PAINT_PALETTE[state.paintColor] || PAINT_PALETTE.silver;
         gl.useProgram(this.modelProg);
         gl.uniformMatrix4fv(gl.getUniformLocation(this.modelProg, 'uViewProj'), false, viewProj);
@@ -4444,7 +4682,7 @@
     pitchDeg: 0,
     rideHeight: 0,
     rollingRoad: true,
-    surfaceMode: 'studio',     // studio | pressure | oilflow | wireframe
+    surfaceMode: 'studio',     // studio | pressure | oilflow | deltacp | wireframe
     paintColor: 'red',         // silver | red | blue | graphite | green
     colorMap: 'velocity',      // velocity | pressure | turbulence | smoke
     showVortexCores: false,
@@ -4461,6 +4699,7 @@
     probePos: [2.8, 0.85, 0.0],
     tapMode: false,
     unitMode: 'auto',          // auto | m | cm | mm
+    scaleMode: 'fit',          // fit | true1to1
     frontAxis: '-x',
     upAxis: 'y',
     scale: 1.0,
@@ -4468,6 +4707,8 @@
   };
 
   let baselineSnapshot = null;
+  let lastDeltaCpStats = null;
+  let hiddenParts = new Set();
   let lastPolarData = null;
   let lastAeroMap = null;
   let aeroMapMetric = 'cd';
@@ -4489,6 +4730,16 @@
     return (activeTransformedMesh && activeTransformedMesh.name) || 'Custom Model';
   }
 
+  function getActiveModelKey() {
+    return state.isPreset ? `preset:${state.preset}` : `custom:${(rawActiveMesh && rawActiveMesh.name) || 'model'}`;
+  }
+
+  function getPartDisplayName(partId, customNames = null) {
+    if (customNames && customNames[partId]) return customNames[partId];
+    if (partId >= 0 && partId <= 11) return tr(`partName${partId}`);
+    return `Part #${partId}`;
+  }
+
   function getHealthLabel(health) {
     if (!health) return tr('healthClosed');
     if (health.code === 'glb') return tr('healthGlb');
@@ -4497,6 +4748,166 @@
       return tr('healthOpen', Math.round((health.openRatio || 0) * 100));
     }
     return tr('healthClosed');
+  }
+
+  function computeVertexDeltaCp(mesh, currentVertexCp) {
+    const vCount = mesh ? mesh.positions.length / 3 : 0;
+    const arr = new Float32Array(vCount);
+    if (!baselineSnapshot || !mesh || !currentVertexCp || vCount === 0) {
+      return { arr, rms: 0, maxPos: 0, minNeg: 0, active: false };
+    }
+    const sameTopo = baselineSnapshot.vertexCp
+      && baselineSnapshot.vertexCp.length === currentVertexCp.length
+      && baselineSnapshot.modelKey === getActiveModelKey();
+
+    if (sameTopo) {
+      const baseCp = baselineSnapshot.vertexCp;
+      for (let i = 0; i < vCount; i++) {
+        arr[i] = clamp(currentVertexCp[i] - baseCp[i], -1.5, 1.5);
+      }
+    } else if (baselineSnapshot.cpGrid) {
+      // Spatial fallback: sample baseline 3D Cp field at vertex outer-normal offset
+      const pos = mesh.positions, norms = mesh.normals;
+      const g = baselineSnapshot.cpGrid;
+      const { nx, ny, nz, dx, dy, dz, xMin, yMin, zMin } = solver;
+      const off = Math.max(dx, dy) * 1.05;
+      for (let i = 0; i < vCount; i++) {
+        const j = i * 3;
+        const x = pos[j] + norms[j] * off;
+        const y = Math.max(0.03, pos[j + 1] + norms[j + 1] * off);
+        const z = pos[j + 2] + norms[j + 2] * off;
+        const gi = clamp(Math.round((x - xMin) / dx), 0, nx - 1);
+        const gj = clamp(Math.round((y - yMin) / dy), 0, ny - 1);
+        const gk = clamp(Math.round((z - zMin) / dz), 0, nz - 1);
+        const baseVal = g[(gk * ny + gj) * nx + gi] || 0;
+        arr[i] = clamp(currentVertexCp[i] - baseVal, -1.5, 1.5);
+      }
+    }
+
+    // Aggregate RMS and Peak ±ΔCp over active (visible) vertices only
+    const ind = mesh.indices;
+    const seen = new Uint8Array(vCount);
+    let sum2 = 0, cnt = 0, maxPos = 0, minNeg = 0;
+    for (let k = 0; k < ind.length; k++) {
+      const vi = ind[k];
+      if (seen[vi]) continue;
+      seen[vi] = 1;
+      const d = arr[vi];
+      sum2 += d * d;
+      cnt++;
+      if (d > maxPos) maxPos = d;
+      if (d < minNeg) minNeg = d;
+    }
+    const rms = cnt > 0 ? Math.sqrt(sum2 / cnt) : 0;
+    return { arr, rms, maxPos, minNeg, active: true };
+  }
+
+  function computeValidityDiagnostics() {
+    const m = solver.metrics;
+    const badges = [];
+    const blkPct = (m.blockageRatio || 0) * 100;
+    if (blkPct < 5.0) {
+      badges.push({ id: 'blockage', level: 'ok', label: tr('valBlkOk', blkPct.toFixed(1)) });
+    } else if (blkPct <= 10.0) {
+      badges.push({ id: 'blockage', level: 'info', label: tr('valBlkCorr', blkPct.toFixed(1)) });
+    } else {
+      badges.push({ id: 'blockage', level: 'warn', label: tr('valBlkHigh', blkPct.toFixed(1)) });
+    }
+
+    const ma = m.mach || 0;
+    if (ma < 0.30) {
+      badges.push({ id: 'mach', level: 'ok', label: tr('valMaOk', ma.toFixed(2)) });
+    } else if (ma <= 0.65) {
+      badges.push({ id: 'mach', level: 'info', label: tr('valMaPg', ma.toFixed(2)) });
+    } else {
+      badges.push({ id: 'mach', level: 'warn', label: tr('valMaHigh', ma.toFixed(2)) });
+    }
+
+    const div = m.divRms || 0;
+    if (div < 0.035) {
+      badges.push({ id: 'div', level: 'ok', label: tr('valDivOk', div.toFixed(3)) });
+    } else if (div <= 0.09) {
+      badges.push({ id: 'div', level: 'warn', label: tr('valDivMed', div.toFixed(3)) });
+    } else {
+      badges.push({ id: 'div', level: 'bad', label: tr('valDivHigh', div.toFixed(3)) });
+    }
+
+    const health = (rawActiveMesh && rawActiveMesh.health) || { openRatio: 0 };
+    if ((health.openRatio || 0) > 0.08) {
+      badges.push({ id: 'mesh', level: 'warn', label: tr('valMeshOpen', Math.round(health.openRatio * 100)) });
+    } else {
+      badges.push({ id: 'mesh', level: 'ok', label: tr('valMeshOk') });
+    }
+
+    if (state.scaleMode === 'true1to1') {
+      const mult = (m.physScale || 1.0).toFixed(2);
+      badges.push({ id: 'scale', level: 'info', label: tr('valScaleTrue', mult) });
+    }
+    return badges;
+  }
+
+  function renderValidityBadges() {
+    const el = document.getElementById('an-validity-badges');
+    if (!el) return;
+    const badges = computeValidityDiagnostics();
+    const styles = {
+      ok:   'color:#10b981;border-color:rgba(16,185,129,0.42);background:rgba(16,185,129,0.12);',
+      info: 'color:#38bdf8;border-color:rgba(56,189,248,0.42);background:rgba(56,189,248,0.12);',
+      warn: 'color:#f59e0b;border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.12);',
+      bad:  'color:#ef4444;border-color:rgba(239,68,68,0.48);background:rgba(239,68,68,0.14);',
+    };
+    el.innerHTML = badges.map(b =>
+      `<span class="px-1.5 py-0.5 rounded-md border text-[10px] font-mono tabular-nums whitespace-nowrap" style="${styles[b.level] || styles.info}">${b.label}</span>`
+    ).join('');
+  }
+
+  function renderPartBreakdown(q, areaForForce) {
+    const listEl = document.getElementById('part-breakdown-list');
+    const resetBtn = document.getElementById('btn-reset-parts');
+    if (!listEl || !activeTransformedMesh) return;
+    const parts = solver.metrics.partBreakdown || [];
+    if (resetBtn) resetBtn.classList.toggle('hidden', hiddenParts.size === 0);
+    if (parts.length <= 1 && hiddenParts.size === 0) {
+      const only = parts[0];
+      if (!only) {
+        listEl.textContent = tr('partSingleMesh');
+        return;
+      }
+      const pName = getPartDisplayName(only.id, activeTransformedMesh.customPartNames);
+      const fdN = Math.round(only.cd * q * areaForForce);
+      listEl.innerHTML = `<div class="space-y-1">
+        <div class="flex items-center justify-between gap-1 text-[var(--foreground)]">
+          <span class="truncate">${pName}</span>
+          <span class="whitespace-nowrap">Cd ${only.cd.toFixed(3)} · ${fdN} N (100%)</span>
+        </div>
+        <div class="text-[var(--muted-foreground)]">${tr('partSingleMesh')}</div>
+      </div>`;
+      return;
+    }
+
+    const customNames = activeTransformedMesh.customPartNames;
+    listEl.innerHTML = parts.map(p => {
+      const name = getPartDisplayName(p.id, customNames);
+      const fdN = Math.round(p.cd * q * areaForForce);
+      const checked = !p.hidden;
+      const barW = p.hidden ? 0 : clamp(p.sharePct, 0, 100);
+      const rowOpacity = p.hidden ? 'opacity:0.48;' : '';
+      const valHtml = p.hidden
+        ? `<span class="text-[var(--muted-foreground)] whitespace-nowrap">${tr('partHiddenTag')}</span>`
+        : `<span class="whitespace-nowrap text-[var(--foreground)]">${p.cd >= 0 ? '+' : ''}${p.cd.toFixed(3)} · ${fdN}N (${p.sharePct}%)</span>`;
+      return `<label class="block py-1 border-b border-[var(--border)]/40 cursor-pointer" style="${rowOpacity}">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="flex items-center gap-1.5 min-w-0">
+            <input type="checkbox" data-part-id="${p.id}" class="part-toggle-chk w-3.5 h-3.5 accent-[var(--primary)] cursor-pointer shrink-0" ${checked ? 'checked' : ''} />
+            <span class="truncate text-[var(--foreground)]" title="${name} (${p.triCount.toLocaleString()} tris)">${name}</span>
+          </span>
+          ${valHtml}
+        </div>
+        <div class="w-full rounded-full overflow-hidden mt-1" style="height:4px;background:rgba(148,163,184,0.18);">
+          <div style="width:${barW}%;height:100%;background:${p.cd >= 0 ? '#38bdf8' : '#10b981'};"></div>
+        </div>
+      </label>`;
+    }).join('');
   }
 
   const presetCache = {};
@@ -4831,6 +5242,15 @@
     const elDf = document.getElementById('ab-dfl');
     elDf.textContent = fmtInt(dDf, ' N');
     elDf.style.color = dDf >= 0 ? '#38bdf8' : '#f59e0b';
+
+    const elDcp = document.getElementById('ab-deltacp-stats');
+    if (elDcp) {
+      if (lastDeltaCpStats && lastDeltaCpStats.active) {
+        elDcp.textContent = `RMS ${lastDeltaCpStats.rms.toFixed(3)} (${lastDeltaCpStats.minNeg.toFixed(2)}/+${lastDeltaCpStats.maxPos.toFixed(2)})`;
+      } else {
+        elDcp.textContent = 'RMS 0.000';
+      }
+    }
   }
 
   // ISA Standard Atmosphere (0 - 12,000 m) + Sutherland Kinematic Viscosity + Speed of Sound
@@ -5207,6 +5627,8 @@
       refEl.style.color = 'var(--muted-foreground)';
     }
 
+    renderPartBreakdown(q, areaForForce);
+    renderValidityBadges();
     updateBaselineComparison(fd, fl);
     updateProbeReadout();
     refreshPressureTaps();
@@ -5219,7 +5641,14 @@
     const lMax = document.getElementById('legend-max');
     const lBar = document.getElementById('legend-bar');
 
-    if (state.surfaceMode === 'oilflow') {
+    if (state.surfaceMode === 'deltacp') {
+      lTitle.textContent = tr('legendDeltaCpTitle');
+      lUnit.textContent = tr('legendDeltaCpUnit');
+      lMin.textContent = '-0.60';
+      lMid.textContent = '0.00';
+      lMax.textContent = '+0.60';
+      lBar.style.background = 'linear-gradient(90deg, #0f3de0, #1aadef, #94a3b8, #fa8529, #e61a2e)';
+    } else if (state.surfaceMode === 'oilflow') {
       lTitle.textContent = tr('legendOilTitle');
       lUnit.textContent = tr('legendOilUnit');
       lMin.textContent = tr('legendOilMin');
@@ -5289,7 +5718,7 @@
       const lbmRes = await lbmEngine.run(activeTransformedMesh, {
         windSpeedMs: state.windSpeedKmh / 3.6,
         rollingRoad: state.rollingRoad,
-        refArea: mPrev.refArea || mPrev.frontalArea,
+        refArea: mPrev.tunnelFrontalArea || mPrev.frontalArea,
         blockageFactor: mPrev.blockageFactor || 0.90,
         turbulenceIntensity: state.turbulenceIntensity,
       }, (pct, step, total, cd, cl) => {
@@ -5312,7 +5741,9 @@
         pitchDeg: state.pitchDeg,
         preset: state.isPreset ? state.preset : 'custom',
       });
-      renderer.uploadModel(activeTransformedMesh, vertexCp, solver.lastVertexShear);
+      const deltaCpRes = computeVertexDeltaCp(activeTransformedMesh, vertexCp);
+      lastDeltaCpStats = deltaCpRes;
+      renderer.uploadModel(activeTransformedMesh, vertexCp, solver.lastVertexShear, deltaCpRes.arr);
       renderer.updateCopMarker(solver.metrics, activeTransformedMesh.bounds);
       renderer.uploadVortexCores(solver.computeVortexCoreGeometry(activeTransformedMesh.bounds));
       rebuildStreamlines();
@@ -5336,11 +5767,24 @@
   function updateModelMetadataUI() {
     if (!activeTransformedMesh) return;
     const b = activeTransformedMesh.bounds;
+    const pb = activeTransformedMesh.physBounds || b;
+    const physScale = activeTransformedMesh.physScale || 1.0;
     const dispName = getActiveModelDisplayName();
     document.getElementById('active-model-label').textContent = state.isPreset ? `${dispName} ${tr('defaultSuffix')}` : dispName;
     document.getElementById('stat-name').textContent = dispName;
     document.getElementById('stat-tris').textContent = (activeTransformedMesh.indices.length / 3).toLocaleString();
     document.getElementById('stat-dims').textContent = `${b.lenX.toFixed(2)}×${b.lenZ.toFixed(2)}×${b.lenY.toFixed(2)} m`;
+    const physRow = document.getElementById('row-phys-dims');
+    const physEl = document.getElementById('stat-phys-dims');
+    if (physRow && physEl) {
+      const showPhys = state.scaleMode === 'true1to1';
+      physRow.classList.toggle('hidden', !showPhys);
+      if (showPhys) {
+        const dec = pb.lenX >= 10 ? 1 : 2;
+        const multTag = Math.abs(physScale - 1.0) > 0.01 ? ` ×${physScale.toFixed(2)}` : '';
+        physEl.textContent = `${pb.lenX.toFixed(dec)}×${pb.lenZ.toFixed(dec)}×${pb.lenY.toFixed(dec)}m${multTag}`;
+      }
+    }
     const health = (rawActiveMesh && rawActiveMesh.health) || { code: 'closed', openRatio: 0, flipped: false };
     const healthEl = document.getElementById('stat-mesh-health');
     healthEl.textContent = getHealthLabel(health);
@@ -5355,11 +5799,13 @@
       frontAxis: state.frontAxis,
       upAxis: state.upAxis,
       unitMode: state.unitMode,
+      scaleMode: state.scaleMode,
       scale: state.scale,
       yawDeg: state.yawDeg,
       pitchDeg: state.pitchDeg,
       rideHeight: state.rideHeight,
       isPreset: state.isPreset,
+      hiddenParts,
     });
     const vertexCp = solver.solve(activeTransformedMesh, {
       windSpeedMs: state.windSpeedKmh / 3.6,
@@ -5374,7 +5820,9 @@
     });
     solver.metrics.strouhal = 0;
     solver.metrics.peakFreqHz = 0;
-    renderer.uploadModel(activeTransformedMesh, vertexCp, solver.lastVertexShear);
+    const deltaCpRes = computeVertexDeltaCp(activeTransformedMesh, vertexCp);
+    lastDeltaCpStats = deltaCpRes;
+    renderer.uploadModel(activeTransformedMesh, vertexCp, solver.lastVertexShear, deltaCpRes.arr);
     renderer.updateCopMarker(solver.metrics, activeTransformedMesh.bounds);
     renderer.uploadVortexCores(solver.computeVortexCoreGeometry(activeTransformedMesh.bounds));
     if (state.showProbe) renderer.updateProbeMarker(state.probePos);
@@ -5414,6 +5862,7 @@
         throw new Error(tr('errUnsupportedExt', ext));
       }
       rawActiveMesh = validateAndRepairMesh(parsed);
+      hiddenParts.clear();
       state.isPreset = false;
       state.preset = 'custom';
       state.frontAxis = '-x';
@@ -5490,6 +5939,7 @@
     state.frontAxis = '-x';
     state.upAxis = 'y';
     state.scale = 1.0;
+    hiddenParts.clear();
     pressureTaps = [];
     if (!opts.preserveClearance) {
       state.rideHeight = defaultRideHeightForPreset(normKey);
@@ -5546,6 +5996,7 @@
       if (state.yawDeg !== 0) params.set('yaw', String(state.yawDeg));
       if (state.pitchDeg !== 0) params.set('pitch', String(state.pitchDeg));
       if (state.rideHeight !== 0) params.set('clearance', state.rideHeight.toFixed(2));
+      if (state.scaleMode !== 'fit') params.set('scalemode', state.scaleMode);
       if (state.surfaceMode !== 'studio') params.set('surface', state.surfaceMode);
       if (state.colorMap !== 'velocity') params.set('colormap', state.colorMap);
       if (state.sliceMode !== 'off') params.set('slice', state.sliceMode);
@@ -5769,6 +6220,9 @@
       state.surfaceMode = btn.dataset.surface;
       syncButtonGroup('.surface-btn', state.surfaceMode, 'surface');
       updateLegendAndTelemetry();
+      if (state.surfaceMode === 'deltacp' && !baselineSnapshot) {
+        showToast(tr('toastNeedBaselineDeltaCp'));
+      }
     });
   });
   document.querySelectorAll('.paint-btn').forEach(btn => {
@@ -5862,11 +6316,63 @@
       rebuildModelAndSolve();
     });
   });
+  document.querySelectorAll('.scale-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.scaleMode = btn.dataset.scalemode === 'true1to1' ? 'true1to1' : 'fit';
+      syncButtonGroup('.scale-mode-btn', state.scaleMode, 'scalemode');
+      rebuildModelAndSolve();
+      if (state.scaleMode === 'true1to1') {
+        showToast(tr('toastScaleModeTrue', (solver.metrics.physScale || 1.0).toFixed(2)));
+      } else {
+        showToast(tr('toastScaleModeFit'));
+      }
+    });
+  });
   document.getElementById('slider-scale').addEventListener('input', e => {
     state.scale = parseFloat(e.target.value);
     document.getElementById('val-scale').textContent = `${state.scale.toFixed(2)}x`;
     scheduleSolve();
   });
+
+  // Interactive Part On/Off Toggle (modifies active geometry, voxelization & CFD forces)
+  function setPartVisible(partId, visible, announce = true) {
+    if (!activeTransformedMesh) return false;
+    const avail = activeTransformedMesh.availableParts || [];
+    if (!visible) {
+      const visibleCount = avail.filter(p => !hiddenParts.has(p.id)).length;
+      if (visibleCount <= 1 && !hiddenParts.has(partId)) {
+        if (announce) showToast(tr('toastKeepOnePart'), true);
+        updateLegendAndTelemetry();
+        return false;
+      }
+      hiddenParts.add(partId);
+    } else {
+      hiddenParts.delete(partId);
+    }
+    const pName = getPartDisplayName(partId, activeTransformedMesh.customPartNames);
+    rebuildModelAndSolve();
+    if (announce) showToast(tr('toastPartToggled', pName, visible));
+    return true;
+  }
+
+  const partListEl = document.getElementById('part-breakdown-list');
+  if (partListEl) {
+    partListEl.addEventListener('change', e => {
+      const chk = e.target.closest('.part-toggle-chk');
+      if (!chk) return;
+      const pid = parseInt(chk.dataset.partId, 10);
+      if (isNaN(pid)) return;
+      setPartVisible(pid, chk.checked, true);
+    });
+  }
+  const resetPartsBtn = document.getElementById('btn-reset-parts');
+  if (resetPartsBtn) {
+    resetPartsBtn.addEventListener('click', () => {
+      hiddenParts.clear();
+      rebuildModelAndSolve();
+      showToast(tr('toastPartsReset'));
+    });
+  }
 
   // CFD Solver Engine Mode Controls (Phase 1 Hybrid vs Phase 2 3D LBM-LES)
   function setSolverMode(mode, triggerRun = true) {
@@ -6032,11 +6538,13 @@
         frontAxis: state.frontAxis,
         upAxis: state.upAxis,
         unitMode: state.unitMode,
+        scaleMode: state.scaleMode,
         scale: state.scale,
         yawDeg,
         pitchDeg,
         rideHeight: state.rideHeight,
         isPreset: state.isPreset,
+        hiddenParts,
       });
       tempSolver.solve(msh, {
         windSpeedMs: U,
@@ -6178,11 +6686,13 @@
           frontAxis: state.frontAxis,
           upAxis: state.upAxis,
           unitMode: state.unitMode,
+          scaleMode: state.scaleMode,
           scale: state.scale,
           yawDeg: state.yawDeg,
           pitchDeg,
           rideHeight,
           isPreset: state.isPreset,
+          hiddenParts,
         });
         tempSolver.solve(msh, {
           windSpeedMs: U,
@@ -6366,26 +6876,46 @@
     const areaForForce = m.refArea || m.frontalArea;
     baselineSnapshot = {
       label: `${getActiveModelDisplayName()} [${m.solverTag}] (${state.windSpeedKmh}km/h, yaw ${state.yawDeg}°, pitch ${state.pitchDeg}°)`,
+      modelKey: getActiveModelKey(),
       cd: m.cd,
       cl: m.cl,
       fd: m.cd * q * areaForForce,
       fl: m.cl * q * areaForForce,
       frontBalancePct: m.frontBalancePct,
+      vertexCp: solver.lastVertexCp ? new Float32Array(solver.lastVertexCp) : null,
+      cpGrid: solver.cpGrid ? new Float32Array(solver.cpGrid) : null,
     };
+    const deltaCpRes = computeVertexDeltaCp(activeTransformedMesh, solver.lastVertexCp);
+    lastDeltaCpStats = deltaCpRes;
+    renderer.updateDeltaCpBuffer(deltaCpRes.arr);
     updateLegendAndTelemetry();
     showToast(tr('toastBaseSaved'));
   });
   document.getElementById('btn-clear-baseline').addEventListener('click', () => {
     baselineSnapshot = null;
+    lastDeltaCpStats = null;
+    if (activeTransformedMesh) {
+      renderer.updateDeltaCpBuffer(new Float32Array(activeTransformedMesh.positions.length / 3));
+    }
     updateLegendAndTelemetry();
     showToast(tr('toastBaseCleared'));
   });
+  const btnViewDeltaCp = document.getElementById('btn-view-deltacp');
+  if (btnViewDeltaCp) {
+    btnViewDeltaCp.addEventListener('click', () => {
+      state.surfaceMode = 'deltacp';
+      syncButtonGroup('.surface-btn', 'deltacp', 'surface');
+      updateLegendAndTelemetry();
+      showToast(tr('toastDeltaCpActive'));
+    });
+  }
 
   function buildReportObject() {
     const U = state.windSpeedKmh / 3.6;
     const q = 0.5 * state.airDensity * U * U;
     const m = solver.metrics;
     const areaForForce = m.refArea || m.frontalArea;
+    const customNames = activeTransformedMesh ? activeTransformedMesh.customPartNames : null;
     return {
       tool: 'AERO LAB 3D Wind Tunnel',
       timestamp: new Date().toISOString(),
@@ -6407,6 +6937,8 @@
         pitchDeg: state.pitchDeg,
         rideHeightM: state.rideHeight,
         rollingRoad: state.rollingRoad,
+        scaleMode: state.scaleMode,
+        physicalScaleMultiplier: Number((m.physScale || 1.0).toFixed(4)),
         aeroStandard: m.aeroMode,
       },
       results: {
@@ -6440,7 +6972,23 @@
         massDivergenceRms: Number((m.divRms || 0).toFixed(5)),
         dragBreakdownPct: m.dragBreakdown,
         centerOfPressureM: m.cop.map(v => Number(v.toFixed(3))),
+        deltaCpStats: lastDeltaCpStats && lastDeltaCpStats.active ? {
+          rms: Number(lastDeltaCpStats.rms.toFixed(4)),
+          maxPos: Number(lastDeltaCpStats.maxPos.toFixed(4)),
+          minNeg: Number(lastDeltaCpStats.minNeg.toFixed(4)),
+        } : null,
       },
+      validityDiagnostics: computeValidityDiagnostics(),
+      partBreakdown: (m.partBreakdown || []).map(p => ({
+        id: p.id,
+        name: getPartDisplayName(p.id, customNames),
+        visible: !p.hidden,
+        triangles: p.triCount,
+        cd: Number(p.cd.toFixed(4)),
+        cl: Number(p.cl.toFixed(4)),
+        dragForceN: Number((p.cd * q * areaForForce).toFixed(1)),
+        dragSharePct: p.sharePct,
+      })),
       pressureTaps: pressureTaps.map((t, i) => ({
         id: i + 1,
         posM: t.pos.map(v => Number(v.toFixed(3))),
@@ -6474,6 +7022,7 @@
       ['Metric', 'Value', 'Unit'],
       ['Model', r.model, ''],
       ['Solver Engine', r.solverEngine, ''],
+      ['Scale Mode', r.conditions.scaleMode, `x${r.conditions.physicalScaleMultiplier}`],
       ['Aero Standard', r.conditions.aeroStandard, ''],
       ['Wind Speed', r.conditions.windSpeedKmh, 'km/h'],
       ['Altitude (ISA)', r.conditions.altitudeM, 'm'],
@@ -6511,6 +7060,12 @@
       ['Solver Residual', r.results.solverResidual, ''],
       ['Mass Divergence RMS', r.results.massDivergenceRms, ''],
     ];
+    if (r.partBreakdown && r.partBreakdown.length > 0) {
+      rows.push(['--- Part Breakdown ---', '', '']);
+      for (const p of r.partBreakdown) {
+        rows.push([`Part: ${p.name}`, p.visible ? p.cd : 'HIDDEN', p.visible ? `${p.dragForceN} N (${p.dragSharePct}%)` : '']);
+      }
+    }
     const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     downloadFile(`${state.preset || 'custom'}_aero_report.csv`, csv, 'text/csv;charset=utf-8');
     showToast(tr('toastCsvExport'));
@@ -6532,6 +7087,10 @@
     setLang: (lang, announce = false) => applyLanguage(lang, announce),
     getLang: () => currentLang,
     setSolverMode,
+    setPartVisible,
+    getHiddenParts: () => Array.from(hiddenParts),
+    getDeltaCpStats: () => lastDeltaCpStats,
+    computeValidityDiagnostics,
     runLBMSimulation,
     runParametricSweep,
     run2DAeroMap,
@@ -6599,8 +7158,13 @@
         document.getElementById('slider-clearance').value = String(state.rideHeight);
         document.getElementById('val-clearance').textContent = `${state.rideHeight.toFixed(2)} m`;
       }
+      const scaleModeParam = params.get('scalemode');
+      if (scaleModeParam && ['fit', 'true1to1'].includes(scaleModeParam)) {
+        state.scaleMode = scaleModeParam;
+        syncButtonGroup('.scale-mode-btn', scaleModeParam, 'scalemode');
+      }
       const surface = params.get('surface');
-      if (surface && ['studio', 'pressure', 'oilflow', 'wireframe'].includes(surface)) {
+      if (surface && ['studio', 'pressure', 'oilflow', 'deltacp', 'wireframe'].includes(surface)) {
         state.surfaceMode = surface;
         syncButtonGroup('.surface-btn', surface, 'surface');
       }
