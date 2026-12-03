@@ -239,9 +239,21 @@
             <button data-solver="lbm" data-i18n="solverLbmBtn" data-i18n-title="solverLbmTitle" class="solver-btn py-1.5 px-2 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition" title="Unsteady 3D D3Q19 Bouzidi TRT + Smagorinsky LES solver (WebGPU/CPU)">3D LBM-LES CFD</button>
           </div>
           <div id="lbm-status-box" class="hidden rounded-lg bg-[var(--background)]/60 border border-[var(--border)] p-2 space-y-1.5 text-[10px]">
-            <div class="flex items-center justify-between">
-              <span id="lbm-status-text" class="text-[var(--foreground)] font-medium">D3Q19 TRT-LES Idle</span>
-              <button id="btn-run-lbm" data-i18n="lbmRecalc" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium text-[var(--foreground)]">Recalc</button>
+            <div class="flex items-center justify-between gap-1">
+              <span id="lbm-status-text" class="text-[var(--foreground)] font-medium truncate">D3Q19 TRT-LES Idle</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button id="btn-lbm-gci" data-i18n="lbmGciBtn" data-i18n-title="lbmGciTitle" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium text-[var(--primary)] whitespace-nowrap" title="Run 2-grid Richardson / Roache Grid Convergence Index (Coarse vs Standard)">GCI Check</button>
+                <button id="btn-run-lbm" data-i18n="lbmRecalc" class="px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium text-[var(--foreground)] whitespace-nowrap">Recalc</button>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[var(--muted-foreground)]" data-i18n="lbmGridResLabel">3D Lattice Resolution</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button data-lbmgrid="coarse" data-i18n="lbmGridCoarse" class="lbm-grid-btn py-0.5 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Coarse</button>
+                <button data-lbmgrid="standard" data-i18n="lbmGridStandard" class="lbm-grid-btn pill-active py-0.5 rounded-md border border-[var(--border)] text-[10px] transition">Standard</button>
+                <button data-lbmgrid="fine" data-i18n="lbmGridFine" class="lbm-grid-btn py-0.5 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Fine</button>
+              </div>
+              <div id="lbm-gci-readout" class="font-mono text-[var(--primary)] truncate"></div>
             </div>
             <div class="w-full rounded-full overflow-hidden" style="height:5px;background:rgba(128,128,128,0.22);">
               <div id="lbm-progress-bar" style="width:0%;height:100%;background:#38bdf8;transition:width 0.12s ease;"></div>
@@ -389,10 +401,11 @@
             <span data-i18n="streamlinesTitle" class="font-medium text-[var(--foreground)]">3D Smoke Streamlines</span>
             <input id="chk-streamlines" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
           </div>
-          <div class="grid grid-cols-3 gap-1">
-            <button data-rake="vertical" data-i18n="rakeVertical" class="rake-btn pill-active py-1 rounded-md border border-[var(--border)] text-[11px] transition">Vertical</button>
-            <button data-rake="horizontal" data-i18n="rakeHorizontal" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">Horizontal</button>
-            <button data-rake="grid" data-i18n="rakeGrid" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] transition">3D Matrix</button>
+          <div class="grid grid-cols-4 gap-1">
+            <button data-rake="vertical" data-i18n="rakeVertical" class="rake-btn pill-active py-1 rounded-md border border-[var(--border)] text-[10px] transition">Vertical</button>
+            <button data-rake="horizontal" data-i18n="rakeHorizontal" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] transition">Horizontal</button>
+            <button data-rake="grid" data-i18n="rakeGrid" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] transition">3D Matrix</button>
+            <button data-rake="vortex" data-i18n="rakeVortex" class="rake-btn py-1 rounded-md border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] transition">Vortex</button>
           </div>
           <div class="space-y-1">
             <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
@@ -407,6 +420,20 @@
               <span id="val-rake-offset" class="font-mono tabular-nums text-[var(--foreground)]">0.00 m</span>
             </div>
             <input id="slider-rake-offset" type="range" min="-1.1" max="1.1" step="0.05" value="0" class="aero-slider" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+              <span data-i18n="rakeHeightLabel">Rake Height (Y)</span>
+              <span id="val-rake-height" class="font-mono tabular-nums text-[var(--foreground)]">0.70 m</span>
+            </div>
+            <input id="slider-rake-height" type="range" min="0.15" max="2.10" step="0.05" value="0.70" class="aero-slider" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+              <span data-i18n="rakeSpanLabel">Rake Span / Width</span>
+              <span id="val-rake-span" class="font-mono tabular-nums text-[var(--foreground)]">1.20 m</span>
+            </div>
+            <input id="slider-rake-span" type="range" min="0.30" max="2.40" step="0.05" value="1.20" class="aero-slider" />
           </div>
         </div>
 
@@ -657,6 +684,22 @@
           <div class="flex justify-between"><span data-i18n="cpRmseLabel" class="text-[var(--muted-foreground)]">Literature Cp Fit</span><span id="an-cp-rmse" class="font-mono tabular-nums">-</span></div>
         </div>
 
+        <!-- Multi-Run Centerline Cp Overlay Chart (A / B / C) -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1.5 text-[11px]">
+          <div class="flex items-center justify-between gap-1">
+            <span data-i18n="cpOverlayTitle" class="font-medium text-[var(--foreground)] whitespace-nowrap">Multi-Run Cp Overlay (A/B/C)</span>
+            <button id="btn-cp-clear" data-i18n="clearBtn" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-[10px] whitespace-nowrap shrink-0">Clear</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-cpslot="A" data-i18n="cpPinA" class="cp-pin-btn py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium" style="color:#f59e0b;">Pin A</button>
+            <button data-cpslot="B" data-i18n="cpPinB" class="cp-pin-btn py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium" style="color:#10b981;">Pin B</button>
+            <button data-cpslot="C" data-i18n="cpPinC" class="cp-pin-btn py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium" style="color:#a855f7;">Pin C</button>
+          </div>
+          <canvas id="cp-overlay-canvas" width="256" height="104" class="block w-full rounded-lg border border-[var(--border)]" style="height:104px;"></canvas>
+          <div id="cp-overlay-legend" class="space-y-0.5 text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]"></div>
+          <div id="cp-overlay-rms" class="text-[10px] font-mono tabular-nums text-[var(--primary)]"></div>
+        </div>
+
         <!-- 2D Wake Total-Pressure Loss Pitot Rake Survey Map -->
         <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-1.5 text-[11px]">
           <div class="flex items-center justify-between">
@@ -811,13 +854,18 @@
           </div>
         </div>
 
-        <!-- Export Engineering Data & Printable PDF Test Report -->
+        <!-- Export Engineering Data, Printable PDF Test Report & Workspace Session -->
         <div class="space-y-1.5">
           <button id="btn-export-report" data-i18n="exportReportBtn" class="w-full py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)] font-semibold text-[11px] hover:opacity-90 transition">Test Report (PDF / Print)</button>
           <div class="grid grid-cols-2 gap-1.5">
             <button id="btn-export-csv" data-i18n="exportCsvBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">CSV Report</button>
             <button id="btn-export-json" data-i18n="exportJsonBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">JSON Data</button>
           </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-save-session" data-i18n="saveSessionBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">Save Session</button>
+            <button id="btn-load-session" data-i18n="loadSessionBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">Load Session</button>
+          </div>
+          <input id="session-file-input" type="file" accept=".json,.aero.json" class="hidden" />
         </div>
 
         <div data-i18n="analysisDisclaimer" class="text-[10px] text-[var(--muted-foreground)] leading-relaxed">
@@ -3457,31 +3505,51 @@
       return { vx, vy, vz, speed: Math.hypot(vx, vy, vz), cp: cpV, turb: tbV, wake: wkV, solid: isSolid };
     }
 
-    buildStreamlineGeometry(rakeMode, count, rakeOffset, bounds) {
+    buildStreamlineGeometry(rakeMode, count, rakeOffset, rakeHeight, rakeSpan, bounds) {
       const seeds = [];
       const xStart = -4.15;
-      const maxH = Math.max(1.85, bounds.maxY + 0.55);
-      const halfW = Math.max(1.05, bounds.lenZ * 0.62);
+      const rH = clamp(rakeHeight ?? 0.70, 0.15, 2.25);
+      const rSpan = clamp(rakeSpan ?? 1.20, 0.30, 2.40);
+      const maxH = clamp(Math.max(1.45, rH + rSpan * 0.65, bounds.maxY + 0.45), 0.6, 2.95);
+      const minH = clamp(rH - rSpan * 0.50, 0.08, maxH - 0.25);
+      const halfW = clamp(rSpan * 0.55, 0.18, 2.45);
 
       if (rakeMode === 'vertical') {
-        // Multi-plane vertical smoke rake (center + slight lateral spread for rich 3D depth)
+        // Multi-plane vertical smoke rake controlled by rakeOffset (Z), rakeHeight (Y), and rakeSpan
         const planes = count >= 24 ? 3 : 1;
         const perPlane = Math.max(4, Math.round(count / planes));
-        const zOffsets = planes === 3 ? [rakeOffset - 0.52, rakeOffset, rakeOffset + 0.52] : [rakeOffset];
+        const planeStep = clamp(rSpan * 0.38, 0.20, 0.85);
+        const zOffsets = planes === 3 ? [rakeOffset - planeStep, rakeOffset, rakeOffset + planeStep] : [rakeOffset];
         for (const z0 of zOffsets) {
           for (let i = 0; i < perPlane; i++) {
-            const y0 = 0.08 + (i / (perPlane - 1)) * (maxH - 0.08);
-            seeds.push([xStart, y0, clamp(z0, -2.5, 2.5)]);
+            const y0 = minH + (i / (perPlane - 1)) * (maxH - minH);
+            seeds.push([xStart, clamp(y0, 0.06, 2.95), clamp(z0, -2.5, 2.5)]);
           }
         }
       } else if (rakeMode === 'horizontal') {
         const rows = count >= 24 ? 2 : 1;
         const perRow = Math.max(6, Math.round(count / rows));
-        const yBase = clamp(0.65 + rakeOffset * 0.55, 0.14, 2.3);
-        const yRows = rows === 2 ? [Math.max(0.14, yBase - 0.28), yBase + 0.28] : [yBase];
+        const yBase = clamp(rH, 0.12, 2.45);
+        const yRows = rows === 2 ? [Math.max(0.10, yBase - 0.22), Math.min(2.75, yBase + 0.22)] : [yBase];
         for (const y0 of yRows) {
           for (let i = 0; i < perRow; i++) {
-            const z0 = -halfW + (i / (perRow - 1)) * (halfW * 2);
+            const z0 = rakeOffset - halfW + (i / (perRow - 1)) * (halfW * 2);
+            seeds.push([xStart, y0, clamp(z0, -2.5, 2.5)]);
+          }
+        }
+      } else if (rakeMode === 'vortex') {
+        // Twin concentrated helical clusters targeting lateral edges (wingtips, GT wing endplates, A-pillars)
+        const perCluster = Math.max(4, Math.round(count / 2));
+        const tipZ = clamp(Math.max(bounds.lenZ * 0.46, rSpan * 0.55), 0.35, 2.35);
+        const coreY = clamp(rH, 0.18, 2.35);
+        const rad = clamp(rSpan * 0.14, 0.08, 0.32);
+        for (const sideSgn of [-1, 1]) {
+          const cz = clamp(sideSgn * tipZ + rakeOffset * 0.35, -2.45, 2.45);
+          for (let i = 0; i < perCluster; i++) {
+            const ringFrac = i === 0 ? 0 : (i <= perCluster * 0.45 ? 0.52 : 1.0);
+            const ang = (i * 2.39996) + (sideSgn > 0 ? 0 : Math.PI);
+            const y0 = clamp(coreY + Math.sin(ang) * rad * ringFrac, 0.08, 2.85);
+            const z0 = clamp(cz + Math.cos(ang) * rad * ringFrac, -2.5, 2.5);
             seeds.push([xStart, y0, z0]);
           }
         }
@@ -3490,9 +3558,9 @@
         const cols = Math.max(3, Math.round(Math.sqrt(count * 1.4)));
         const rows = Math.max(3, Math.round(count / cols));
         for (let r = 0; r < rows; r++) {
-          const y0 = clamp(0.12 + (r / (rows - 1)) * (maxH - 0.14) + rakeOffset * 0.25, 0.10, 2.9);
+          const y0 = clamp(minH + (r / (rows - 1)) * (maxH - minH), 0.08, 2.9);
           for (let c = 0; c < cols; c++) {
-            const z0 = -halfW + (c / (cols - 1)) * (halfW * 2);
+            const z0 = clamp(rakeOffset - halfW + (c / (cols - 1)) * (halfW * 2), -2.5, 2.5);
             seeds.push([xStart, y0, z0]);
           }
         }
@@ -5026,6 +5094,7 @@
     preset: 'car',
     isPreset: true,
     solverMode: 'hybrid',      // hybrid | lbm
+    lbmGridPreset: 'standard', // coarse | standard | fine
     windSpeedKmh: 120,
     altitudeM: 0,
     tempC: 15.0,
@@ -5042,9 +5111,11 @@
     colorMap: 'velocity',      // velocity | pressure | turbulence | smoke
     showVortexCores: false,
     showStreamlines: true,
-    rakeMode: 'vertical',      // vertical | horizontal | grid
+    rakeMode: 'vertical',      // vertical | horizontal | grid | vortex
     streamCount: 24,
     rakeOffset: 0,
+    rakeHeight: 0.70,
+    rakeSpan: 1.20,
     showParticles: true,
     particleCount: 1800,
     sliceMode: 'off',          // off | z | y | x
@@ -5074,6 +5145,9 @@
   let baselineSnapshot = null;
   let lastDeltaCpStats = null;
   let lastBatchResult = null;
+  let lastGciResult = null;
+  const cpTraces = { A: null, B: null, C: null };
+  const CP_TRACE_COLORS = { A: '#f59e0b', B: '#10b981', C: '#a855f7' };
   let hiddenParts = new Set();
   let lastPolarData = null;
   let lastAeroMap = null;
@@ -5525,6 +5599,24 @@
       }
     }
 
+    // Optional pinned Trace A reference on compact HUD sparkline
+    if (cpTraces.A && cpTraces.A.cpProfile && cpTraces.A.cpProfile.length > 1) {
+      const trA = cpTraces.A.cpProfile;
+      ctx.save();
+      ctx.strokeStyle = CP_TRACE_COLORS.A;
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.78;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      for (let i = 0; i < trA.length; i++) {
+        const x = (i / (trA.length - 1)) * (W - 2) + 1;
+        const y = clamp(H * (1 - (trA[i] + 1.2) / 2.2), 2, H - 2);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Live simulation Cp curve
     ctx.beginPath();
     for (let i = 0; i < prof.length; i++) {
@@ -5536,6 +5628,158 @@
     ctx.strokeStyle = primary;
     ctx.lineWidth = 1.8;
     ctx.stroke();
+
+    drawCpOverlayChart();
+  }
+
+  function buildShortConditionLabel() {
+    const kitParts = [];
+    if (state.aeroKit.rearWing) kitParts.push('W');
+    if (state.aeroKit.splitter) kitParts.push('S');
+    if (state.aeroKit.diffuser) kitParts.push('D');
+    const kitTag = kitParts.length ? `+${kitParts.join('')}` : '';
+    const angleTag = state.pitchDeg !== 0 ? ` α${state.pitchDeg}°` : (state.yawDeg !== 0 ? ` β${state.yawDeg}°` : '');
+    return `${state.isPreset ? state.preset : 'custom'}${kitTag} ${Math.round(state.windSpeedKmh)}k${angleTag}`;
+  }
+
+  function pinCpTrace(slot) {
+    if (!['A', 'B', 'C'].includes(slot) || !solver.metrics.cpProfile) return;
+    const m = solver.metrics;
+    const label = buildShortConditionLabel();
+    cpTraces[slot] = {
+      slot,
+      label,
+      cd: m.cd,
+      cl: m.cl,
+      cpProfile: Array.from(m.cpProfile),
+    };
+    drawCpSparkline();
+    showToast(tr('toastCpPinned', slot, label));
+  }
+
+  function clearCpTraces() {
+    cpTraces.A = null;
+    cpTraces.B = null;
+    cpTraces.C = null;
+    drawCpSparkline();
+    showToast(tr('toastCpCleared'));
+  }
+
+  function drawCpOverlayChart() {
+    const cvs = document.getElementById('cp-overlay-canvas');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Dark engineering plot canvas background
+    ctx.fillStyle = renderer.isLightTheme ? '#f1f5f9' : '#0b1222';
+    ctx.fillRect(0, 0, W, H);
+
+    const padL = 26, padR = 6, padT = 8, padB = 15;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const cpMin = -1.25, cpMax = 1.05;
+    const mapX = (i, n) => padL + (i / Math.max(1, n - 1)) * plotW;
+    const mapY = (v) => padT + (1 - (clamp(v, cpMin, cpMax) - cpMin) / (cpMax - cpMin)) * plotH;
+
+    // Horizontal grid lines at Cp = +1.0, 0.0, -0.5, -1.0
+    ctx.font = '8px monospace';
+    const gridTicks = [1.0, 0.0, -0.5, -1.0];
+    gridTicks.forEach(tick => {
+      const y = mapY(tick);
+      ctx.strokeStyle = tick === 0 ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.16)';
+      ctx.lineWidth = tick === 0 ? 1 : 0.75;
+      ctx.setLineDash(tick === 0 ? [3, 2] : []);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(W - padR, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = renderer.isLightTheme ? '#475569' : '#94a3b8';
+      ctx.fillText(tick.toFixed(1), 2, y + 3);
+    });
+
+    // X-axis station ticks
+    ctx.fillStyle = renderer.isLightTheme ? '#475569' : '#94a3b8';
+    ctx.fillText('0% Nose', padL, H - 3);
+    ctx.fillText('50%', padL + plotW * 0.46, H - 3);
+    ctx.fillText('Rear', W - 26, H - 3);
+
+    // Optional literature dashed reference
+    const expRef = (state.isPreset && Math.abs(state.yawDeg) < 1.5 && Math.abs(state.pitchDeg) < 1.5)
+      ? EXPERIMENTAL_CP_REFS[state.preset] : null;
+    if (expRef) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251,191,36,0.55)';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      expRef.pts.forEach((v, i) => {
+        const x = mapX(i, expRef.pts.length), y = mapY(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw pinned traces A, B, C
+    for (const slot of ['A', 'B', 'C']) {
+      const t = cpTraces[slot];
+      if (!t || !t.cpProfile || t.cpProfile.length < 2) continue;
+      ctx.save();
+      ctx.strokeStyle = CP_TRACE_COLORS[slot];
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash(slot === 'A' ? [4, 2] : (slot === 'B' ? [2, 2] : [6, 2, 1, 2]));
+      ctx.beginPath();
+      for (let i = 0; i < t.cpProfile.length; i++) {
+        const x = mapX(i, t.cpProfile.length), y = mapY(t.cpProfile[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Live Cp profile
+    const prof = solver.metrics.cpProfile;
+    if (prof && prof.length > 1) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i < prof.length; i++) {
+        const x = mapX(i, prof.length), y = mapY(prof[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Update legend & RMS ΔCp vs Trace A
+    const legEl = document.getElementById('cp-overlay-legend');
+    const rmsEl = document.getElementById('cp-overlay-rms');
+    const pinnedList = ['A', 'B', 'C'].map(s => cpTraces[s]).filter(Boolean);
+    if (legEl) {
+      if (!pinnedList.length) {
+        legEl.innerHTML = `<div class="text-[var(--muted-foreground)]">${escapeHtml(tr('cpOverlayHint'))}</div>`;
+      } else {
+        const liveRow = `<div class="flex items-center justify-between gap-1"><span class="truncate"><span style="color:#38bdf8;">━</span> ${escapeHtml(tr('cpOverlayLive'))}</span><span class="shrink-0">Cd ${solver.metrics.cd.toFixed(3)} · CL ${solver.metrics.cl.toFixed(2)}</span></div>`;
+        const pinRows = pinnedList.map(t =>
+          `<div class="flex items-center justify-between gap-1"><span class="truncate"><span style="color:${CP_TRACE_COLORS[t.slot]};">┄</span> ${t.slot}: ${escapeHtml(t.label)}</span><span class="shrink-0">Cd ${t.cd.toFixed(3)} · CL ${t.cl.toFixed(2)}</span></div>`
+        ).join('');
+        legEl.innerHTML = liveRow + pinRows;
+      }
+    }
+    if (rmsEl) {
+      if (cpTraces.A && cpTraces.A.cpProfile && prof && prof.length === cpTraces.A.cpProfile.length) {
+        let sq = 0;
+        for (let i = 0; i < prof.length; i++) {
+          const d = prof[i] - cpTraces.A.cpProfile[i];
+          sq += d * d;
+        }
+        const rms = Math.sqrt(sq / prof.length);
+        rmsEl.textContent = tr('cpOverlayRmsVsA', rms.toFixed(3));
+      } else {
+        rmsEl.textContent = '';
+      }
+    }
   }
 
   function updateProbeReadout() {
@@ -6063,8 +6307,125 @@
 
   function rebuildStreamlines() {
     if (!activeTransformedMesh) return;
-    const geom = solver.buildStreamlineGeometry(state.rakeMode, state.streamCount, state.rakeOffset, activeTransformedMesh.bounds);
+    const geom = solver.buildStreamlineGeometry(
+      state.rakeMode,
+      state.streamCount,
+      state.rakeOffset,
+      state.rakeHeight,
+      state.rakeSpan,
+      activeTransformedMesh.bounds
+    );
     renderer.uploadStreamlines(geom);
+  }
+
+  function setLbmGridPreset(preset, triggerRun = false) {
+    state.lbmGridPreset = (preset === 'coarse' || preset === 'fine') ? preset : 'standard';
+    syncButtonGroup('.lbm-grid-btn', state.lbmGridPreset, 'lbmgrid');
+    if (triggerRun && state.solverMode === 'lbm' && activeTransformedMesh) {
+      runLBMSimulation(false);
+    }
+  }
+
+  async function runGridIndependenceStudy() {
+    if (!lbmEngine || !activeTransformedMesh) return null;
+    lbmEngine.cancel();
+    const mySeq = ++lbmRunSeq;
+
+    const statusText = document.getElementById('lbm-status-text');
+    const progBar = document.getElementById('lbm-progress-bar');
+    const gciEl = document.getElementById('lbm-gci-readout');
+    const gridMeta = document.getElementById('lbm-grid-meta');
+    if (statusText) statusText.textContent = tr('lbmGciRunning');
+    if (progBar) progBar.style.width = '8%';
+
+    const mPrev = solver.metrics;
+    const baseOpts = {
+      windSpeedMs: state.windSpeedKmh / 3.6,
+      rollingRoad: state.rollingRoad,
+      refArea: mPrev.tunnelFrontalArea || mPrev.frontalArea,
+      blockageFactor: mPrev.blockageFactor || 0.90,
+      turbulenceIntensity: state.turbulenceIntensity,
+    };
+
+    const flowFieldOpts = {
+      windSpeedMs: state.windSpeedKmh / 3.6,
+      airDensity: state.airDensity,
+      nuPhys: state.nuPhys,
+      speedOfSound: state.speedOfSound,
+      turbulenceIntensity: state.turbulenceIntensity,
+      rollingRoad: state.rollingRoad,
+      yawDeg: state.yawDeg,
+      pitchDeg: state.pitchDeg,
+      preset: state.isPreset ? state.preset : 'custom',
+    };
+
+    try {
+      // Grid 2 (Coarse)
+      const resCoarse = await lbmEngine.run(activeTransformedMesh, { ...baseOpts, gridPreset: 'coarse', steps: 110 }, (pct) => {
+        if (mySeq !== lbmRunSeq) return;
+        if (progBar) progBar.style.width = `${Math.round(pct * 45)}%`;
+      });
+      if (!resCoarse || mySeq !== lbmRunSeq) return null;
+      solver.applyLBMField(activeTransformedMesh, lbmEngine, resCoarse, flowFieldOpts);
+      const cd2 = solver.metrics.cd;
+      const cl2 = solver.metrics.cl;
+
+      // Grid 1 (Standard / Finer)
+      const resFine = await lbmEngine.run(activeTransformedMesh, { ...baseOpts, gridPreset: 'standard', steps: 150 }, (pct) => {
+        if (mySeq !== lbmRunSeq) return;
+        if (progBar) progBar.style.width = `${45 + Math.round(pct * 55)}%`;
+      });
+      if (!resFine || mySeq !== lbmRunSeq) return null;
+
+      // Apply finer grid field to active simulation
+      lastLbmResult = resFine;
+      const vertexCp = solver.applyLBMField(activeTransformedMesh, lbmEngine, resFine, flowFieldOpts);
+      const cd1 = solver.metrics.cd;
+      const cl1 = solver.metrics.cl;
+      const deltaCpRes = computeVertexDeltaCp(activeTransformedMesh, vertexCp);
+      lastDeltaCpStats = deltaCpRes;
+      renderer.uploadModel(activeTransformedMesh, vertexCp, solver.lastVertexShear, deltaCpRes.arr);
+      renderer.updateCopMarker(solver.metrics, activeTransformedMesh.bounds);
+      renderer.uploadVortexCores(solver.computeVortexCoreGeometry(activeTransformedMesh.bounds));
+      rebuildStreamlines();
+      rebuildSlice();
+      drawWakeSurveyMap();
+      drawLBMHistory(resFine.cdHist, resFine.clHist);
+
+      // Compute Roache Grid Convergence Index (Fs = 1.25, formal order p = 2)
+      const r = resCoarse.h / Math.max(1e-5, resFine.h);
+      const rpMinus1 = Math.max(0.15, Math.pow(r, 2) - 1.0);
+      const epsRel = Math.abs(cd1 - cd2) / Math.max(0.05, Math.abs(cd1));
+      const gciPct = clamp((1.25 * epsRel / rpMinus1) * 100.0, 0.1, 49.9);
+      const cdExtrapolated = cd1 + (cd1 - cd2) / rpMinus1;
+      const clExtrapolated = cl1 + (cl1 - cl2) / rpMinus1;
+
+      lastGciResult = {
+        backend: resFine.backend,
+        coarseGrid: `${resCoarse.nx}×${resCoarse.ny}×${resCoarse.nz}`,
+        fineGrid: `${resFine.nx}×${resFine.ny}×${resFine.nz}`,
+        refinementRatio: Number(r.toFixed(3)),
+        cdCoarse: Number(cd2.toFixed(4)),
+        cdFine: Number(cd1.toFixed(4)),
+        cdExtrapolated: Number(cdExtrapolated.toFixed(4)),
+        clCoarse: Number(cl2.toFixed(4)),
+        clFine: Number(cl1.toFixed(4)),
+        clExtrapolated: Number(clExtrapolated.toFixed(4)),
+        gciPct: Number(gciPct.toFixed(2)),
+      };
+
+      if (gciEl) gciEl.textContent = tr('lbmGciResult', gciPct.toFixed(1), cdExtrapolated.toFixed(3), r.toFixed(2));
+      if (statusText) statusText.textContent = tr('lbmDone', resFine.backend, ((resCoarse.elapsedMs + resFine.elapsedMs) / 1000).toFixed(2));
+      if (gridMeta) gridMeta.textContent = `${tr('lbmGridPrefix')} ${resFine.gridLabel}`;
+      updateLegendAndTelemetry();
+      showToast(tr('toastGciDone', gciPct.toFixed(1), cdExtrapolated.toFixed(3)));
+      return lastGciResult;
+    } catch (err) {
+      if (mySeq !== lbmRunSeq) return null;
+      console.error('GCI error:', err);
+      showToast(tr('toastLbmErr'), true);
+      return null;
+    }
   }
 
   async function runLBMSimulation(silent = false) {
@@ -6090,6 +6451,7 @@
         refArea: mPrev.tunnelFrontalArea || mPrev.frontalArea,
         blockageFactor: mPrev.blockageFactor || 0.90,
         turbulenceIntensity: state.turbulenceIntensity,
+        gridPreset: state.lbmGridPreset,
       }, (pct, step, total, cd, cl) => {
         if (mySeq !== lbmRunSeq) return;
         if (progBar) progBar.style.width = `${Math.round(pct * 100)}%`;
@@ -6442,6 +6804,11 @@
     if (lastAeroMap) drawAeroMap();
     if (runLog.length > 0) renderRunLog();
     if (lastBatchResult) renderBatchResults();
+    const gciEl = document.getElementById('lbm-gci-readout');
+    if (gciEl && lastGciResult) {
+      gciEl.textContent = tr('lbmGciResult', lastGciResult.gciPct.toFixed(1), lastGciResult.cdExtrapolated.toFixed(3), lastGciResult.refinementRatio.toFixed(2));
+    }
+    drawCpOverlayChart();
     if (announce) showToast(tr('toastLangSwitched'));
   }
 
@@ -6637,6 +7004,16 @@
   document.getElementById('slider-rake-offset').addEventListener('input', e => {
     state.rakeOffset = parseFloat(e.target.value);
     document.getElementById('val-rake-offset').textContent = `${state.rakeOffset.toFixed(2)} m`;
+    rebuildStreamlines();
+  });
+  document.getElementById('slider-rake-height')?.addEventListener('input', e => {
+    state.rakeHeight = parseFloat(e.target.value);
+    document.getElementById('val-rake-height').textContent = `${state.rakeHeight.toFixed(2)} m`;
+    rebuildStreamlines();
+  });
+  document.getElementById('slider-rake-span')?.addEventListener('input', e => {
+    state.rakeSpan = parseFloat(e.target.value);
+    document.getElementById('val-rake-span').textContent = `${state.rakeSpan.toFixed(2)} m`;
     rebuildStreamlines();
   });
   document.getElementById('chk-particles').addEventListener('change', e => {
@@ -6858,6 +7235,17 @@
       else runLBMSimulation(false);
     });
   }
+  document.querySelectorAll('.lbm-grid-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLbmGridPreset(btn.dataset.lbmgrid, true));
+  });
+  document.getElementById('btn-lbm-gci')?.addEventListener('click', () => {
+    if (state.solverMode !== 'lbm') setSolverMode('lbm', false);
+    runGridIndependenceStudy();
+  });
+  document.querySelectorAll('.cp-pin-btn').forEach(btn => {
+    btn.addEventListener('click', () => pinCpTrace(btn.dataset.cpslot));
+  });
+  document.getElementById('btn-cp-clear')?.addEventListener('click', () => clearCpTraces());
 
   // Analysis Tab Controls (3D CoP, Polar Sweeps, Virtual Pitot Probe, A/B Snapshot, CSV & JSON Export)
   document.getElementById('chk-show-cop').addEventListener('change', e => {
@@ -7543,6 +7931,7 @@
         rollingRoad: state.rollingRoad,
         scaleMode: state.scaleMode,
         physicalScaleMultiplier: Number((m.physScale || 1.0).toFixed(4)),
+        lbmGridPreset: state.lbmGridPreset,
         aeroKit: { ...state.aeroKit },
         aeroStandard: m.aeroMode,
       },
@@ -7582,8 +7971,12 @@
           maxPos: Number(lastDeltaCpStats.maxPos.toFixed(4)),
           minNeg: Number(lastDeltaCpStats.minNeg.toFixed(4)),
         } : null,
+        gridConvergence: lastGciResult ? { ...lastGciResult } : null,
       },
       validityDiagnostics: computeValidityDiagnostics(),
+      cpOverlayTraces: ['A', 'B', 'C'].map(s => cpTraces[s]).filter(Boolean).map(t => ({
+        slot: t.slot, label: t.label, cd: Number(t.cd.toFixed(4)), cl: Number(t.cl.toFixed(4)),
+      })),
       partBreakdown: (m.partBreakdown || []).map(p => ({
         id: p.id,
         name: getPartDisplayName(p.id, customNames),
@@ -7694,7 +8087,8 @@
     // Render one fresh frame synchronously so canvas capture is always crisp and up-to-date
     renderer.render(state, getCamEye(), cam.target, simTime, beltOffset, wheelSpin);
     const glImg = canvas.toDataURL('image/png');
-    const cpCanvas = document.getElementById('cp-sparkline');
+    drawCpOverlayChart();
+    const cpCanvas = document.getElementById('cp-overlay-canvas') || document.getElementById('cp-sparkline');
     const wakeCanvas = document.getElementById('wake-map-canvas');
     const cpImg = cpCanvas ? cpCanvas.toDataURL('image/png') : '';
     const wakeImg = wakeCanvas ? wakeCanvas.toDataURL('image/png') : '';
@@ -7728,6 +8122,18 @@
         </tr>`).join('')}</tbody>
       </table>` : '';
 
+    const gciSec = lastGciResult ? `
+      <h2>${escapeHtml(tr('repSecGci'))}</h2>
+      <table>
+        <thead><tr><th>Backend</th><th>Coarse Grid</th><th>Fine Grid</th><th class="num">Ratio (r)</th><th class="num">Cd (Coarse)</th><th class="num">Cd (Fine)</th><th class="num">Extrapolated Cd*</th><th class="num">Roache GCI</th></tr></thead>
+        <tbody><tr>
+          <td>${escapeHtml(lastGciResult.backend)}</td><td>${escapeHtml(lastGciResult.coarseGrid)}</td><td>${escapeHtml(lastGciResult.fineGrid)}</td>
+          <td class="num">${lastGciResult.refinementRatio}</td><td class="num">${lastGciResult.cdCoarse.toFixed(4)}</td>
+          <td class="num">${lastGciResult.cdFine.toFixed(4)}</td><td class="num"><strong>${lastGciResult.cdExtrapolated.toFixed(4)}</strong></td>
+          <td class="num"><strong>${lastGciResult.gciPct.toFixed(2)}%</strong></td>
+        </tr></tbody>
+      </table>` : '';
+
     const tapsSec = r.pressureTaps && r.pressureTaps.length ? `
       <h2>${escapeHtml(tr('repSecTaps'))}</h2>
       <table>
@@ -7747,6 +8153,9 @@
           <td class="num">${rl.speedKmh} km/h</td><td class="num">${rl.cd.toFixed(4)}</td><td class="num">${rl.cl.toFixed(4)}</td><td class="num">${rl.fdN.toFixed(1)}</td>
         </tr>`).join('')}</tbody>
       </table>` : '';
+
+    const cpTraceCaption = (r.cpOverlayTraces && r.cpOverlayTraces.length)
+      ? ` · Traces: ${r.cpOverlayTraces.map(t => `${t.slot}(${t.label})`).join(', ')}` : '';
 
     return `<!DOCTYPE html>
 <html lang="${currentLang}">
@@ -7780,7 +8189,7 @@
   .num { text-align: right; font-family: ui-monospace, monospace; }
   .plots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .plot-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #0f172a; color: #e2e8f0; }
-  .plot-card img { width: 100%; height: 110px; object-fit: contain; display: block; margin-top: 6px; }
+  .plot-card img { width: 100%; height: 116px; object-fit: contain; display: block; margin-top: 6px; }
   .footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #64748b; display: flex; justify-content: space-between; }
   @media print {
     body { background: #fff; padding: 0; }
@@ -7847,10 +8256,11 @@
     </table>
     <h2>${escapeHtml(tr('repSecPlots'))}</h2>
     <div class="plots">
-      <div class="plot-card"><div style="font-size:11px;font-weight:600;">Centerline Cp Profile</div>${cpImg ? `<img src="${cpImg}" alt="Centerline Cp" />` : ''}</div>
+      <div class="plot-card"><div style="font-size:11px;font-weight:600;">Centerline Cp Profile${escapeHtml(cpTraceCaption)}</div>${cpImg ? `<img src="${cpImg}" alt="Centerline Cp" />` : ''}</div>
       <div class="plot-card"><div style="font-size:11px;font-weight:600;">Wake Total-Pressure Loss (YZ) · Cd(wake) ${res.cdWakeSurvey.toFixed(3)}</div>${wakeImg ? `<img src="${wakeImg}" alt="Wake Survey" />` : ''}</div>
     </div>
     ${batchSec}
+    ${gciSec}
     ${tapsSec}
     ${runsSec}
     <div class="footer">
@@ -7877,6 +8287,218 @@
     }
   });
 
+  // Full Wind-Tunnel Workspace Session Save / Load (.aero.json)
+  function exportWorkspaceSession() {
+    return {
+      schema: 'aero-lab-3d-session-v1',
+      savedAt: new Date().toISOString(),
+      modelName: getActiveModelDisplayName(),
+      state: {
+        preset: state.preset,
+        isPreset: state.isPreset,
+        solverMode: state.solverMode,
+        lbmGridPreset: state.lbmGridPreset,
+        windSpeedKmh: state.windSpeedKmh,
+        altitudeM: state.altitudeM,
+        tempC: state.tempC,
+        airDensity: state.airDensity,
+        turbulenceIntensity: state.turbulenceIntensity,
+        yawDeg: state.yawDeg,
+        pitchDeg: state.pitchDeg,
+        rideHeight: state.rideHeight,
+        rollingRoad: state.rollingRoad,
+        surfaceMode: state.surfaceMode,
+        paintColor: state.paintColor,
+        colorMap: state.colorMap,
+        showVortexCores: state.showVortexCores,
+        showStreamlines: state.showStreamlines,
+        rakeMode: state.rakeMode,
+        streamCount: state.streamCount,
+        rakeOffset: state.rakeOffset,
+        rakeHeight: state.rakeHeight,
+        rakeSpan: state.rakeSpan,
+        showParticles: state.showParticles,
+        particleCount: state.particleCount,
+        sliceMode: state.sliceMode,
+        slicePos: state.slicePos,
+        showSliceVectors: state.showSliceVectors,
+        showCop: state.showCop,
+        scaleMode: state.scaleMode,
+        scale: state.scale,
+        unitMode: state.unitMode,
+        frontAxis: state.frontAxis,
+        upAxis: state.upAxis,
+        aeroKit: { ...state.aeroKit },
+      },
+      hiddenParts: Array.from(hiddenParts),
+      cpTraces: {
+        A: cpTraces.A ? { ...cpTraces.A } : null,
+        B: cpTraces.B ? { ...cpTraces.B } : null,
+        C: cpTraces.C ? { ...cpTraces.C } : null,
+      },
+      runLog: runLog.map(r => ({ ...r })),
+      lastBatchResult: lastBatchResult ? { ...lastBatchResult, rows: lastBatchResult.rows.map(b => ({ ...b })) } : null,
+      lastGciResult: lastGciResult ? { ...lastGciResult } : null,
+    };
+  }
+
+  async function importWorkspaceSession(payload) {
+    if (!payload || payload.schema !== 'aero-lab-3d-session-v1' || !payload.state) {
+      showToast(tr('toastSessionErr'), true);
+      return false;
+    }
+    const s = payload.state;
+    // Load preset if needed
+    if (s.isPreset && s.preset && ['car', 'airplane', 'ahmed', 'airfoil', 'sphere'].includes(s.preset) && s.preset !== state.preset) {
+      await selectPreset(s.preset, true);
+    }
+    // Restore scalar & nested fields
+    if (typeof s.windSpeedKmh === 'number') {
+      state.windSpeedKmh = clamp(s.windSpeedKmh, 10, 360);
+      document.getElementById('slider-speed').value = String(state.windSpeedKmh);
+    }
+    if (typeof s.altitudeM === 'number') state.altitudeM = clamp(s.altitudeM, 0, 12000);
+    if (typeof s.tempC === 'number') state.tempC = clamp(s.tempC, -55, 45);
+    applyAtmosphereUI(computeISAAtmosphere(state.altitudeM, state.tempC), true);
+    if (typeof s.turbulenceIntensity === 'number') {
+      state.turbulenceIntensity = clamp(s.turbulenceIntensity, 0.002, 0.05);
+      document.getElementById('slider-turb-in').value = String((state.turbulenceIntensity * 100).toFixed(1));
+      document.getElementById('val-turb-in').textContent = `${(state.turbulenceIntensity * 100).toFixed(1)}%`;
+    }
+    if (typeof s.yawDeg === 'number') {
+      state.yawDeg = clamp(s.yawDeg, -35, 35);
+      document.getElementById('slider-yaw').value = String(state.yawDeg);
+      document.getElementById('val-yaw').textContent = `${state.yawDeg.toFixed(1)}°`;
+    }
+    if (typeof s.pitchDeg === 'number') {
+      state.pitchDeg = clamp(s.pitchDeg, -12, 12);
+      document.getElementById('slider-pitch').value = String(state.pitchDeg);
+      document.getElementById('val-pitch').textContent = `${state.pitchDeg.toFixed(1)}°`;
+    }
+    if (typeof s.rideHeight === 'number') {
+      state.rideHeight = clamp(s.rideHeight, 0, 0.6);
+      document.getElementById('slider-clearance').value = String(state.rideHeight);
+      document.getElementById('val-clearance').textContent = `${state.rideHeight.toFixed(2)} m`;
+    }
+    if (typeof s.rollingRoad === 'boolean') {
+      state.rollingRoad = s.rollingRoad;
+      document.getElementById('chk-rolling-road').checked = state.rollingRoad;
+    }
+    if (s.lbmGridPreset) setLbmGridPreset(s.lbmGridPreset, false);
+    if (s.surfaceMode && ['studio', 'pressure', 'oilflow', 'deltacp', 'wireframe'].includes(s.surfaceMode)) {
+      state.surfaceMode = s.surfaceMode;
+      syncButtonGroup('.surface-btn', state.surfaceMode, 'surface');
+    }
+    if (s.paintColor) {
+      state.paintColor = s.paintColor;
+      syncButtonGroup('.paint-btn', state.paintColor, 'paint');
+    }
+    if (s.colorMap) {
+      state.colorMap = s.colorMap;
+      syncButtonGroup('.colormap-btn', state.colorMap, 'colormap');
+    }
+    if (typeof s.showVortexCores === 'boolean') {
+      state.showVortexCores = s.showVortexCores;
+      document.getElementById('chk-vortex-cores').checked = state.showVortexCores;
+    }
+    if (s.rakeMode && ['vertical', 'horizontal', 'grid', 'vortex'].includes(s.rakeMode)) {
+      state.rakeMode = s.rakeMode;
+      syncButtonGroup('.rake-btn', state.rakeMode, 'rake');
+    }
+    if (typeof s.streamCount === 'number') {
+      state.streamCount = clamp(s.streamCount, 8, 64);
+      document.getElementById('slider-stream-count').value = String(state.streamCount);
+      document.getElementById('val-stream-count').textContent = tr('streamCountVal', state.streamCount);
+    }
+    if (typeof s.rakeOffset === 'number') {
+      state.rakeOffset = clamp(s.rakeOffset, -1.1, 1.1);
+      document.getElementById('slider-rake-offset').value = String(state.rakeOffset);
+      document.getElementById('val-rake-offset').textContent = `${state.rakeOffset.toFixed(2)} m`;
+    }
+    if (typeof s.rakeHeight === 'number') {
+      state.rakeHeight = clamp(s.rakeHeight, 0.15, 2.1);
+      const el = document.getElementById('slider-rake-height');
+      if (el) el.value = String(state.rakeHeight);
+      const vl = document.getElementById('val-rake-height');
+      if (vl) vl.textContent = `${state.rakeHeight.toFixed(2)} m`;
+    }
+    if (typeof s.rakeSpan === 'number') {
+      state.rakeSpan = clamp(s.rakeSpan, 0.3, 2.4);
+      const el = document.getElementById('slider-rake-span');
+      if (el) el.value = String(state.rakeSpan);
+      const vl = document.getElementById('val-rake-span');
+      if (vl) vl.textContent = `${state.rakeSpan.toFixed(2)} m`;
+    }
+    if (s.sliceMode && ['off', 'z', 'y', 'x'].includes(s.sliceMode)) {
+      state.sliceMode = s.sliceMode;
+      syncButtonGroup('.slice-btn', state.sliceMode, 'slice');
+    }
+    if (typeof s.slicePos === 'number') {
+      state.slicePos = clamp(s.slicePos, -1, 1);
+      document.getElementById('slider-slice-pos').value = String(state.slicePos);
+    }
+    if (typeof s.showSliceVectors === 'boolean') {
+      state.showSliceVectors = s.showSliceVectors;
+      const el = document.getElementById('chk-slice-vectors');
+      if (el) el.checked = state.showSliceVectors;
+    }
+    if (s.scaleMode && ['fit', 'true1to1'].includes(s.scaleMode)) {
+      state.scaleMode = s.scaleMode;
+      syncButtonGroup('.scalemode-btn', state.scaleMode, 'scalemode');
+    }
+    if (typeof s.scale === 'number') {
+      state.scale = clamp(s.scale, 0.4, 1.8);
+      document.getElementById('slider-scale').value = String(state.scale);
+      document.getElementById('val-scale').textContent = `${state.scale.toFixed(2)}x`;
+    }
+    if (s.aeroKit && typeof s.aeroKit === 'object') {
+      Object.assign(state.aeroKit, s.aeroKit);
+      syncAeroKitUI();
+    }
+    hiddenParts = new Set(Array.isArray(payload.hiddenParts) ? payload.hiddenParts : []);
+    cpTraces.A = payload.cpTraces && payload.cpTraces.A ? payload.cpTraces.A : null;
+    cpTraces.B = payload.cpTraces && payload.cpTraces.B ? payload.cpTraces.B : null;
+    cpTraces.C = payload.cpTraces && payload.cpTraces.C ? payload.cpTraces.C : null;
+    runLog = Array.isArray(payload.runLog) ? payload.runLog.slice(0, 8) : [];
+    renderRunLog();
+    lastBatchResult = payload.lastBatchResult || null;
+    if (lastBatchResult) renderBatchResults(lastBatchResult);
+    lastGciResult = payload.lastGciResult || null;
+    const gciEl = document.getElementById('lbm-gci-readout');
+    if (gciEl) {
+      gciEl.textContent = lastGciResult
+        ? tr('lbmGciResult', lastGciResult.gciPct.toFixed(1), lastGciResult.cdExtrapolated.toFixed(3), lastGciResult.refinementRatio.toFixed(2))
+        : '';
+    }
+    if (s.solverMode === 'lbm') setSolverMode('lbm', false);
+    else setSolverMode('hybrid', false);
+
+    rebuildModelAndSolve();
+    showToast(tr('toastSessionLoaded', payload.modelName || state.preset));
+    return true;
+  }
+
+  document.getElementById('btn-save-session')?.addEventListener('click', () => {
+    const sess = exportWorkspaceSession();
+    downloadFile(`${state.preset || 'custom'}_workspace.aero.json`, JSON.stringify(sess, null, 2), 'application/json');
+    showToast(tr('toastSessionSaved'));
+  });
+  document.getElementById('btn-load-session')?.addEventListener('click', () => {
+    document.getElementById('session-file-input')?.click();
+  });
+  document.getElementById('session-file-input')?.addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const txt = await f.text();
+      await importWorkspaceSession(JSON.parse(txt));
+    } catch {
+      showToast(tr('toastSessionErr'), true);
+    } finally {
+      e.target.value = '';
+    }
+  });
+
   // Expose API for diagnostics
   window.__AERO_SIM__ = {
     state,
@@ -7885,6 +8507,14 @@
     setLang: (lang, announce = false) => applyLanguage(lang, announce),
     getLang: () => currentLang,
     setSolverMode,
+    setLbmGridPreset,
+    runGridIndependenceStudy,
+    getGciResult: () => lastGciResult,
+    pinCpTrace,
+    clearCpTraces,
+    getCpTraces: () => cpTraces,
+    exportWorkspaceSession,
+    importWorkspaceSession,
     setPartVisible,
     getHiddenParts: () => Array.from(hiddenParts),
     getDeltaCpStats: () => lastDeltaCpStats,
@@ -7981,7 +8611,7 @@
         syncButtonGroup('.slice-btn', slice, 'slice');
       }
       const rake = params.get('rake');
-      if (rake && ['vertical', 'horizontal', 'grid'].includes(rake)) {
+      if (rake && ['vertical', 'horizontal', 'grid', 'vortex'].includes(rake)) {
         state.rakeMode = rake;
         syncButtonGroup('.rake-btn', rake, 'rake');
       }

@@ -52,11 +52,14 @@
 
     const pos = mesh.positions;
     const ind = mesh.indices;
+    const partIds = mesh.partIds;
     const triCount = ind.length / 3;
     const invH = 1 / h;
 
     for (let t = 0; t < triCount; t++) {
-      const a = ind[t * 3] * 3, b = ind[t * 3 + 1] * 3, c = ind[t * 3 + 2] * 3;
+      const ic = ind[t * 3 + 2];
+      const isAddon = !!(partIds && partIds[ic] >= 12);
+      const a = ind[t * 3] * 3, b = ind[t * 3 + 1] * 3, c = ic * 3;
       const ax = pos[a], ay = pos[a + 1], az = pos[a + 2];
       const bx = pos[b], by = pos[b + 1], bz = pos[b + 2];
       const cx = pos[c], cy = pos[c + 1], cz = pos[c + 2];
@@ -88,9 +91,11 @@
             // Record continuous distance in adjacent cells for Bouzidi q fraction
             const dLocal = clamp(Math.hypot(fx - gi, fy - gj, fz - gk), 0.12, 0.95);
             if (dLocal < surfDist[id]) surfDist[id] = dLocal;
-            const ck = gk * nx + gi;
-            if (gj < colMinJ[ck]) colMinJ[ck] = gj;
-            if (gj > colMaxJ[ck]) colMaxJ[ck] = gj;
+            if (!isAddon) {
+              const ck = gk * nx + gi;
+              if (gj < colMinJ[ck]) colMinJ[ck] = gj;
+              if (gj > colMaxJ[ck]) colMaxJ[ck] = gj;
+            }
           }
         }
       }
@@ -445,14 +450,28 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
       const xMin = -3.6, yMin = 0.0, zMin = -2.7;
       const lenX = 9.6;
 
+      const gridPreset = (opts.gridPreset === 'coarse' || opts.gridPreset === 'fine') ? opts.gridPreset : 'standard';
+      const GPU_GRIDS = {
+        coarse:   { nx: 72,  ny: 28, nz: 42, steps: 200 },
+        standard: { nx: 96,  ny: 36, nz: 54, steps: 260 },
+        fine:     { nx: 124, ny: 46, nz: 70, steps: 320 },
+      };
+      const CPU_GRIDS = {
+        coarse:   { nx: 42, ny: 16, nz: 24, steps: 140 },
+        standard: { nx: 52, ny: 20, nz: 30, steps: 180 },
+        fine:     { nx: 64, ny: 24, nz: 38, steps: 220 },
+      };
+
       let nx, ny, nz, totalSteps, backend;
       if (useWebGPU && this.device) {
-        nx = 96; ny = 36; nz = 54;
-        totalSteps = opts.steps || 260;
+        const g = GPU_GRIDS[gridPreset];
+        nx = g.nx; ny = g.ny; nz = g.nz;
+        totalSteps = opts.steps || g.steps;
         backend = 'WebGPU D3Q19-Bouzidi-LES';
       } else {
-        nx = 52; ny = 20; nz = 30;
-        totalSteps = opts.steps || 180;
+        const g = CPU_GRIDS[gridPreset];
+        nx = g.nx; ny = g.ny; nz = g.nz;
+        totalSteps = opts.steps || g.steps;
         backend = 'CPU D3Q19-Bouzidi-LES';
       }
       const h = lenX / nx;
@@ -501,7 +520,8 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
       } catch (err) {
         if (useWebGPU) {
           console.warn('WebGPU LBM fallback to CPU D3Q19-Bouzidi:', err);
-          nx = 52; ny = 20; nz = 30;
+          const gc = CPU_GRIDS[gridPreset];
+          nx = gc.nx; ny = gc.ny; nz = gc.nz;
           const hCpu = lenX / nx;
           const voxCpu = voxelizeMeshForLBM(mesh, nx, ny, nz, xMin, yMin, zMin, hCpu);
           let vfCpu = 0;
@@ -512,7 +532,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
           backend = 'CPU D3Q19-Bouzidi-LES';
           result = await this._runCPU({
             nx, ny, nz, h: hCpu, xMin, yMin, zMin, solid: voxCpu.solid, surfDist: voxCpu.surfDist,
-            u0, tau0, cs2Smag, rollingRoad, turbIntensity, totalSteps: opts.steps || 180,
+            u0, tau0, cs2Smag, rollingRoad, turbIntensity, totalSteps: opts.steps || gc.steps,
             qLatA: qLatACpu, blockageFactor, windSpeedMs, charHeight, onProgress
           });
         } else {
@@ -525,11 +545,16 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
       if (!result) return null;
 
       result.backend = backend;
+      result.gridPreset = gridPreset;
+      result.cellCount = result.nx * result.ny * result.nz;
       result.elapsedMs = performance.now() - tStart;
-      result.gridLabel = `${result.nx}×${result.ny}×${result.nz} (${(result.nx * result.ny * result.nz).toLocaleString()} 셀, Δ=${(result.h * 100).toFixed(1)}cm · Bouzidi)`;
+      result.gridLabel = `${result.nx}×${result.ny}×${result.nz} (${result.cellCount.toLocaleString()} cells, Δ=${(result.h * 100).toFixed(1)}cm · ${gridPreset})`;
       this.lastRunMeta = {
         backend: result.backend,
+        gridPreset: result.gridPreset,
+        cellCount: result.cellCount,
         gridLabel: result.gridLabel,
+        h: result.h,
         steps: result.steps,
         elapsedMs: result.elapsedMs,
         cdMean: result.cdMean,
