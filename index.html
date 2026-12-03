@@ -441,6 +441,10 @@
             </div>
             <input id="slider-slice-pos" type="range" min="-1" max="1" step="0.02" value="0" class="aero-slider" />
           </div>
+          <label class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)] cursor-pointer pt-0.5">
+            <span data-i18n="sliceVectorsLabel">Show 2D Velocity Vectors</span>
+            <input id="chk-slice-vectors" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+          </label>
         </div>
       </section>
 
@@ -505,6 +509,64 @@
               <span id="val-scale" class="font-mono tabular-nums text-[var(--foreground)]">1.00x</span>
             </div>
             <input id="slider-scale" type="range" min="0.10" max="4.00" step="0.05" value="1.00" class="aero-slider" />
+          </div>
+        </div>
+
+        <!-- Parametric Aero Kit (Real 3D Bolt-On CFD Geometry) -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
+          <div>
+            <div data-i18n="aeroKitTitle" class="font-medium text-[var(--foreground)]">Parametric Aero Kit (Bolt-On)</div>
+            <div data-i18n="aeroKitDesc" class="text-[10px] text-[var(--muted-foreground)]">Adds real 3D geometry to CFD & Part Breakdown</div>
+          </div>
+
+          <!-- Rear GT Wing -->
+          <div class="space-y-1 pt-1 border-t border-[var(--border)]/60">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span data-i18n="addonRearWing" class="text-[var(--foreground)]">Rear GT Wing</span>
+              <input id="chk-addon-wing" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <div id="addon-wing-controls" class="hidden space-y-1 pl-1">
+              <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
+                <span data-i18n="addonWingAngle">Wing AoA</span>
+                <span id="val-wing-angle" class="font-mono tabular-nums text-[var(--foreground)]">10°</span>
+              </div>
+              <input id="slider-wing-angle" type="range" min="-4" max="22" step="1" value="10" class="aero-slider" />
+              <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
+                <span data-i18n="addonWingHeight">Wing Height</span>
+                <span id="val-wing-height" class="font-mono tabular-nums text-[var(--foreground)]">0.28 m</span>
+              </div>
+              <input id="slider-wing-height" type="range" min="0.14" max="0.52" step="0.02" value="0.28" class="aero-slider" />
+            </div>
+          </div>
+
+          <!-- Front Splitter + Dive Planes -->
+          <div class="space-y-1 pt-1 border-t border-[var(--border)]/60">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span data-i18n="addonSplitter" class="text-[var(--foreground)]">Front Splitter + Canards</span>
+              <input id="chk-addon-splitter" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <div id="addon-splitter-controls" class="hidden space-y-1 pl-1">
+              <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
+                <span data-i18n="addonSplitterExt">Splitter Extension</span>
+                <span id="val-splitter-ext" class="font-mono tabular-nums text-[var(--foreground)]">0.16 m</span>
+              </div>
+              <input id="slider-splitter-ext" type="range" min="0.08" max="0.32" step="0.02" value="0.16" class="aero-slider" />
+            </div>
+          </div>
+
+          <!-- Rear Underbody Diffuser -->
+          <div class="space-y-1 pt-1 border-t border-[var(--border)]/60">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span data-i18n="addonDiffuser" class="text-[var(--foreground)]">Rear Underbody Diffuser</span>
+              <input id="chk-addon-diffuser" type="checkbox" class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <div id="addon-diffuser-controls" class="hidden space-y-1 pl-1">
+              <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
+                <span data-i18n="addonDiffuserAng">Diffuser Ramp</span>
+                <span id="val-diffuser-ang" class="font-mono tabular-nums text-[var(--foreground)]">12°</span>
+              </div>
+              <input id="slider-diffuser-ang" type="range" min="6" max="20" step="1" value="12" class="aero-slider" />
+            </div>
           </div>
         </div>
 
@@ -731,14 +793,35 @@
           </div>
         </div>
 
-        <!-- Export Engineering Data -->
-        <div class="grid grid-cols-2 gap-1.5">
-          <button id="btn-export-csv" data-i18n="exportCsvBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">CSV Report</button>
-          <button id="btn-export-json" data-i18n="exportJsonBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">JSON Data</button>
+        <!-- Automated Multi-Condition Batch Test Matrix -->
+        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2.5 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between gap-1">
+            <span data-i18n="batchTitle" class="font-medium text-[var(--foreground)] whitespace-nowrap">Automated Batch Test Matrix</span>
+            <button id="btn-export-batch" class="hidden px-1.5 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] whitespace-nowrap shrink-0">Batch CSV</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button id="btn-batch-auto" data-i18n="batchAutoBtn" class="py-1 px-1 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium whitespace-nowrap">Highway (6pt)</button>
+            <button id="btn-batch-flight" data-i18n="batchFlightBtn" class="py-1 px-1 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium whitespace-nowrap">Flight (6pt)</button>
+            <button id="btn-batch-aerokit" data-i18n="batchAeroKitBtn" class="py-1 px-1 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-[10px] font-medium whitespace-nowrap">Aero Kit (4pt)</button>
+          </div>
+          <div id="batch-empty" data-i18n="batchEmpty" class="text-[10px] text-[var(--muted-foreground)]">Auto-run multi-condition test protocols (Highway Speed×Yaw, Flight Altitude×AoA, or Aero Kit trade-off matrix).</div>
+          <div id="batch-box" class="hidden space-y-1.5">
+            <div id="batch-list" class="space-y-0.5 text-[10px] font-mono tabular-nums"></div>
+            <div id="batch-summary" class="text-[10px] font-mono tabular-nums text-[var(--primary)] leading-snug">-</div>
+          </div>
+        </div>
+
+        <!-- Export Engineering Data & Printable PDF Test Report -->
+        <div class="space-y-1.5">
+          <button id="btn-export-report" data-i18n="exportReportBtn" class="w-full py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)] font-semibold text-[11px] hover:opacity-90 transition">Test Report (PDF / Print)</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-export-csv" data-i18n="exportCsvBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">CSV Report</button>
+            <button id="btn-export-json" data-i18n="exportJsonBtn" class="py-1.5 rounded-lg border border-[var(--border)] text-[11px] hover:border-[var(--primary)]">JSON Data</button>
+          </div>
         </div>
 
         <div data-i18n="analysisDisclaimer" class="text-[10px] text-[var(--muted-foreground)] leading-relaxed">
-          ※ Dual CFD engine: Real-Time Hybrid (3D Potential + VLM + BL) & 3D D3Q19 Bouzidi TRT-LES (WebGPU/CPU) · ISA Atmosphere · 1:1 True-Scale · Part Breakdown · 3D ΔCp.
+          ※ Dual CFD engine: Real-Time Hybrid (3D Potential + VLM + BL) & 3D D3Q19 Bouzidi TRT-LES (WebGPU/CPU) · ISA Atmosphere · 1:1 True-Scale · Parametric Aero Kit · Batch Matrix · 3D ΔCp.
         </div>
       </section>
     </div>
@@ -1569,7 +1652,7 @@
     const groupNameToId = new Map();
     const customPartNames = {};
     let currentPartId = 0;
-    let nextCustomId = 12; // >= 12 renders with studio paint instead of automotive special materials
+    let nextCustomId = 16; // 12..14 reserved for bolt-on carbon Aero Kit; >=16 renders with studio paint
     const selectGroup = (rawName) => {
       const clean = String(rawName || '').trim();
       if (!clean) return;
@@ -1906,10 +1989,87 @@
   }
 
   /* ============================================================================
-   * 5. MODEL NORMALIZATION & ORIENTATION TRANSFORM
+   * 5. MODEL NORMALIZATION, PARAMETRIC AERO KIT & ORIENTATION TRANSFORM
    * ========================================================================== */
+  function buildParametricAeroKitGeometry(lenX, lenY, lenZ, kit, hiddenSet) {
+    if (!kit || (!kit.rearWing && !kit.splitter && !kit.diffuser)) return null;
+    const mb = new MeshBuilder();
+    const addedPartCounts = new Map();
+    const recordRange = (pid, startTri) => {
+      const endTri = mb.idx.length / 3;
+      if (endTri > startTri) addedPartCounts.set(pid, (addedPartCounts.get(pid) || 0) + (endTri - startTri));
+    };
+
+    // 1. Rear GT Wing (partId = 12): Inverted NACA airfoil + Endplates + Twin Swan-Neck Pylons
+    if (kit.rearWing) {
+      const startTri = mb.idx.length / 3;
+      const chord = clamp(lenX * 0.10, 0.22, 0.42);
+      const span = clamp(lenZ * 0.80, 0.80, 1.85);
+      const wx = lenX * 0.41;
+      const wy = lenY * 0.68 + clamp(kit.wingHeight || 0.28, 0.12, 0.55);
+      const pitchRad = ((kit.wingAngleDeg ?? 10) * Math.PI) / 180;
+      mb.addExtrudedAirfoil(wx, wy, chord, 0.13, -0.085, span, pitchRad, 12, true);
+      // Twin carbon pylons down to rear deck
+      const deckY = lenY * 0.45;
+      const pylonH = Math.max(0.14, wy - deckY);
+      const pylonZ = span * 0.22;
+      for (const s of [-1, 1]) {
+        mb.addBox(wx - chord * 0.08, deckY + pylonH * 0.5, s * pylonZ, 0.13, pylonH, 0.024, 12, -0.18, 0);
+      }
+      recordRange(12, startTri);
+    }
+
+    // 2. Front Splitter + Side Dive Planes / Canards (partId = 13)
+    if (kit.splitter) {
+      const startTri = mb.idx.length / 3;
+      const ext = clamp(kit.splitterExt || 0.16, 0.06, 0.34);
+      const spLen = ext + 0.28;
+      const spW = clamp(lenZ * 0.80, 0.72, 1.86);
+      const spX = -lenX * 0.45 - ext * 0.35;
+      const spY = Math.max(0.085, lenY * 0.088);
+      // Primary horizontal carbon splitter lip (sits cleanly at front chin height above floor air channel)
+      mb.addBox(spX, spY, 0, spLen, 0.022, spW, 13, 0.012, 0);
+      // Side end-fences on splitter tips + sleek front bumper dive-plane canards
+      for (const s of [-1, 1]) {
+        mb.addBox(spX - spLen * 0.12, spY + 0.048, s * (spW * 0.50), spLen * 0.62, 0.095, 0.016, 13);
+        mb.addBox(-lenX * 0.43, Math.max(0.22, lenY * 0.22), s * (lenZ * 0.43), 0.24, 0.018, 0.11, 13, 0.24, s * 0.15);
+      }
+      recordRange(13, startTri);
+    }
+
+    // 3. Rear Underbody Venturi Diffuser + 4 Vertical Strakes (partId = 14)
+    if (kit.diffuser) {
+      const startTri = mb.idx.length / 3;
+      const angRad = (clamp(kit.diffuserAngleDeg || 12, 5, 22) * Math.PI) / 180;
+      const difLen = clamp(lenX * 0.14, 0.40, 0.64);
+      const difW = clamp(lenZ * 0.66, 0.52, 1.48);
+      const difX = lenX * 0.42;
+      const difY = Math.max(0.095, lenY * 0.105);
+      mb.addBox(difX, difY + Math.sin(angRad) * difLen * 0.35, 0, difLen, 0.022, difW, 14, angRad, 0);
+      for (const zf of [-0.46, -0.16, 0.16, 0.46]) {
+        mb.addBox(difX + 0.02, difY + 0.068, zf * difW, difLen * 0.94, 0.11, 0.016, 14, angRad * 0.5, 0);
+      }
+      recordRange(14, startTri);
+    }
+
+    if (mb.idx.length < 3) return null;
+    const built = mb.build('AeroKit');
+    // Respect interactive Part Toggle (hiddenParts) for add-on parts too!
+    let indices = built.indices;
+    if (hiddenSet && hiddenSet.size > 0) {
+      const kept = [];
+      for (let t = 0; t < built.indices.length; t += 3) {
+        const ia = built.indices[t], ib = built.indices[t + 1], ic = built.indices[t + 2];
+        if (hiddenSet.has(built.partIds[ic])) continue;
+        kept.push(ia, ib, ic);
+      }
+      indices = new Uint32Array(kept);
+    }
+    return { positions: built.positions, normals: built.normals, indices, partIds: built.partIds, addedPartCounts };
+  }
+
   function transformModelForTunnel(rawMesh, opts) {
-    // opts: { frontAxis, upAxis, unitMode: 'auto'|'m'|'cm'|'mm', scaleMode: 'fit'|'true1to1', scale, yawDeg, pitchDeg, rideHeight, isPreset, hiddenParts }
+    // opts: { frontAxis, upAxis, unitMode: 'auto'|'m'|'cm'|'mm', scaleMode: 'fit'|'true1to1', scale, yawDeg, pitchDeg, rideHeight, isPreset, hiddenParts, aeroKit }
     const vCount = rawMesh.positions.length / 3;
     const tmpPos = new Float32Array(vCount * 3);
     const tmpNorm = new Float32Array(vCount * 3);
@@ -1938,9 +2098,6 @@
       const pid = rawPartIds ? rawPartIds[rawInd[t * 3 + 2]] : 0;
       partTriCounts.set(pid, (partTriCounts.get(pid) || 0) + 1);
     }
-    const availableParts = Array.from(partTriCounts.entries())
-      .map(([id, triCount]) => ({ id, triCount }))
-      .sort((a, b) => b.triCount - a.triCount);
 
     const hiddenSet = (opts.hiddenParts && opts.hiddenParts.size > 0) ? opts.hiddenParts : null;
     let activeIndices = rawInd;
@@ -2030,14 +2187,30 @@
       physScale = 1.0;
     }
 
+    // Build optional Parametric Bolt-On Aero Kit in normalized body frame (before Pitch & Yaw)
+    const kitGeom = buildParametricAeroKitGeometry(spanX * normScale, spanY * normScale, spanZ * normScale, opts.aeroKit, hiddenSet);
+    const kitVCount = kitGeom ? (kitGeom.positions.length / 3) : 0;
+    if (kitGeom) {
+      kitGeom.addedPartCounts.forEach((cnt, pid) => partTriCounts.set(pid, (partTriCounts.get(pid) || 0) + cnt));
+    }
+    const availableParts = Array.from(partTriCounts.entries())
+      .map(([id, triCount]) => ({ id, triCount }))
+      .sort((a, b) => b.triCount - a.triCount);
+
     // Apply normalization + Pitch (about Z) + Yaw (about Y)
     const yaw = (opts.yawDeg * Math.PI) / 180;
     const pitch = (opts.pitchDeg * Math.PI) / 180;
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
 
-    const outPos = new Float32Array(vCount * 3);
-    const outNorm = new Float32Array(vCount * 3);
+    const totalVCount = vCount + kitVCount;
+    const outPos = new Float32Array(totalVCount * 3);
+    const outNorm = new Float32Array(totalVCount * 3);
+    const outPartIds = kitVCount > 0 ? new Uint8Array(totalVCount) : rawMesh.partIds;
+    if (kitVCount > 0) {
+      outPartIds.set(rawMesh.partIds, 0);
+      outPartIds.set(kitGeom.partIds, vCount);
+    }
     const pivotY = (spanY * 0.5) * normScale;
 
     let finalMinY = Infinity;
@@ -2066,15 +2239,50 @@
       const nl = Math.hypot(fnx, fny, fnz) || 1;
       outNorm[j] = fnx / nl; outNorm[j + 1] = fny / nl; outNorm[j + 2] = fnz / nl;
     }
+
+    // Transform bolt-on Aero Kit vertices with the exact same Pitch + Yaw rigid body transform
+    if (kitVCount > 0) {
+      const kp = kitGeom.positions, kn = kitGeom.normals;
+      for (let i = 0; i < kitVCount; i++) {
+        const kj = i * 3;
+        const oj = (vCount + i) * 3;
+        const x = kp[kj], y = kp[kj + 1] - pivotY, z = kp[kj + 2];
+        const px1 = x * cp + y * sp;
+        const py1 = -x * sp + y * cp;
+        const fx = px1 * cy + z * sy;
+        const fy = py1 + pivotY;
+        const fz = -px1 * sy + z * cy;
+        outPos[oj] = fx; outPos[oj + 1] = fy; outPos[oj + 2] = fz;
+        const nx = kn[kj], ny = kn[kj + 1], nz = kn[kj + 2];
+        const n1x = nx * cp + ny * sp;
+        const n1y = -nx * sp + ny * cp;
+        const fnx = n1x * cy + nz * sy;
+        const fny = n1y;
+        const fnz = -n1x * sy + nz * cy;
+        const nl = Math.hypot(fnx, fny, fnz) || 1;
+        outNorm[oj] = fnx / nl; outNorm[oj + 1] = fny / nl; outNorm[oj + 2] = fnz / nl;
+      }
+    }
     if (!isFinite(finalMinY)) finalMinY = 0;
 
-    // Seat cleanly at rideHeight above floor y = 0
+    // Combine base + bolt-on indices
+    let finalIndices = activeIndices;
+    if (kitVCount > 0 && kitGeom.indices.length > 0) {
+      finalIndices = new Uint32Array(activeIndices.length + kitGeom.indices.length);
+      finalIndices.set(activeIndices, 0);
+      for (let k = 0; k < kitGeom.indices.length; k++) {
+        finalIndices[activeIndices.length + k] = kitGeom.indices[k] + vCount;
+      }
+    }
+
+    // Seat cleanly at rideHeight above floor y = 0 & compute active bounds
     const yShift = opts.rideHeight - finalMinY;
     let bMinX = Infinity, bMaxX = -Infinity, bMinY = Infinity, bMaxY = -Infinity, bMinZ = Infinity, bMaxZ = -Infinity;
-    for (let i = 0; i < vCount; i++) {
+    for (let i = 0; i < totalVCount; i++) {
       const j = i * 3;
       outPos[j + 1] += yShift;
-      if (activeVertMask && !activeVertMask[i]) continue;
+      if (i < vCount && activeVertMask && !activeVertMask[i]) continue;
+      if (i >= vCount && hiddenSet && hiddenSet.has(outPartIds[i])) continue;
       const x = outPos[j], y = outPos[j + 1], z = outPos[j + 2];
       if (x < bMinX) bMinX = x; if (x > bMaxX) bMaxX = x;
       if (y < bMinY) bMinY = y; if (y > bMaxY) bMaxY = y;
@@ -2089,13 +2297,15 @@
       name: rawMesh.name,
       positions: outPos,
       normals: outNorm,
-      indices: activeIndices,
-      partIds: rawMesh.partIds,
+      indices: finalIndices,
+      partIds: outPartIds,
+      baseVertCount: vCount,
       availableParts,
       hiddenParts: hiddenSet ? Array.from(hiddenSet) : [],
       customPartNames: rawMesh.customPartNames || null,
       scaleMode,
       physScale,
+      aeroKit: opts.aeroKit ? { ...opts.aeroKit } : null,
       aeroTriEnd: rawMesh.aeroTriEnd || 0,
       hasWheels: rawMesh.hasWheels && opts.isPreset && Math.abs(opts.pitchDeg) < 0.01 && Math.abs(opts.yawDeg) < 0.01 && opts.frontAxis === '-x' && opts.upAxis === 'y',
       wheelMeta: rawMesh.wheelMeta ? {
@@ -2389,6 +2599,7 @@
       solid.fill(0);
       const pos = mesh.positions;
       const ind = mesh.indices;
+      const partIds = mesh.partIds;
       const triCount = ind.length / 3;
       const triStep = triCount > 70000 ? Math.ceil(triCount / 70000) : 1;
 
@@ -2397,8 +2608,11 @@
       colMinJ.fill(ny);
       colMaxJ.fill(-1);
 
-      for (let t = 0; t < triCount; t += triStep) {
-        const a = ind[t * 3] * 3, b = ind[t * 3 + 1] * 3, c = ind[t * 3 + 2] * 3;
+      for (let t = 0; t < triCount; t++) {
+        const ic = ind[t * 3 + 2];
+        const isAddon = !!(partIds && partIds[ic] >= 12);
+        if (!isAddon && (t % triStep !== 0)) continue;
+        const a = ind[t * 3] * 3, b = ind[t * 3 + 1] * 3, c = ic * 3;
         const ax = pos[a], ay = pos[a + 1], az = pos[a + 2];
         const bx = pos[b], by = pos[b + 1], bz = pos[b + 2];
         const cx = pos[c], cy = pos[c + 1], cz = pos[c + 2];
@@ -2423,9 +2637,11 @@
             const gk = Math.round((pz - zMin) / dz);
             if (gi >= 2 && gi < nx - 2 && gj >= 0 && gj < ny - 1 && gk >= 1 && gk < nz - 1) {
               solid[this.idx(gi, gj, gk)] = 1;
-              const ck = gk * nx + gi;
-              if (gj < colMinJ[ck]) colMinJ[ck] = gj;
-              if (gj > colMaxJ[ck]) colMaxJ[ck] = gj;
+              if (!isAddon) {
+                const ck = gk * nx + gi;
+                if (gj < colMinJ[ck]) colMinJ[ck] = gj;
+                if (gj > colMaxJ[ck]) colMaxJ[ck] = gj;
+              }
             }
           }
         }
@@ -2553,6 +2769,30 @@
           const chordShape = Math.sqrt(Math.max(0.02, (1.0 - xChord) / Math.max(0.08, xChord + 0.12)));
           const dCpLift = -wingAero.clWing * 0.48 * nyv * clamp(chordShape, 0.2, 1.65);
           cp += dCpLift;
+        }
+
+        // Couple Parametric Bolt-On Aero Kit circulation & ground-effect Venturi suction (partIds 12, 13, 14)
+        const vPid = mesh.partIds ? mesh.partIds[vi] : 0;
+        const kit = mesh.aeroKit;
+        if (kit && vPid >= 12 && vPid <= 14) {
+          if (vPid === 12) {
+            // Rear GT Wing (inverted cambered airfoil): positive AoA increases upper pressure & underside suction (downforce)
+            const aoa = (kit.wingAngleDeg ?? 10) + 4.0;
+            const stallFade = 1.0 - 0.35 * smoothstep(16, 24, aoa);
+            const wingClMag = clamp(0.065 * aoa * stallFade, -0.35, 1.35);
+            if (Math.abs(nyv) > 0.30) cp += wingClMag * 0.85 * nyv;
+            if (windward > 0.2) cp += 0.28 * Math.max(0, wingClMag) * windward;
+          } else if (vPid === 13) {
+            // Front Splitter + Canards: upper stagnation + lower ground-proximity suction
+            const extFactor = clamp((kit.splitterExt || 0.16) / 0.16, 0.5, 2.0);
+            if (nyv > 0.4) cp += 0.32 * extFactor;
+            else if (nyv < -0.4) cp -= 0.48 * extFactor * (rollingRoad ? 1.15 : 0.82);
+          } else if (vPid === 14) {
+            // Rear Underbody Venturi Diffuser: suction peaks near 14-16 deg ramp angle, softens near diffuser stall
+            const dAng = clamp(kit.diffuserAngleDeg || 12, 5, 22);
+            const difEff = Math.sin((dAng * Math.PI) / 180) * (1.0 - 0.38 * smoothstep(15, 22, dAng));
+            if (nyv < -0.25) cp -= 1.65 * difEff * (rollingRoad ? 1.15 : 0.80);
+          }
         }
 
         // Prandtl-Glauert subsonic compressibility scaling
@@ -3357,7 +3597,7 @@
   class WindTunnelRenderer {
     constructor(canvas) {
       this.canvas = canvas;
-      const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+      const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
       if (!gl) throw new Error(tr('errNoWebgl2'));
       this.gl = gl;
       this.contextLost = false;
@@ -3367,6 +3607,10 @@
       this.streamBufs = [];
       this.particlePosBuf = null;
       this.particleDataBuf = null;
+      this.sliceVecVao = null;
+      this.sliceVecPosBuf = null;
+      this.sliceVecDataBuf = null;
+      this.sliceVecVertCount = 0;
       this.modelVao = null;
       this.wireVao = null;
       this.streamVao = null;
@@ -3636,7 +3880,7 @@
             float cabinTint = smoothstep(0.65, 1.35, vLocalPos.y);
             baseColor = mix(vec3(0.008, 0.014, 0.022), vec3(0.016, 0.028, 0.042), cabinTint);
             metallic = 0.06; rough = 0.035; clearcoat = 1.0; clearcoatRough = 0.022;
-          } else if (abs(vPart - 3.0) < 0.3) { // 2x2 Twill Woven Carbon Fiber!
+          } else if (abs(vPart - 3.0) < 0.3 || (vPart > 11.5 && vPart < 14.5)) { // 2x2 Twill Woven Carbon Fiber (OEM + Bolt-On Aero Kit)
             float u = (vLocalPos.x + vLocalPos.z) * 78.0;
             float v = (vLocalPos.x - vLocalPos.z + vLocalPos.y) * 78.0;
             float weave = 0.5 + 0.5 * sin(u) * sin(v);
@@ -4138,6 +4382,108 @@
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(quad));
       gl.bindTexture(gl.TEXTURE_2D, this.sliceTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      this.updateSliceVectors(solver, mode, normPos);
+    }
+
+    updateSliceVectors(solver, mode, normPos) {
+      if (mode === 'off' || this.contextLost) {
+        this.sliceVecVertCount = 0;
+        return;
+      }
+      const gl = this.gl;
+      const { xMin, xMax, yMin, yMax, zMin, zMax } = solver;
+      const nu = mode === 'x' ? 16 : 22;
+      const nv = mode === 'y' ? 14 : 11;
+      const posArr = [];
+      const datArr = [];
+
+      const pushSeg = (x0, y0, z0, x1, y1, z1, spd, cp, turb) => {
+        posArr.push(x0, y0, z0, x1, y1, z1);
+        datArr.push(spd, cp, turb, 0.55, spd, cp, turb, 1.0);
+      };
+
+      for (let j = 0; j < nv; j++) {
+        const fv = (j + 0.5) / nv;
+        for (let i = 0; i < nu; i++) {
+          const fu = (i + 0.5) / nu;
+          let x, y, z;
+          if (mode === 'z') {
+            x = lerp(xMin + 0.4, xMax - 0.4, fu);
+            y = lerp(yMin + 0.14, yMax - 0.18, fv);
+            z = normPos * 2.4;
+          } else if (mode === 'y') {
+            x = lerp(xMin + 0.4, xMax - 0.4, fu);
+            y = lerp(0.12, 2.5, (normPos + 1) * 0.5);
+            z = lerp(zMin + 0.25, zMax - 0.25, fv);
+          } else {
+            x = lerp(-2.6, 5.8, (normPos + 1) * 0.5);
+            y = lerp(yMin + 0.14, yMax - 0.18, fv);
+            z = lerp(zMin + 0.25, zMax - 0.25, fu);
+          }
+
+          const s = solver.sample(x, y, z);
+          if (s.solid) continue;
+
+          // Project 3D velocity onto slice plane (on X-wake plane, amplify cross-flow swirl (vy, vz) for clear vortex vectors!)
+          let dxv = 0, dyv = 0, dzv = 0;
+          let pxPerpX = 0, pxPerpY = 0, pxPerpZ = 0;
+          let len = 0;
+          if (mode === 'z') {
+            const mag = Math.hypot(s.vx, s.vy);
+            if (mag < 0.04) continue;
+            len = clamp(mag * 0.34, 0.08, 0.46);
+            dxv = (s.vx / mag) * len;
+            dyv = (s.vy / mag) * len;
+            pxPerpX = -dyv; pxPerpY = dxv;
+          } else if (mode === 'y') {
+            const mag = Math.hypot(s.vx, s.vz);
+            if (mag < 0.04) continue;
+            len = clamp(mag * 0.34, 0.08, 0.46);
+            dxv = (s.vx / mag) * len;
+            dzv = (s.vz / mag) * len;
+            pxPerpX = -dzv; pxPerpZ = dxv;
+          } else {
+            const mag = Math.hypot(s.vy, s.vz);
+            if (mag < 0.015) continue;
+            len = clamp(mag * 1.15, 0.08, 0.42);
+            dyv = (s.vy / mag) * len;
+            dzv = (s.vz / mag) * len;
+            pxPerpY = -dzv; pxPerpZ = dyv;
+          }
+
+          const tx = x + dxv, ty = y + dyv, tz = z + dzv;
+          pushSeg(x, y, z, tx, ty, tz, s.speed, s.cp, s.turb);
+          // Twin arrowhead barbs
+          const bx = tx - dxv * 0.32, by = ty - dyv * 0.32, bz = tz - dzv * 0.32;
+          const hw = 0.16;
+          pushSeg(tx, ty, tz, bx + pxPerpX * hw, by + pxPerpY * hw, bz + pxPerpZ * hw, s.speed, s.cp, s.turb);
+          pushSeg(tx, ty, tz, bx - pxPerpX * hw, by - pxPerpY * hw, bz - pxPerpZ * hw, s.speed, s.cp, s.turb);
+        }
+      }
+
+      const posF = new Float32Array(posArr);
+      const datF = new Float32Array(datArr);
+      this.sliceVecVertCount = posF.length / 3;
+      if (!this.sliceVecVao) {
+        this.sliceVecVao = gl.createVertexArray();
+        this.sliceVecPosBuf = gl.createBuffer();
+        this.sliceVecDataBuf = gl.createBuffer();
+        gl.bindVertexArray(this.sliceVecVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.sliceVecPosBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, posF, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.sliceVecDataBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, datF, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+        gl.bindVertexArray(null);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.sliceVecPosBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, posF, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.sliceVecDataBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, datF, gl.DYNAMIC_DRAW);
+      }
     }
 
     uploadModel(mesh, vertexCp, vertexShear, vertexDeltaCp = null) {
@@ -4427,7 +4773,9 @@
         gl.drawArrays(gl.TRIANGLES, 0, this.chamberVertCount);
       }
 
-      // 4a. 2D Cut Plane Slice
+      const colorIdx = state.colorMap === 'velocity' ? 0 : state.colorMap === 'pressure' ? 1 : state.colorMap === 'turbulence' ? 2 : 3;
+
+      // 4a. 2D Cut Plane Slice + Optional 2D Velocity Vector Field Arrows
       if (state.sliceMode !== 'off') {
         gl.useProgram(this.sliceProg);
         gl.uniformMatrix4fv(gl.getUniformLocation(this.sliceProg, 'uViewProj'), false, viewProj);
@@ -4436,9 +4784,16 @@
         gl.uniform1i(gl.getUniformLocation(this.sliceProg, 'uTex'), 0);
         gl.bindVertexArray(this.sliceVao);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
-      }
 
-      const colorIdx = state.colorMap === 'velocity' ? 0 : state.colorMap === 'pressure' ? 1 : state.colorMap === 'turbulence' ? 2 : 3;
+        if (state.showSliceVectors && this.sliceVecVao && this.sliceVecVertCount > 0) {
+          gl.useProgram(this.particleProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(this.particleProg, 'uViewProj'), false, viewProj);
+          gl.uniform1i(gl.getUniformLocation(this.particleProg, 'uColorMode'), colorIdx);
+          gl.uniform1f(gl.getUniformLocation(this.particleProg, 'uLightTheme'), lt);
+          gl.bindVertexArray(this.sliceVecVao);
+          gl.drawArrays(gl.LINES, 0, this.sliceVecVertCount);
+        }
+      }
 
       // 4b. 3D Smoke Streamline Ribbons
       if (state.showStreamlines && this.streamVao && this.streamIndexCount > 0) {
@@ -4694,6 +5049,7 @@
     particleCount: 1800,
     sliceMode: 'off',          // off | z | y | x
     slicePos: 0,
+    showSliceVectors: true,
     showCop: true,
     showProbe: false,
     probePos: [2.8, 0.85, 0.0],
@@ -4703,11 +5059,21 @@
     frontAxis: '-x',
     upAxis: 'y',
     scale: 1.0,
+    aeroKit: {
+      rearWing: false,
+      wingAngleDeg: 10,
+      wingHeight: 0.28,
+      splitter: false,
+      splitterExt: 0.16,
+      diffuser: false,
+      diffuserAngleDeg: 12,
+    },
     playing: true,
   };
 
   let baselineSnapshot = null;
   let lastDeltaCpStats = null;
+  let lastBatchResult = null;
   let hiddenParts = new Set();
   let lastPolarData = null;
   let lastAeroMap = null;
@@ -4736,7 +5102,7 @@
 
   function getPartDisplayName(partId, customNames = null) {
     if (customNames && customNames[partId]) return customNames[partId];
-    if (partId >= 0 && partId <= 11) return tr(`partName${partId}`);
+    if (partId >= 0 && partId <= 14) return tr(`partName${partId}`);
     return `Part #${partId}`;
   }
 
@@ -4756,22 +5122,22 @@
     if (!baselineSnapshot || !mesh || !currentVertexCp || vCount === 0) {
       return { arr, rms: 0, maxPos: 0, minNeg: 0, active: false };
     }
-    const sameTopo = baselineSnapshot.vertexCp
-      && baselineSnapshot.vertexCp.length === currentVertexCp.length
-      && baselineSnapshot.modelKey === getActiveModelKey();
+    const sameModel = baselineSnapshot.vertexCp && baselineSnapshot.modelKey === getActiveModelKey();
+    const baseExactLen = sameModel ? Math.min(mesh.baseVertCount || vCount, baselineSnapshot.vertexCp.length, vCount) : 0;
 
-    if (sameTopo) {
+    if (baseExactLen > 0) {
       const baseCp = baselineSnapshot.vertexCp;
-      for (let i = 0; i < vCount; i++) {
+      for (let i = 0; i < baseExactLen; i++) {
         arr[i] = clamp(currentVertexCp[i] - baseCp[i], -1.5, 1.5);
       }
-    } else if (baselineSnapshot.cpGrid) {
-      // Spatial fallback: sample baseline 3D Cp field at vertex outer-normal offset
+    }
+    if (baseExactLen < vCount && baselineSnapshot.cpGrid) {
+      // Spatial fallback for different models or newly added Aero Kit vertices
       const pos = mesh.positions, norms = mesh.normals;
       const g = baselineSnapshot.cpGrid;
       const { nx, ny, nz, dx, dy, dz, xMin, yMin, zMin } = solver;
       const off = Math.max(dx, dy) * 1.05;
-      for (let i = 0; i < vCount; i++) {
+      for (let i = baseExactLen; i < vCount; i++) {
         const j = i * 3;
         const x = pos[j] + norms[j] * off;
         const y = Math.max(0.03, pos[j + 1] + norms[j + 1] * off);
@@ -4991,6 +5357,9 @@
     renderer.vortexBuf = null;
     renderer.tapVao = null;
     renderer.tapBuf = null;
+    renderer.sliceVecVao = null;
+    renderer.sliceVecPosBuf = null;
+    renderer.sliceVecDataBuf = null;
     renderer.initAllGPU();
     rebuildModelAndSolve();
     if (pressureTaps.length > 0) renderer.updateTapMarkers(pressureTaps);
@@ -5806,6 +6175,7 @@
       rideHeight: state.rideHeight,
       isPreset: state.isPreset,
       hiddenParts,
+      aeroKit: state.aeroKit,
     });
     const vertexCp = solver.solve(activeTransformedMesh, {
       windSpeedMs: state.windSpeedKmh / 3.6,
@@ -6071,6 +6441,7 @@
     if (lastPolarData) updatePolarSummary(lastPolarData);
     if (lastAeroMap) drawAeroMap();
     if (runLog.length > 0) renderRunLog();
+    if (lastBatchResult) renderBatchResults();
     if (announce) showToast(tr('toastLangSwitched'));
   }
 
@@ -6293,6 +6664,13 @@
     document.getElementById('val-slice-pos').textContent = `${val.toFixed(2)} m`;
     rebuildSlice();
   });
+  const chkSliceVec = document.getElementById('chk-slice-vectors');
+  if (chkSliceVec) {
+    chkSliceVec.addEventListener('change', e => {
+      state.showSliceVectors = e.target.checked;
+      rebuildSlice();
+    });
+  }
 
   // Model Alignment & CAD Unit Controls
   document.querySelectorAll('.front-btn').forEach(btn => {
@@ -6333,6 +6711,85 @@
     document.getElementById('val-scale').textContent = `${state.scale.toFixed(2)}x`;
     scheduleSolve();
   });
+
+  // Parametric Aero Kit (Bolt-On 3D Geometry + CFD) Controls
+  function syncAeroKitUI() {
+    const k = state.aeroKit;
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+    const setVis = (id, v) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !v); };
+    setChk('chk-addon-wing', k.rearWing);
+    setVis('addon-wing-controls', k.rearWing);
+    setChk('chk-addon-splitter', k.splitter);
+    setVis('addon-splitter-controls', k.splitter);
+    setChk('chk-addon-diffuser', k.diffuser);
+    setVis('addon-diffuser-controls', k.diffuser);
+    const vWa = document.getElementById('val-wing-angle'); if (vWa) vWa.textContent = `${k.wingAngleDeg}°`;
+    const vWh = document.getElementById('val-wing-height'); if (vWh) vWh.textContent = `${k.wingHeight.toFixed(2)} m`;
+    const vSp = document.getElementById('val-splitter-ext'); if (vSp) vSp.textContent = `${k.splitterExt.toFixed(2)} m`;
+    const vDf = document.getElementById('val-diffuser-ang'); if (vDf) vDf.textContent = `${k.diffuserAngleDeg}°`;
+  }
+  const chkAddonWing = document.getElementById('chk-addon-wing');
+  if (chkAddonWing) {
+    chkAddonWing.addEventListener('change', e => {
+      state.aeroKit.rearWing = e.target.checked;
+      if (state.aeroKit.rearWing) hiddenParts.delete(12);
+      syncAeroKitUI();
+      rebuildModelAndSolve();
+      showToast(tr('toastAeroKitUpdated'));
+    });
+  }
+  const slWingAngle = document.getElementById('slider-wing-angle');
+  if (slWingAngle) {
+    slWingAngle.addEventListener('input', e => {
+      state.aeroKit.wingAngleDeg = parseFloat(e.target.value);
+      syncAeroKitUI();
+      scheduleSolve();
+    });
+  }
+  const slWingHeight = document.getElementById('slider-wing-height');
+  if (slWingHeight) {
+    slWingHeight.addEventListener('input', e => {
+      state.aeroKit.wingHeight = parseFloat(e.target.value);
+      syncAeroKitUI();
+      scheduleSolve();
+    });
+  }
+  const chkAddonSplitter = document.getElementById('chk-addon-splitter');
+  if (chkAddonSplitter) {
+    chkAddonSplitter.addEventListener('change', e => {
+      state.aeroKit.splitter = e.target.checked;
+      if (state.aeroKit.splitter) hiddenParts.delete(13);
+      syncAeroKitUI();
+      rebuildModelAndSolve();
+      showToast(tr('toastAeroKitUpdated'));
+    });
+  }
+  const slSplitterExt = document.getElementById('slider-splitter-ext');
+  if (slSplitterExt) {
+    slSplitterExt.addEventListener('input', e => {
+      state.aeroKit.splitterExt = parseFloat(e.target.value);
+      syncAeroKitUI();
+      scheduleSolve();
+    });
+  }
+  const chkAddonDiffuser = document.getElementById('chk-addon-diffuser');
+  if (chkAddonDiffuser) {
+    chkAddonDiffuser.addEventListener('change', e => {
+      state.aeroKit.diffuser = e.target.checked;
+      if (state.aeroKit.diffuser) hiddenParts.delete(14);
+      syncAeroKitUI();
+      rebuildModelAndSolve();
+      showToast(tr('toastAeroKitUpdated'));
+    });
+  }
+  const slDiffuserAng = document.getElementById('slider-diffuser-ang');
+  if (slDiffuserAng) {
+    slDiffuserAng.addEventListener('input', e => {
+      state.aeroKit.diffuserAngleDeg = parseFloat(e.target.value);
+      syncAeroKitUI();
+      scheduleSolve();
+    });
+  }
 
   // Interactive Part On/Off Toggle (modifies active geometry, voxelization & CFD forces)
   function setPartVisible(partId, visible, announce = true) {
@@ -6545,6 +7002,7 @@
         rideHeight: state.rideHeight,
         isPreset: state.isPreset,
         hiddenParts,
+        aeroKit: state.aeroKit,
       });
       tempSolver.solve(msh, {
         windSpeedMs: U,
@@ -6693,6 +7151,7 @@
           rideHeight,
           isPreset: state.isPreset,
           hiddenParts,
+          aeroKit: state.aeroKit,
         });
         tempSolver.solve(msh, {
           windSpeedMs: U,
@@ -6910,6 +7369,151 @@
     });
   }
 
+  // Automated Multi-Condition Batch Test Matrix (Highway / Flight Envelope / Aero Kit Trade-Off)
+  function renderBatchResults() {
+    const emptyEl = document.getElementById('batch-empty');
+    const boxEl = document.getElementById('batch-box');
+    const listEl = document.getElementById('batch-list');
+    const sumEl = document.getElementById('batch-summary');
+    const expBtn = document.getElementById('btn-export-batch');
+    if (!lastBatchResult || !lastBatchResult.rows.length) {
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (boxEl) boxEl.classList.add('hidden');
+      if (expBtn) expBtn.classList.add('hidden');
+      return;
+    }
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (boxEl) boxEl.classList.remove('hidden');
+    if (expBtn) expBtn.classList.remove('hidden');
+
+    const rows = lastBatchResult.rows;
+    const baseCd = rows[0].cd;
+    const header = `<div class="flex items-center justify-between gap-1 text-[var(--muted-foreground)] pb-0.5 border-b border-[var(--border)]">
+      <span style="flex:1;">${tr('batchColCase')}</span>
+      <span style="width:36px;text-align:right;">Cd</span>
+      <span style="width:38px;text-align:right;">CL</span>
+      <span style="width:42px;text-align:right;">ΔCd</span>
+    </div>`;
+    listEl.innerHTML = header + rows.map((r, i) => {
+      const dCd = r.cd - baseCd;
+      const dHtml = i === 0
+        ? `<span style="width:42px;text-align:right;color:#94a3b8;">${tr('runBaseTag')}</span>`
+        : `<span style="width:42px;text-align:right;color:${dCd <= 0 ? '#10b981' : '#ef4444'};">${dCd >= 0 ? '+' : ''}${dCd.toFixed(3)}</span>`;
+      return `<div class="flex items-center justify-between gap-1 py-0.5 border-b border-[var(--border)]/40 whitespace-nowrap" title="${r.note}">
+        <span class="truncate text-[var(--foreground)]" style="flex:1;min-width:0;">${r.label}</span>
+        <span style="width:36px;text-align:right;">${r.cd.toFixed(3)}</span>
+        <span style="width:38px;text-align:right;">${r.cl.toFixed(2)}</span>
+        ${dHtml}
+      </div>`;
+    }).join('');
+
+    const best = rows.reduce((a, b) => (b.cd < a.cd ? b : a), rows[0]);
+    if (sumEl) sumEl.textContent = tr('batchSummaryBest', best.label, best.cd.toFixed(3), best.cl.toFixed(2));
+  }
+
+  function runBatchProtocol(protocol) {
+    if (!rawActiveMesh) return null;
+    const baseKit = { rearWing: false, wingAngleDeg: 10, wingHeight: 0.28, splitter: false, splitterExt: 0.16, diffuser: false, diffuserAngleDeg: 12 };
+    let cases = [];
+    if (protocol === 'flight') {
+      cases = [
+        { label: '0m 180k α0°',   speedKmh: 180, altM: 0,     yawDeg: 0,  pitchDeg: 0, aeroKit: state.aeroKit },
+        { label: '0m 180k α+4°',  speedKmh: 180, altM: 0,     yawDeg: 0,  pitchDeg: 4, aeroKit: state.aeroKit },
+        { label: '2km 240k α0°',  speedKmh: 240, altM: 2000,  yawDeg: 0,  pitchDeg: 0, aeroKit: state.aeroKit },
+        { label: '2km 240k α+4°', speedKmh: 240, altM: 2000,  yawDeg: 0,  pitchDeg: 4, aeroKit: state.aeroKit },
+        { label: '10km 320k α0°', speedKmh: 320, altM: 10000, yawDeg: 0,  pitchDeg: 0, aeroKit: state.aeroKit },
+        { label: '10km 320k α+4°',speedKmh: 320, altM: 10000, yawDeg: 0,  pitchDeg: 4, aeroKit: state.aeroKit },
+      ];
+    } else if (protocol === 'aerokit') {
+      cases = [
+        { label: 'Base Body',      speedKmh: state.windSpeedKmh, altM: state.altitudeM, yawDeg: state.yawDeg, pitchDeg: state.pitchDeg, aeroKit: { ...baseKit } },
+        { label: '+Rear GT Wing',  speedKmh: state.windSpeedKmh, altM: state.altitudeM, yawDeg: state.yawDeg, pitchDeg: state.pitchDeg, aeroKit: { ...baseKit, rearWing: true, wingAngleDeg: 12 } },
+        { label: '+Front Splitter',speedKmh: state.windSpeedKmh, altM: state.altitudeM, yawDeg: state.yawDeg, pitchDeg: state.pitchDeg, aeroKit: { ...baseKit, splitter: true, splitterExt: 0.18 } },
+        { label: '+Full Aero Kit', speedKmh: state.windSpeedKmh, altM: state.altitudeM, yawDeg: state.yawDeg, pitchDeg: state.pitchDeg, aeroKit: { ...baseKit, rearWing: true, wingAngleDeg: 12, splitter: true, splitterExt: 0.18, diffuser: true, diffuserAngleDeg: 14 } },
+      ];
+    } else {
+      cases = [
+        { label: '60k β0°',   speedKmh: 60,  altM: 0, yawDeg: 0,  pitchDeg: state.pitchDeg, aeroKit: state.aeroKit },
+        { label: '100k β0°',  speedKmh: 100, altM: 0, yawDeg: 0,  pitchDeg: state.pitchDeg, aeroKit: state.aeroKit },
+        { label: '130k β0°',  speedKmh: 130, altM: 0, yawDeg: 0,  pitchDeg: state.pitchDeg, aeroKit: state.aeroKit },
+        { label: '130k β5°',  speedKmh: 130, altM: 0, yawDeg: 5,  pitchDeg: state.pitchDeg, aeroKit: state.aeroKit },
+        { label: '130k β10°', speedKmh: 130, altM: 0, yawDeg: 10, pitchDeg: state.pitchDeg, aeroKit: state.aeroKit },
+        { label: '200k β0°',  speedKmh: 200, altM: 0, yawDeg: 0,  pitchDeg: state.pitchDeg, aeroKit: state.aeroKit },
+      ];
+    }
+
+    const tempSolver = new WindTunnelSolver();
+    const rows = [];
+    for (const c of cases) {
+      const atm = computeISAAtmosphere(c.altM, null);
+      const U = c.speedKmh / 3.6;
+      const q = 0.5 * atm.rho * U * U;
+      const msh = transformModelForTunnel(rawActiveMesh, {
+        frontAxis: state.frontAxis,
+        upAxis: state.upAxis,
+        unitMode: state.unitMode,
+        scaleMode: state.scaleMode,
+        scale: state.scale,
+        yawDeg: c.yawDeg,
+        pitchDeg: c.pitchDeg,
+        rideHeight: state.rideHeight,
+        isPreset: state.isPreset,
+        hiddenParts,
+        aeroKit: c.aeroKit,
+      });
+      tempSolver.solve(msh, {
+        windSpeedMs: U,
+        airDensity: atm.rho,
+        nuPhys: atm.nu,
+        speedOfSound: atm.a,
+        turbulenceIntensity: state.turbulenceIntensity,
+        rollingRoad: state.rollingRoad,
+        yawDeg: c.yawDeg,
+        pitchDeg: c.pitchDeg,
+        preset: state.isPreset ? state.preset : 'custom',
+        fastSweep: true,
+      });
+      const mt = tempSolver.metrics;
+      const area = mt.refArea || mt.frontalArea;
+      rows.push({
+        label: c.label,
+        speedKmh: c.speedKmh,
+        altM: c.altM,
+        yawDeg: c.yawDeg,
+        pitchDeg: c.pitchDeg,
+        cd: Number(mt.cd.toFixed(4)),
+        cl: Number(mt.cl.toFixed(4)),
+        fdN: Number((mt.cd * q * area).toFixed(1)),
+        flN: Number((mt.cl * q * area).toFixed(1)),
+        frontBal: mt.frontBalancePct,
+        re: Math.round(mt.reynolds),
+        note: `${c.label} · ${c.speedKmh}km/h · Alt ${c.altM}m · FD ${Math.round(mt.cd * q * area)}N · FL ${Math.round(mt.cl * q * area)}N · F${mt.frontBalancePct}%`,
+      });
+    }
+
+    lastBatchResult = { protocol, model: getActiveModelDisplayName(), rows };
+    renderBatchResults();
+    showToast(tr('toastBatchDone', rows.length));
+    return lastBatchResult;
+  }
+
+  document.getElementById('btn-batch-auto')?.addEventListener('click', () => runBatchProtocol('highway'));
+  document.getElementById('btn-batch-flight')?.addEventListener('click', () => runBatchProtocol('flight'));
+  document.getElementById('btn-batch-aerokit')?.addEventListener('click', () => runBatchProtocol('aerokit'));
+  document.getElementById('btn-export-batch')?.addEventListener('click', () => {
+    if (!lastBatchResult || !lastBatchResult.rows.length) return;
+    const baseCd = lastBatchResult.rows[0].cd;
+    const csvRows = [
+      ['Case', 'Speed_kmh', 'Alt_m', 'Yaw_deg', 'Pitch_deg', 'Cd', 'DeltaCd', 'CL', 'Drag_N', 'Lift_N', 'FrontBal_pct', 'Reynolds'],
+      ...lastBatchResult.rows.map(r => [
+        r.label, r.speedKmh, r.altM, r.yawDeg, r.pitchDeg, r.cd, (r.cd - baseCd).toFixed(4), r.cl, r.fdN, r.flN, r.frontBal, r.re,
+      ]),
+    ];
+    const csv = csvRows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    downloadFile(`${state.preset || 'custom'}_batch_${lastBatchResult.protocol}.csv`, csv, 'text/csv;charset=utf-8');
+    showToast(tr('toastBatchCsv'));
+  });
+
   function buildReportObject() {
     const U = state.windSpeedKmh / 3.6;
     const q = 0.5 * state.airDensity * U * U;
@@ -6939,6 +7543,7 @@
         rollingRoad: state.rollingRoad,
         scaleMode: state.scaleMode,
         physicalScaleMultiplier: Number((m.physScale || 1.0).toFixed(4)),
+        aeroKit: { ...state.aeroKit },
         aeroStandard: m.aeroMode,
       },
       results: {
@@ -7079,6 +7684,199 @@
     showToast(tr('toastObjExport'));
   });
 
+  // One-Click Printable / PDF Wind Tunnel Engineering Test Report
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function generateEngineeringReportHTML() {
+    if (!activeTransformedMesh) return '';
+    // Render one fresh frame synchronously so canvas capture is always crisp and up-to-date
+    renderer.render(state, getCamEye(), cam.target, simTime, beltOffset, wheelSpin);
+    const glImg = canvas.toDataURL('image/png');
+    const cpCanvas = document.getElementById('cp-sparkline');
+    const wakeCanvas = document.getElementById('wake-map-canvas');
+    const cpImg = cpCanvas ? cpCanvas.toDataURL('image/png') : '';
+    const wakeImg = wakeCanvas ? wakeCanvas.toDataURL('image/png') : '';
+
+    const r = buildReportObject();
+    const c = r.conditions;
+    const res = r.results;
+    const badgeColor = { ok: '#059669', info: '#0284c7', warn: '#d97706', bad: '#dc2626' };
+    const badgesHtml = (r.validityDiagnostics || []).map(b =>
+      `<span class="badge" style="color:${badgeColor[b.level] || '#0284c7'};border-color:${badgeColor[b.level] || '#0284c7'};">${escapeHtml(b.label)}</span>`
+    ).join('');
+
+    const partsRows = (r.partBreakdown || []).slice(0, 14).map(p => `
+      <tr>
+        <td>${escapeHtml(p.name)}</td>
+        <td>${p.visible ? 'ON' : 'OFF'}</td>
+        <td class="num">${p.triangles.toLocaleString()}</td>
+        <td class="num">${p.visible ? p.cd.toFixed(4) : '-'}</td>
+        <td class="num">${p.visible ? p.dragForceN.toFixed(1) + ' N' : '-'}</td>
+        <td class="num">${p.visible ? p.dragSharePct + '%' : '-'}</td>
+      </tr>`).join('');
+
+    const batchSec = lastBatchResult && lastBatchResult.rows.length ? `
+      <h2>${escapeHtml(tr('repSecBatch'))} (${escapeHtml(lastBatchResult.protocol.toUpperCase())})</h2>
+      <table>
+        <thead><tr><th>Case</th><th class="num">Speed</th><th class="num">Alt</th><th class="num">Yaw/Pitch</th><th class="num">Cd</th><th class="num">CL</th><th class="num">Drag (N)</th><th class="num">Lift (N)</th><th class="num">F%</th></tr></thead>
+        <tbody>${lastBatchResult.rows.map(b => `<tr>
+          <td>${escapeHtml(b.label)}</td><td class="num">${b.speedKmh} km/h</td><td class="num">${b.altM} m</td>
+          <td class="num">${b.yawDeg}° / ${b.pitchDeg}°</td><td class="num">${b.cd.toFixed(4)}</td><td class="num">${b.cl.toFixed(4)}</td>
+          <td class="num">${b.fdN.toFixed(1)}</td><td class="num">${b.flN.toFixed(1)}</td><td class="num">${b.frontBal}%</td>
+        </tr>`).join('')}</tbody>
+      </table>` : '';
+
+    const tapsSec = r.pressureTaps && r.pressureTaps.length ? `
+      <h2>${escapeHtml(tr('repSecTaps'))}</h2>
+      <table>
+        <thead><tr><th>Tap</th><th class="num">Position (X,Y,Z m)</th><th class="num">Cp</th><th class="num">ΔP (Pa)</th><th>State</th></tr></thead>
+        <tbody>${r.pressureTaps.map(t => `<tr>
+          <td>#${t.id}</td><td class="num">(${t.posM.join(', ')})</td><td class="num">${t.cp.toFixed(3)}</td>
+          <td class="num">${t.deltaPPa.toFixed(1)}</td><td>${t.separated ? 'Separated' : 'Attached'}</td>
+        </tr>`).join('')}</tbody>
+      </table>` : '';
+
+    const runsSec = runLog && runLog.length ? `
+      <h2>${escapeHtml(tr('repSecRuns'))}</h2>
+      <table>
+        <thead><tr><th>Run</th><th>Model</th><th>Solver</th><th class="num">Speed</th><th class="num">Cd</th><th class="num">CL</th><th class="num">Drag (N)</th></tr></thead>
+        <tbody>${runLog.map(rl => `<tr>
+          <td>#${rl.id}</td><td>${escapeHtml(rl.model)}</td><td>${escapeHtml(rl.solver)}</td>
+          <td class="num">${rl.speedKmh} km/h</td><td class="num">${rl.cd.toFixed(4)}</td><td class="num">${rl.cl.toFixed(4)}</td><td class="num">${rl.fdN.toFixed(1)}</td>
+        </tr>`).join('')}</tbody>
+      </table>` : '';
+
+    return `<!DOCTYPE html>
+<html lang="${currentLang}">
+<head>
+<meta charset="UTF-8" />
+<title>${escapeHtml(tr('repTitle'))} — ${escapeHtml(r.model)}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; margin: 0; padding: 24px; line-height: 1.45; }
+  .sheet { max-width: 960px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 28px 32px; box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0284c7; padding-bottom: 14px; margin-bottom: 18px; gap: 16px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; color: #0f172a; }
+  .sub { font-size: 12px; color: #475569; margin-top: 2px; }
+  .meta { text-align: right; font-size: 11px; color: #475569; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .print-bar { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+  .btn-print { background: #0284c7; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .badge { font-size: 11px; font-family: ui-monospace, monospace; border: 1px solid; border-radius: 6px; padding: 2px 8px; background: #f8fafc; font-weight: 600; }
+  .hero-wrap { margin-bottom: 18px; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #0b1120; }
+  .hero-wrap img { display: block; width: 100%; max-height: 360px; object-fit: cover; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+  .kpi { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+  .kpi-l { font-size: 10px; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-v { font-size: 17px; font-weight: 700; font-family: ui-monospace, monospace; color: #0f172a; margin-top: 2px; }
+  .kpi-s { font-size: 11px; color: #64748b; font-family: ui-monospace, monospace; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #0369a1; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin: 18px 0 8px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 8px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 5px 7px; text-align: left; }
+  th { background: #f8fafc; font-weight: 600; color: #334155; }
+  .num { text-align: right; font-family: ui-monospace, monospace; }
+  .plots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .plot-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #0f172a; color: #e2e8f0; }
+  .plot-card img { width: 100%; height: 110px; object-fit: contain; display: block; margin-top: 6px; }
+  .footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #64748b; display: flex; justify-content: space-between; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+    .print-bar { display: none; }
+    .hero-wrap img { max-height: 290px; }
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="print-bar"><button class="btn-print" onclick="window.print()">${escapeHtml(tr('repPrintBtn'))}</button></div>
+    <div class="header">
+      <div>
+        <h1>${escapeHtml(tr('repTitle'))}</h1>
+        <div class="sub">${escapeHtml(tr('repSubtitle'))} · <strong>${escapeHtml(r.model)}</strong></div>
+      </div>
+      <div class="meta">
+        <div>${escapeHtml(r.timestamp.replace('T', ' ').slice(0, 19))} UTC</div>
+        <div>Solver: ${escapeHtml(r.solverEngine)}</div>
+        <div>Scale: ${escapeHtml(c.scaleMode)} (×${c.physicalScaleMultiplier}) · ${r.triangles.toLocaleString()} tris</div>
+      </div>
+    </div>
+    <div class="badges">${badgesHtml}</div>
+    <div class="hero-wrap"><img src="${glImg}" alt="3D Wind Tunnel Render" /></div>
+    <h2>${escapeHtml(tr('repSecSummary'))}</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-l">Drag (Cd)</div><div class="kpi-v">${res.cd.toFixed(3)}</div><div class="kpi-s">${res.dragForceN.toFixed(1)} N</div></div>
+      <div class="kpi"><div class="kpi-l">Lift / DF (CL)</div><div class="kpi-v">${res.cl.toFixed(3)}</div><div class="kpi-s">${res.liftForceN.toFixed(1)} N</div></div>
+      <div class="kpi"><div class="kpi-l">Aero Balance</div><div class="kpi-v">${res.frontBalancePct}% F</div><div class="kpi-s">${res.rearBalancePct}% Rear</div></div>
+      <div class="kpi"><div class="kpi-l">Ref Area</div><div class="kpi-v">${res.refAreaM2.toFixed(2)} m²</div><div class="kpi-s">${escapeHtml(c.aeroStandard)}</div></div>
+      <div class="kpi"><div class="kpi-l">Reynolds / Ma</div><div class="kpi-v">${res.reynolds.toExponential(2)}</div><div class="kpi-s">Ma ${c.mach.toFixed(3)}</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <h2>${escapeHtml(tr('repSecConditions'))}</h2>
+        <table>
+          <tr><td>Wind Speed</td><td class="num">${c.windSpeedKmh} km/h (${c.windSpeedMs} m/s)</td></tr>
+          <tr><td>ISA Altitude / Temp</td><td class="num">${c.altitudeM} m / ${c.temperatureC} °C</td></tr>
+          <tr><td>Air Density (ρ)</td><td class="num">${c.airDensityKgM3} kg/m³</td></tr>
+          <tr><td>Inlet Turbulence (I∞)</td><td class="num">${c.turbulenceIntensityPct}%</td></tr>
+          <tr><td>Yaw / Pitch / Clearance</td><td class="num">${c.yawDeg}° / ${c.pitchDeg}° / ${c.rideHeightM.toFixed(2)} m</td></tr>
+          <tr><td>Ground Boundary</td><td class="num">${c.rollingRoad ? 'Rolling Road' : 'Stationary Floor'}</td></tr>
+          <tr><td>Blockage / Residual</td><td class="num">${res.blockagePct}% / ${res.solverResidual}</td></tr>
+        </table>
+      </div>
+      <div>
+        <h2>${escapeHtml(tr('repSecForces'))}</h2>
+        <table>
+          <tr><td>Drag Force (FD) / Cd</td><td class="num">${res.dragForceN.toFixed(1)} N (${res.cd.toFixed(4)})</td></tr>
+          <tr><td>Lift Force (FL) / CL</td><td class="num">${res.liftForceN.toFixed(1)} N (${res.cl.toFixed(4)})</td></tr>
+          <tr><td>Side Force (Fy) / CY</td><td class="num">${res.sideForceN.toFixed(1)} N (${res.cy.toFixed(4)})</td></tr>
+          <tr><td>Pitch / Yaw / Roll Moments</td><td class="num">${res.cmPitch} / ${res.cnYaw} / ${res.clRoll}</td></tr>
+          <tr><td>Center of Pressure (CoP)</td><td class="num">(${res.centerOfPressureM.join(', ')}) m</td></tr>
+          <tr><td>Wake Survey Cd(wake)</td><td class="num">${res.cdWakeSurvey.toFixed(4)}</td></tr>
+          <tr><td>Skin Friction Cf(Re)</td><td class="num">${res.cfSkin.toFixed(6)}</td></tr>
+        </table>
+      </div>
+    </div>
+    <h2>${escapeHtml(tr('repSecParts'))}</h2>
+    <table>
+      <thead><tr><th>Part</th><th>State</th><th class="num">Triangles</th><th class="num">ΔCd</th><th class="num">Drag (N)</th><th class="num">Share</th></tr></thead>
+      <tbody>${partsRows}</tbody>
+    </table>
+    <h2>${escapeHtml(tr('repSecPlots'))}</h2>
+    <div class="plots">
+      <div class="plot-card"><div style="font-size:11px;font-weight:600;">Centerline Cp Profile</div>${cpImg ? `<img src="${cpImg}" alt="Centerline Cp" />` : ''}</div>
+      <div class="plot-card"><div style="font-size:11px;font-weight:600;">Wake Total-Pressure Loss (YZ) · Cd(wake) ${res.cdWakeSurvey.toFixed(3)}</div>${wakeImg ? `<img src="${wakeImg}" alt="Wake Survey" />` : ''}</div>
+    </div>
+    ${batchSec}
+    ${tapsSec}
+    ${runsSec}
+    <div class="footer">
+      <span>Generated by AERO LAB 3D (Client-Side WebGL2 / D3Q19 LBM-LES Wind Tunnel)</span>
+      <span>Mesh Health: ${escapeHtml(r.meshHealth)}</span>
+    </div>
+  </div>
+</body>
+</html>`;
+  }
+
+  document.getElementById('btn-export-report')?.addEventListener('click', () => {
+    const html = generateEngineeringReportHTML();
+    if (!html) return;
+    const win = window.open('', '_blank', 'width=1024,height=840');
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      showToast(tr('toastReportOpened'));
+    } else {
+      downloadFile(`${state.preset || 'custom'}_wind_tunnel_report.html`, html, 'text/html;charset=utf-8');
+      showToast(tr('toastReportDownloaded'));
+    }
+  });
+
   // Expose API for diagnostics
   window.__AERO_SIM__ = {
     state,
@@ -7091,6 +7889,10 @@
     getHiddenParts: () => Array.from(hiddenParts),
     getDeltaCpStats: () => lastDeltaCpStats,
     computeValidityDiagnostics,
+    syncAeroKitUI,
+    runBatchProtocol,
+    getBatchResult: () => lastBatchResult,
+    generateEngineeringReportHTML,
     runLBMSimulation,
     runParametricSweep,
     run2DAeroMap,
